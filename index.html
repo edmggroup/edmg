@@ -9,10 +9,10 @@
      decide whether to offer "Update now". Bump it on every deployment; if it's
      ever left unchanged, no banner appears and the app simply updates silently
      on the next open, exactly as it did before this existed. -->
-<meta name="app-build" content="2026-11-24-1">
+<meta name="app-build" content="2026-12-06-2">
 <!-- The version people see. This and app-build above are the only two
      places either value is written; everything on screen reads them. -->
-<meta name="app-version" content="1.11">
+<meta name="app-version" content="1.12">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1F3A5F">
 <link rel="icon" href="icons/icon-192.png">
@@ -284,6 +284,51 @@
   .stat-label{ font-size:12px; color:var(--ink-soft); margin-top:3px; font-weight:500; display:flex; align-items:center; gap:6px; }
   .stat-label .dot{ width:7px; height:7px; border-radius:50%; flex-shrink:0; box-shadow:0 0 0 3px rgba(0,0,0,0.04); }
   /* Category accents — tinted background + colored number, applied first so urgency (warn/ok) can override below */
+  /* ---------- the at-a-glance panel ----------
+     Six separate cards, each with its own border, shadow and coloured top
+     rule, made the summary the loudest thing on a page whose point is what
+     needs doing. They are now one panel divided by hairlines: a single object
+     to take in, read left to right. The numerals are set in the app's own
+     figure face, which is what it already uses for every other number and
+     date, and each carries its section's colour so the colour says something
+     instead of being repeated three ways on one tile.
+
+     The hairlines are the 1px grid gap showing through from the panel's own
+     background — no per-cell border arithmetic, and no double line where
+     two cells meet. */
+  .stat-grid.dash{
+    gap:1px; background:var(--border); border:1px solid var(--border);
+    border-radius:12px; overflow:hidden; box-shadow:var(--shadow-sm);
+  }
+  .stat-grid.dash .stat-card{
+    background:var(--surface); border:0; border-radius:0; box-shadow:none;
+    padding:16px 18px 15px; transition:background .13s;
+  }
+  .stat-grid.dash .stat-card:hover{ background:var(--navy-wash); transform:none; }
+  .stat-grid.dash .stat-card:focus-visible{ outline:2px solid var(--navy); outline-offset:-2px; }
+  .stat-grid.dash .stat-num{
+    font-family:'IBM Plex Mono', monospace; font-size:27px; font-weight:600;
+    font-variant-numeric:tabular-nums; letter-spacing:-0.03em; line-height:1.05;
+  }
+  .stat-grid.dash .stat-label{
+    font-size:11.5px; font-weight:500; color:var(--ink-soft); margin-top:5px;
+    letter-spacing:.01em;
+  }
+  /* The dot repeated the colour the numeral now carries. */
+  .stat-grid.dash .stat-label .dot{ display:none; }
+  /* A zero is not news: it recedes, so a number that matters stands out. */
+  .stat-grid.dash .stat-card.is-zero{ background:var(--bg); }
+  .stat-grid.dash .stat-card.is-zero .stat-num{ color:var(--ink-faint) !important; font-weight:500; }
+  .stat-grid.dash .stat-card.is-zero .stat-label{ color:var(--ink-faint); }
+  @media (max-width: 480px){
+    .stat-grid.dash .stat-card{ padding:13px 15px 12px; }
+    .stat-grid.dash .stat-num{ font-size:23px; }
+  }
+  .dash-state{
+    font-size:15px; line-height:1.5; color:var(--ink-soft); margin-top:5px; max-width:60ch;
+  }
+  .dash-state b{ color:var(--ink); font-weight:650; }
+  .dash-state.has-overdue b:first-child{ color:var(--danger); }
   .stat-card.accent-blue{ background:linear-gradient(180deg, var(--stat-blue-wash) 0%, var(--surface) 100%); border-top-color:var(--stat-blue); }
   .stat-card.accent-blue .stat-num{ color:var(--stat-blue); }
   .stat-card.accent-blue .dot{ background:var(--stat-blue); }
@@ -304,8 +349,59 @@
   .stat-card.ok .stat-num{ color:var(--success); }
   .stat-card.ok .dot{ background:var(--success); }
 
-  .panel-title{ font-size:13px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); font-weight:600; margin:0 0 8px; display:flex; align-items:center; gap:7px; }
-  .panel-title .dot{ width:7px; height:7px; border-radius:50%; }
+  /* Headings were set in tracked-out capitals, which shouts every time and
+     reads as a label rather than a title. Sentence case, in ink, over a
+     hairline — the same heading language as the week headings in the work
+     diary, so the app sounds like one app. */
+  /* Each panel is a section of the app, and the app already gives every
+     section a colour. It was showing as a 7px dot, which is not enough to
+     identify anything. The dot becomes a bar in that colour, the heading
+     grows to carry it, and the card beneath takes the same colour down its
+     left edge — the pattern entry cards already use everywhere else, so the
+     dashboard now looks like the rest of the app rather than a plain list. */
+  .panel-title{
+    font-size:14.5px; color:var(--ink); font-weight:650; letter-spacing:-0.005em;
+    margin:0 0 10px; padding-bottom:8px; border-bottom:1px solid var(--border);
+    display:flex; align-items:center; gap:9px;
+  }
+  .panel-title .dot{ width:4px; height:16px; border-radius:2px; flex-shrink:0; }
+  .panel-title .panel-count{
+    margin-left:auto; font-size:12px; font-weight:600; color:var(--ink-faint);
+    background:var(--bg); border-radius:999px; padding:2px 9px;
+  }
+  /* Painted on after the render, because the colour lives in the heading's
+     inline style and only the browser knows what it resolved to. */
+  .entry-card.panel-accent{ border-left-width:3px; border-left-style:solid; }
+
+  /* ---------- Section identity ---------- */
+  /* The same idea carried to every page. Each section already owns a colour
+     in AGENDA_CATS, which the calendar legend and the reminder settings read,
+     but the section's own page showed none of it: a plain title, and a card
+     whose 4px left edge was set to transparent. The page heading now carries
+     that colour as a bar, and record cards carry it down the edge that was
+     already there, so you can tell which section you are on before reading
+     the title. Utility pages (Account, Reports, the logs) take the house
+     navy and no card edge, because a hue there would identify nothing. */
+  .view-title{ display:flex; align-items:center; gap:11px; }
+  .view-title .title-bar{ width:5px; height:22px; border-radius:2px; flex-shrink:0; background:var(--navy); }
+  .entry-card.section-edge{ border-left-width:4px; border-left-style:solid; }
+  /* The address of the section's files, where one has been set. Quiet enough
+     to ignore, close enough to the title to find. */
+  .folder-link{ display:inline-flex; align-items:center; gap:6px; margin-top:8px;
+    font-size:13px; color:var(--navy); text-decoration:none; border-bottom:1px solid var(--border-strong); padding-bottom:1px; }
+  .folder-link:hover{ border-bottom-color:var(--navy); }
+  .folder-grid{ display:flex; flex-direction:column; gap:8px; }
+  .folder-row{ display:flex; align-items:center; gap:12px; }
+  .folder-row .folder-name{ flex:0 0 170px; font-size:13.5px; color:var(--ink-soft); }
+  .folder-row .text-input{ flex:1; min-width:0; }
+  @media (max-width: 760px){
+    .folder-row{ flex-direction:column; align-items:stretch; gap:4px; }
+    .folder-row .folder-name{ flex:none; }
+  }
+  /* The alert settings table has three columns of controls and cannot shrink
+     below about 890px. On a tablet it was pushing the whole page sideways;
+     now it scrolls inside its own card and the page stays put. */
+  .table-scroll{ overflow-x:auto; }
   .two-col-panels{ display:grid; grid-template-columns:1.3fr 1fr; gap:18px; align-items:start; }
   .compact-card{ padding:10px 20px; margin-bottom:0; }
 
@@ -408,10 +504,28 @@
   .feed-item.compact .feed-body{ font-size:13px; line-height:1.55; }
   .feed-item:last-child{ border-bottom:none; }
   .feed-idx{ font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--ink-faint); width:26px; flex-shrink:0; padding-top:2px; }
+  /* These panels sit two to a row, so a fixed date column costs most of the
+     width and leaves titles wrapping four lines deep. The date goes under the
+     title instead — the same shape the deadlines panel already uses, and the
+     title gets the whole column. */
+  .compact-card .feed-item{ flex-direction:column; gap:2px; }
+  .compact-card .feed-item .feed-body{ order:1; }
+  .compact-card .feed-item .feed-idx{
+    order:2; width:auto; padding-top:0; font-size:11.5px; letter-spacing:-.01em;
+  }
+  .compact-card .feed-item{ padding:11px 6px; margin:0 -6px; border-radius:6px; border-bottom:1px solid var(--border); }
+  .compact-card .feed-item:last-child{ border-bottom:0; }
+  .compact-card .feed-item:hover{ background:var(--navy-wash); }
+  /* The rows the dashboard builds inline, given the same behaviour. */
+  .dash-row{ display:flex; align-items:center; gap:11px; padding:11px 6px; margin:0 -6px; border-radius:6px; }
+  .dash-row + .dash-row{ border-top:1px solid var(--border); }
+  .dash-row:hover{ background:var(--navy-wash); }
+  .dash-row .dash-dot{ width:7px; height:7px; border-radius:50%; flex-shrink:0; }
   .feed-idx.mono{ width:64px; font-size:11px; }
   .feed-body{ flex:1; font-size:13.5px; line-height:1.55; color:var(--ink); }
   .feed-body b{ font-weight:600; }
   .feed-date{ color:var(--ink-faint); font-size:12px; }
+  .compact-card .feed-item .feed-date{ display:block; margin-top:1px; }
 
   @media (max-width: 900px){
     .two-col-panels{ grid-template-columns:1fr; }
@@ -464,6 +578,11 @@
   .comment-existing{ font-size:13.5px; line-height:1.55; color:var(--ink); }
 
   .empty-state{ text-align:center; padding:60px 20px; color:var(--ink-soft); }
+  /* Inside a dashboard panel the full-page empty state was as tall as the
+     content it stood in for. */
+  .compact-card .empty-state{ padding:20px 14px; text-align:left; }
+  .compact-card .empty-state .em-title{ font-size:13.5px; margin-bottom:3px; }
+  .compact-card .empty-state .em-sub{ font-size:12.5px; margin:0; max-width:46ch; }
   .empty-state .em-title{ font-weight:600; color:var(--ink); font-size:15px; margin-bottom:6px; }
   .empty-state .em-sub{ font-size:13.5px; max-width:360px; margin:0 auto; }
 
@@ -601,6 +720,110 @@
   @media (max-width: 620px){
     .preview-bar{ padding:8px 12px; gap:8px; font-size:12.5px; }
     .preview-sub{ display:block; }
+  }
+  /* ---------- the logbook spine ----------
+     Entries hang off one continuous rule with the date in the margin, so the
+     diary reads as a record being kept rather than a stack of cards. The rule
+     is what carries the eye; everything else stays quiet. */
+  /* A chip carrying a record's title is as wide as that title, and a paper's
+     title can be a sentence. Left to itself it pushed the whole page wider
+     than the phone, so it wraps instead of forcing a horizontal scroll. */
+  .task-link.stamp{ max-width:100%; white-space:normal; }
+  /* A <select> is as wide as its longest option unless it is told otherwise,
+     and "My work + advised project student(s)" is long. */
+  .filter-row select, .filter-row .text-input{ max-width:100%; min-width:0; }
+  .filter-row{ min-width:0; }
+  .approve-row{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .approve-row > div[style*="flex:1"]{ min-width:180px; }
+  .att-bar{
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    padding:12px 15px; margin-bottom:16px;
+    background:var(--surface); border:1px solid var(--border); border-radius:10px;
+  }
+  .att-head{ font-size:13.5px; color:var(--ink-soft); white-space:nowrap; }
+  .att-head b{ font-size:17px; color:var(--ink); }
+  .att-chips{ display:flex; gap:6px; flex-wrap:wrap; }
+  .att-chip{
+    background:var(--bg); border:1px solid var(--border); border-radius:999px;
+    padding:4px 11px; font-size:12.5px; cursor:pointer; font-family:inherit; color:var(--ink-soft);
+  }
+  .att-chip:hover{ border-color:var(--ink-faint); color:var(--ink); }
+  .att-chip.on{ background:var(--navy); border-color:var(--navy); color:#fff; }
+  .att-chip:focus-visible{ outline:2px solid var(--navy); outline-offset:2px; }
+  .att-n{ font-weight:700; }
+  .dash-adds{ display:flex; gap:8px; flex-wrap:wrap; }
+  .dash-add{
+    background:var(--surface); color:var(--navy); border:1px solid var(--navy);
+    border-radius:8px; padding:8px 13px; font-size:13px; font-weight:600;
+    cursor:pointer; font-family:inherit; white-space:nowrap;
+  }
+  .dash-add:hover{ background:var(--navy); color:#fff; }
+  .dash-add:focus-visible{ outline:2px solid var(--navy); outline-offset:2px; }
+  @media (max-width: 620px){
+    .dash-adds{ width:100%; margin-top:10px; }
+    .dash-add{ flex:1; text-align:center; padding:9px 8px; }
+  }
+  .log-week{ margin-bottom:22px; }
+  .log-week-head{
+    display:flex; align-items:baseline; justify-content:space-between; gap:12px;
+    padding:0 2px 7px; margin-top:20px;
+    border-bottom:1px solid var(--border);
+    font-size:13px; font-weight:650; color:var(--ink);
+  }
+  .log-week-count{ font-weight:500; color:var(--ink-faint); font-size:12px; }
+  .log-entry{ display:grid; grid-template-columns:52px 1fr; gap:14px; align-items:stretch; }
+  .log-date{ text-align:right; padding-top:14px; }
+  .log-day{ font-size:21px; font-weight:650; line-height:1; color:var(--ink); letter-spacing:-.02em; }
+  .log-dow{ font-size:11px; color:var(--ink-faint); margin-top:3px; }
+  .log-wk{ font-size:10.5px; color:var(--ink-faint); margin-top:6px; font-variant-numeric:tabular-nums; }
+  .log-body{
+    position:relative; padding:14px 0 18px 20px;
+    border-left:2px solid var(--border);
+  }
+  /* the mark on the rule, level with the date */
+  .log-body:before{
+    content:""; position:absolute; left:-6px; top:19px;
+    width:10px; height:10px; border-radius:50%;
+    background:var(--navy); box-shadow:0 0 0 3px var(--surface);
+  }
+  .log-entry:last-child .log-body{ padding-bottom:10px; }
+  .log-who{ font-size:12px; color:var(--ink-soft); margin-bottom:3px; }
+  .log-actions{ display:flex; gap:14px; margin-top:7px; }
+  .log-act{
+    background:none; border:0; padding:0; cursor:pointer; font-family:inherit;
+    font-size:12.5px; color:var(--ink-faint); border-bottom:1px solid transparent;
+  }
+  .log-act:hover{ color:var(--navy); border-bottom-color:var(--navy); }
+  .log-act.danger:hover{ color:var(--danger); border-bottom-color:var(--danger); }
+  .log-act:focus-visible{ outline:2px solid var(--navy); outline-offset:3px; }
+  .log-text{ font-size:14.5px; line-height:1.55; white-space:pre-wrap; max-width:68ch; }
+  .week-entry .log-body{ padding-bottom:20px; }
+  .week-head{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; margin-bottom:10px; }
+  .week-span{ font-size:14.5px; font-weight:650; color:var(--ink); }
+
+  /* ---------- the fortnight strip ----------
+     Factual, not a score: no counter to break, no red for a missed day, and
+     Sunday drawn as rest rather than failure. */
+  .streak{ margin:2px 0 18px; }
+  .streak-row{ display:flex; gap:5px; }
+  .streak-day{
+    flex:1; max-width:40px; height:30px; border-radius:5px;
+    background:var(--border); border:1px solid transparent;
+    display:flex; align-items:flex-end; justify-content:center; padding-bottom:3px;
+  }
+  .streak-day span{ font-size:9px; color:var(--ink-faint); line-height:1; }
+  .streak-day.on{ background:var(--navy); }
+  .streak-day.on span{ color:rgba(255,255,255,.75); }
+  .streak-day.rest{ background:transparent; border:1px dashed var(--border); }
+  .streak-day.now{ border:1px solid var(--navy); }
+  .streak-note{ font-size:12px; color:var(--ink-soft); margin-top:7px; }
+
+  @media (max-width: 620px){
+    .log-entry{ grid-template-columns:40px 1fr; gap:10px; }
+    .log-day{ font-size:18px; }
+    .log-body{ padding-left:15px; }
+    .log-text{ font-size:14px; }
+    .streak-day{ height:26px; }
   }
   .diary-bell{
     position:relative; display:inline-flex; align-items:center; line-height:0; cursor:pointer;
@@ -769,7 +992,13 @@
 
   .overview-grid{ display:grid; grid-template-columns: 1fr 320px; gap:20px; align-items:start; }
   @media (max-width: 760px){
-    .layout{ flex-direction:column; }
+    /* align-items:flex-start comes from the desktop rule, where it keeps the
+       sidebar from stretching. Turned into a column for a phone, that same
+       property governs the horizontal axis instead, so main sized itself to
+       its widest content rather than to the screen — every page came out
+       wider than the phone and the browser zoomed the whole thing out to fit.
+       Stretch is what a column wants here. */
+    .layout{ flex-direction:column; align-items:stretch; }
     .entry-card{ padding:15px 16px; }
     .modal-overlay{ padding:16px 10px; }
     .modal-head{ padding:16px 18px 14px; }
@@ -917,6 +1146,11 @@ const state = {
   // need approving. null until they first save it; the default is in
   // approvalRequired_().
   approvalSettings: null,
+  // The address of each section's folder, as the supervisor set it. null means
+  // none has ever been saved, and nothing shows anywhere.
+  sectionFolders: null,
+  // Which attendance state the Conferences page is filtered to, or 'all'.
+  filterConferenceAttendance: 'all',
   // One object, not a list: how long before a scholar is reminded, set by the
   // supervisor on the Account page. null means nothing has been saved yet, and
   // reminderSettings_() supplies the defaults.
@@ -972,6 +1206,29 @@ const state = {
 const MEETING_TYPES = ['Weekly Review','Monthly Progress Presentation','Topic Discussion','Other'];
 const CONFERENCE_TYPES = ['Conference','Workshop','Symposium','Seminar','Summer School','Other'];
 const CONFERENCE_ROLES = ['Attendee','Poster Presentation','Oral Presentation','Invited Talk'];
+/* Where a conference stands. Without this every logged conference counted the
+   same, whether it was an idea in March or a talk actually given in August —
+   so "how many conferences did the group attend this year" had no answer.
+   The empty value is deliberate and first: a record logged before this field
+   existed is "not recorded", and must not be silently relabelled as planned.
+   `counts` marks the one state that means it really happened. */
+const CONFERENCE_ATTENDANCE = {
+  '':                  { label:'Not recorded',      cls:'neutral' },
+  'planned':           { label:'Planning to attend', cls:'neutral' },
+  'abstract_sent':     { label:'Abstract submitted', cls:'warn' },
+  'accepted':          { label:'Abstract accepted',  cls:'warn' },
+  'registered':        { label:'Registered',         cls:'warn' },
+  'attended':          { label:'Attended',           cls:'good', counts:true },
+  'not_attended':      { label:'Did not attend',     cls:'bad' },
+  'cancelled':         { label:'Event cancelled',    cls:'bad' }
+};
+function conferenceAttendance_(c){
+  const key = (c && c.attendance) || '';
+  return CONFERENCE_ATTENDANCE[key] || { label:key, cls:'neutral' };
+}
+function attendedCount_(list){
+  return list.filter(c => (CONFERENCE_ATTENDANCE[c.attendance || ''] || {}).counts).length;
+}
 const FINANCIAL_TYPES = ['Visiting Position','Travel Grant','Fellowship','Scholarship','Conference Funding','Other'];
 const FINANCIAL_OUTCOMES = { awaiting_result:{label:'Awaiting Result', cls:'warn'}, awarded:{label:'Awarded', cls:'good'}, not_awarded:{label:'Not Awarded', cls:'bad'} };
 const COURSE_TYPES = ['Course','Certification','Workshop','Training Program','MOOC','Other'];
@@ -1251,7 +1508,7 @@ const PREVIEW_DATA_FIELDS = ['students','weekly','samples','papers','instruction
   'financialApps','courses','fabricationItems','events','resultsAnalysis','deletionLog',
   'newsUpdates','patents','plagiarismReports','awards','collaborators','leaveRecords',
   'activityLogExclusions','consumables','workDiary','reminders','discussions','congratulations',
-  'emailTemplates','reminderSettings','approvalSettings','supervisorPinHash','supervisorEmail',
+  'emailTemplates','reminderSettings','approvalSettings','sectionFolders','supervisorPinHash','supervisorEmail',
   'supervisorName','supervisorNotifyPrefs'];
 
 function inPreview_(){ return !!(state && state.previewAs); }
@@ -1348,7 +1605,7 @@ function previewBlockedNotice_(){
 
 /* ============================ INIT ============================ */
 // Every collection key the app needs at startup, fetched in one batched request.
-const ALL_DATA_KEYS = ['students','weekly-reports','samples','papers','instructions','meetings','co-supervisors','proposals','conferences','planner-tasks','thesis-plans','rac-reviews','financial-applications','courses','fabrication-items','events','results-analysis','deletion-log','news-updates','patents','plagiarism-reports','awards','collaborators','leave-records','activity-log-exclusions','consumables','work-diary','reminders','discussions','congratulations','email-templates','reminder-settings','approval-settings','supervisor-pin'];
+const ALL_DATA_KEYS = ['students','weekly-reports','samples','papers','instructions','meetings','co-supervisors','proposals','conferences','planner-tasks','thesis-plans','rac-reviews','financial-applications','courses','fabrication-items','events','results-analysis','deletion-log','news-updates','patents','plagiarism-reports','awards','collaborators','leave-records','activity-log-exclusions','consumables','work-diary','reminders','discussions','congratulations','email-templates','reminder-settings','approval-settings','section-folders','supervisor-pin'];
 
 async function init(){
   paintVersion_();
@@ -1431,6 +1688,10 @@ function applyDataValues(values){
   // been saved yet, and approvalRequired_() supplies the default.
   try { state.approvalSettings = values['approval-settings'] ? JSON.parse(values['approval-settings']) : null; }
   catch(e){ state.approvalSettings = null; }
+  // Where each section's files live. A section with no address saved shows no
+  // link at all, so an app that never sets one looks exactly as it does today.
+  try { state.sectionFolders = values['section-folders'] ? JSON.parse(values['section-folders']) : null; }
+  catch(e){ state.sectionFolders = null; }
   let supervisorProfile = {};
   try{ supervisorProfile = values['supervisor-pin'] ? JSON.parse(values['supervisor-pin']) : {}; }catch(e){ supervisorProfile = {}; }
   state.supervisorPinHash = supervisorProfile.hash || null;
@@ -1909,7 +2170,7 @@ function openHelpModal(){
         <div><b>News Update</b><br>Anyone in the group can post a title + link to the scrolling box on the dashboard — a quick way to share something relevant with everyone. You can only remove links you posted yourself.</div>
         <div><b>Search</b><br>The search box at the top works across everything you have access to — your own entries in every section, by title.</div>
         ${myAdvisedProjectStudentIds_().length>0 ? `<div><b>Advising a project student</b><br>Your supervisor has assigned you as the advisor for one or more project students. You can switch between "my work" and their records using the filter at the top of each section, and you'll see a Review button on their submissions — same as a mentor would. You can't edit their entries directly or see anyone else's records.</div>` : ''}
-        <div><b>Notifications</b><br>You'll get an email whenever your work is reviewed, edited by staff, or deleted. Your supervisor controls which of these you receive — this isn't something you can turn off yourself, so nothing important gets missed by accident.</div>
+        <div><b>Notifications</b><br>You'll get an email whenever your work is reviewed, edited by your supervisor or an advisor, or deleted. Your supervisor controls which of these you receive — this isn't something you can turn off yourself, so nothing important gets missed by accident.</div>
       </div>
     `;
   } else if(role==='cosupervisor'){
@@ -2483,7 +2744,7 @@ const NAV_ITEM_COLORS = {
   weekly:'var(--stat-blue)', workDiary:'var(--stat-blue)', myProjectStudents:'var(--stat-indigo)', fabrication:'var(--stat-teal)', samples:'var(--stat-cyan)', resultsAnalysis:'var(--stat-rose)', papers:'var(--stat-purple)',
   rac:'var(--stat-rose)', learning:'var(--stat-blue)', financial:'var(--stat-teal)', conferences:'var(--stat-rose)',
   patents:'var(--stat-indigo)', plagiarism:'var(--stat-cyan)', awards:'var(--stat-purple)', collaborators:'var(--stat-teal)',
-  meetings:'var(--stat-indigo)', events:'var(--stat-purple)', consumables:'var(--stat-cyan)', leave:'var(--warning)', instructions:'var(--navy)', links:'var(--stat-teal)', discussions:'var(--stat-purple)', analytics:'var(--stat-blue)', activityLog:'var(--ink-faint)', deletionLog:'var(--danger)', projectStudentsAdmin:'var(--stat-indigo)', members:'var(--stat-rose)', emailTemplates:'var(--stat-teal)', reports:'var(--navy)', account:'var(--ink-faint)'
+  meetings:'var(--stat-indigo)', events:'var(--stat-purple)', consumables:'var(--stat-cyan)', leave:'var(--stat-rose)', instructions:'var(--navy)', links:'var(--stat-teal)', discussions:'var(--stat-purple)', analytics:'var(--stat-blue)', activityLog:'var(--ink-faint)', deletionLog:'var(--danger)', projectStudentsAdmin:'var(--stat-indigo)', members:'var(--stat-rose)', emailTemplates:'var(--stat-teal)', reports:'var(--navy)', account:'var(--ink-faint)'
 };
 const NAV_GROUPS = [
   /* Three bands, the shape the Faculty Work Desk uses.
@@ -2734,6 +2995,12 @@ function renderView(){
   else if(state.view==='reports') main.innerHTML = viewReports();
   else if(state.view==='account') main.innerHTML = viewAccount();
   paintConnections_();
+  paintZeroStats_();
+  paintPanelAccents_();
+  // After the panel accents, so a card that already carries a panel's colour
+  // is left alone.
+  paintSectionTone_();
+  paintSectionFolder_();
   // The bell's number is read from the same data the page just drew, so it
   // cannot fall behind after an edit.
   paintAlertsBell_();
@@ -3691,12 +3958,13 @@ const REVIEWABLE_COLLECTIONS = {
   leave:        { list: () => state.leaveRecords,      key: 'leave-records' },
 };
 /* ---------------- WHICH SECTIONS NEED APPROVING ----------------
-   A work plan is a commitment, so it is agreed before the work starts and
-   always needs approving. The rest are records of work already done, and
-   making each one wait on a decision turned the supervisor into a bottleneck
-   for things nobody was really deciding. So the other fifteen sections record
-   straight away, and the supervisor can switch approval back on for any of
-   them from Account.
+   Three things are agreed rather than reported: the work plan, the thesis
+   plan and an RAC review. Each is a commitment or a formal assessment, so it
+   waits for the supervisor's decision. The other thirteen sections are
+   records of work already done, and making each one wait turned the
+   supervisor into a bottleneck for things nobody was really deciding. Those
+   record straight away, and the supervisor can switch approval back on for
+   any of them from Account.
 
    Two deliberate properties:
      - Anything already waiting for a decision stays waiting. The setting
@@ -3704,7 +3972,7 @@ const REVIEWABLE_COLLECTIONS = {
        stranded or silently marked approved.
      - Switching a section on later does not reach back and demand approval
        for records already logged under the old setting. */
-const APPROVAL_DEFAULT_ON = ['proposal'];
+const APPROVAL_DEFAULT_ON = ['proposal','thesis','rac'];
 const APPROVAL_SECTION_LABEL = {
   weekly:'Weekly Plan', sample:'Characterization', fabrication:'Lab Work',
   proposal:'Work Plan (Proposal)', thesis:'Thesis Plan', rac:'RAC Reviews',
@@ -3881,7 +4149,14 @@ const GENERIC_SECTION_CONFIG = {
     fields: [
       { key:'title', label:'Award / recognition title', type:'text', required:true },
       { key:'awardingBody', label:'Awarding body (optional)', type:'text' },
-      { key:'category', label:'Category', type:'select', options:['Best Paper','Best Poster','Travel Award','Fellowship','Other'] },
+      { key:'category', label:'Type of award or recognition', type:'select', options:[
+        'Best Paper','Best Poster','Best Oral Presentation','Best Thesis',
+        'First Prize','Second Prize','Third Prize',
+        'Travel Award','Fellowship','Scholarship','Research Grant',
+        'Gold Medal','University Rank','Young Researcher Award','Young Scientist Award',
+        'Certificate of Merit','Certificate of Appreciation','Letter of Appreciation',
+        'Outstanding Reviewer','Society Membership or Fellowship',
+        'Competition Prize','Other'] },
       { key:'date', label:'Date (optional)', type:'date' },
       { key:'certificateLink', label:'Certificate link (optional)', type:'text' },
       { key:'notes', label:'Notes (optional)', type:'textarea' },
@@ -3979,7 +4254,13 @@ function genericCard(type, entry, i, total, approvalMap){
 function genericFieldInputHtml(f, value){
   const id = `f_gen_${f.key}`;
   if(f.type==='select'){
-    return `<select class="text-input" id="${id}">${f.options.map(o=>`<option value="${o}" ${value===o?'selected':''}>${o}</option>`).join('')}</select>`;
+    // A value already stored that is not in the list — because the list has
+    // since changed, or the record came from an older version — is kept as an
+    // option of its own. Without this the browser shows the first option
+    // instead, and simply opening and saving the record would quietly rewrite
+    // a field nobody meant to touch.
+    const opts = f.options.includes(value) || !value ? f.options : [value, ...f.options];
+    return `<select class="text-input" id="${id}">${opts.map(o=>`<option value="${escapeHtml(o)}" ${value===o?'selected':''}>${escapeHtml(o)}</option>`).join('')}</select>`;
   }
   if(f.type==='textarea'){
     return `<textarea class="text-input" id="${id}" rows="4">${escapeHtml(value||'')}</textarea>`;
@@ -3995,6 +4276,7 @@ function openGenericFormModal(type, id){
   showModal(cfg.label, `
     ${!entry && isSupervisorLike() ? studentPickerFieldHtml() : ''}
     ${cfg.fields.map(f=>`<label class="field-label">${escapeHtml(f.label)}</label>${genericFieldInputHtml(f, entry ? entry[f.key] : (f.options?f.options[0]:''))}`).join('')}
+    ${LINKABLE_GENERIC.includes(type) ? linkPickerHtml_(entry && entry.linkedTo || '', 'What was this won for? (optional)') : ''}
     ${entry && !isSupervisorLike() ? `<div class="view-sub" style="margin-top:8px;">Saving will send this back for approval.</div>` : ''}
   `, ()=>submitGenericForm(type, id));
 }
@@ -4136,6 +4418,7 @@ async function submitGenericForm(type, id){
   if(id){
     const entry = coll.list().find(x=>x.id===id);
     Object.assign(entry, values);
+    if(LINKABLE_GENERIC.includes(type)) entry.linkedTo = readLinkField_();
     entry.lastUpdate = todayStr();
     if(state.identity.id === entry.studentId){
       // Editing your own record only puts it back in the queue if this
@@ -4154,6 +4437,7 @@ async function submitGenericForm(type, id){
     const studentId = isSupervisorLike() ? (document.getElementById('f_gen_studentId')?.value || state.filterStudentId) : resolveCreateStudentId_();
     if(!studentId || studentId==='all'){ alert('Please choose a research scholar.'); return; }
     const newEntry = { id: uid('gen'), studentId, ...values, approvalStatus: newItemStatus_(type), supervisorNote:'', lastUpdate: todayStr() };
+    if(LINKABLE_GENERIC.includes(type)) newEntry.linkedTo = readLinkField_();
     if(type==='collaborator') newEntry.visits = [];
     coll.list().push(newEntry);
     await saveCollection(coll.key, coll.list());
@@ -4432,7 +4716,7 @@ function viewApprovals(){
           const entry = coll ? coll.list().find(x=>x.id===it.id) : null;
           const mentors = mentorsForStudent_(it.studentId);
           return `
-          <div style="display:flex; align-items:center; gap:14px; padding:15px 20px; ${idx>0?'border-top:1px solid var(--border);':''}">
+          <div class="approve-row" style="padding:15px 20px; ${idx>0?'border-top:1px solid var(--border);':''}">
             ${(isTrueSupervisor() && BULK_APPROVABLE_TYPES.includes(it.type)) ? `<input type="checkbox" class="bulkApproveCheck" value="${it.type}|${it.id}">` : `<span style="width:16px; flex-shrink:0;"></span>`}
             <span style="width:8px; height:8px; border-radius:50%; background:${it.color}; flex-shrink:0;"></span>
             <div style="flex:1; min-width:0;">
@@ -4465,7 +4749,8 @@ function thisWeekItems(){
       title: preview || 'Weekly plan logged' });
   });
 
-  scopedMeetings_().filter(m=> m.plannedDate>=monday && m.plannedDate<=sunday && m.status!=='cancelled').forEach(m=>{
+  const from = todayStr() > monday ? todayStr() : monday;
+  scopedMeetings_().filter(m=> m.plannedDate>=from && m.plannedDate<=sunday && m.status!=='cancelled').forEach(m=>{
     items.push({ type:'meeting', id:m.id, studentId:m.studentId, category:'Meeting · '+fmtDate(m.plannedDate)+((m.startTime||m.endTime||m.plannedTime)?' · '+fmtTimeRange(m.startTime||m.plannedTime, m.endTime):''), color:'var(--stat-indigo)',
       title: m.title });
   });
@@ -4561,6 +4846,63 @@ function nudgeRowsHtml_(nudges){
     </div>`;
   }).join('');
 }
+/* The three things a scholar does most often, offered where every other page
+   keeps its add button — the top right of the header. The dashboard was the
+   one page you could only read. Each button is shown only to someone who can
+   actually use it: the diary and the weekly plan belong to a scholar, while a
+   reminder is anyone's. */
+/* The dashboard never answered the question people open it with. Six tiles
+   tell you how much there is; this says what it means, in a sentence that
+   changes with the data. It is the one thing on the page that is allowed to
+   be loud. */
+function dashStateLine_(){
+  let overdue = 0, due = 0, next = null;
+  try {
+    overdue = buildAgenda_({ to: todayStr(), includeOverdue:true, mine:true }).filter(i => i.overdue).length;
+    due = buildAgenda_({ from: todayStr(), to: todayStr(), ignoreLead:true, allCats:true, spans:true, mine:true }).length;
+    next = scopedMeetings_()
+      .filter(m => (m.status === 'proposed' || m.status === 'confirmed') && m.plannedDate >= todayStr())
+      .sort((a,b) => (a.plannedDate||'').localeCompare(b.plannedDate||''))[0];
+  } catch(e){ return ''; }   // never take the dashboard down for a summary
+  const n = (count, one, many) => `<b>${count}</b> ${count === 1 ? one : many}`;
+  let first;
+  if(overdue && due)      first = `${n(overdue,'item is','items are')} overdue and ${due} due today.`;
+  else if(overdue)        first = `${n(overdue,'item is','items are')} overdue.`;
+  else if(due)            first = `${n(due,'item is','items are')} due today.`;
+  else                    first = 'Nothing overdue, nothing due today.';
+  let second = '';
+  if(next){
+    const d = new Date(next.plannedDate + 'T00:00:00');
+    const soon = next.plannedDate === todayStr() ? 'today'
+      : next.plannedDate === shiftDate(todayStr(), 1) ? 'tomorrow'
+      : 'on ' + d.toLocaleDateString('en-GB', { weekday:'long' }) + ', ' + fmtDate(next.plannedDate);
+    second = ` ${isSupervisorLike() ? 'The next meeting is' : 'Your next meeting is'} ${soon}.`;
+  }
+  return `<div class="dash-state ${overdue ? 'has-overdue' : ''}">${first}${second}</div>`;
+}
+// The things people add week by week. Anything rarer is one click away in the
+// menu and does not earn a button here.
+const DASH_ADDS = [
+  { view:'workDiary',       label:'+ Diary entry',      call:'openAddDiaryEntryModal()', forStudents:true },
+  { view:'weekly',          label:'+ Weekly plan',      call:'openWeeklyModal()',        forStudents:true },
+  { view:'proposal',        label:'+ Work plan',        call:'openProposalModal()',      forStudents:true },
+  { view:'fabrication',     label:'+ Lab work',         call:'openFabricationModal()',   forStudents:true },
+  { view:'samples',         label:'+ Characterization', call:'openSampleModal()',        forStudents:true },
+  { view:'resultsAnalysis', label:'+ Results analysis', call:'openAnalysisModal()',      forStudents:true },
+  { view:'meetings',        label:'+ Meeting',          call:'openMeetingModal()',       forStudents:true, forStaff:true },
+  { view:'links',           label:'+ Announcement',     call:'openAddNewsModal()',       forStaff:true },
+  { view:'discussions',     label:'+ Discussion topic', call:'openNewDiscussionModal()', forStaff:true }
+];
+function dashQuickAddHtml_(){
+  const student = state.identity.role === 'student';
+  const btns = DASH_ADDS
+    .filter(b => (student ? b.forStudents : b.forStaff))
+    .filter(b => canSeeView_(b.view))
+    .map(b => `<button class="dash-add" onclick="${b.call}">${b.label}</button>`);
+  // A reminder belongs to the person who sets it, so everybody gets this one.
+  btns.push(`<button class="dash-add" onclick="openAddReminderModal()">+ Reminder</button>`);
+  return `<div class="dash-adds">${btns.join('')}</div>`;
+}
 function needsAttentionHtml_(){
   const items = buildAgenda_({ to: todayStr(), includeOverdue:true }).filter(i => i.overdue);
   const nudges = (typeof logNudges_ === 'function') ? logNudges_() : [];
@@ -4571,8 +4913,8 @@ function needsAttentionHtml_(){
     <h3 class="panel-title"><span class="dot" style="background:var(--danger);"></span>Needs attention <span style="opacity:.6; font-weight:500;">${total}</span></h3>
     <div class="entry-card compact-card needs-attention" style="margin-bottom:18px;">
       ${nudgeRows}
-      ${items.slice(0,12).map(i => agendaRowHtml_(i, true)).join('')}
-      ${items.length > 12 ? `<div class="entry-actions" style="margin-top:8px;"><span class="task-link" style="font-size:12px;" onclick="goView('alerts')">See all ${items.length} →</span></div>` : ''}
+      ${items.slice(0,6).map(i => agendaRowHtml_(i, true)).join('')}
+      ${items.length > 6 ? `<div class="entry-actions" style="margin-top:8px;"><span class="task-link" style="font-size:12px;" onclick="goView('alerts')">See all ${items.length} →</span></div>` : ''}
     </div>`;
 }
 function todayPanelHtml_(){
@@ -4605,7 +4947,7 @@ function viewOverview(){
     .sort((a,b)=> (a.plannedDate||'').localeCompare(b.plannedDate||'')).slice(0,5);
 
   const roleTitle = { supervisor:'Group Dashboard', cosupervisor:'My Assigned Students', student:'My Dashboard' }[state.identity.role];
-  const roleSub = { supervisor:'Everything here is final only once you approve it.', cosupervisor:'A view of the students assigned to you — everything here is final only once approved.', student:'A snapshot of your progress, samples, and papers.' }[state.identity.role];
+  const roleSub = { supervisor:'Where the group stands today.', cosupervisor:'A view of the students assigned to you.', student:'A snapshot of your progress, samples, and papers.' }[state.identity.role];
 
   return `
     <div class="overview-grid">
@@ -4614,8 +4956,9 @@ function viewOverview(){
     <div class="view-header" style="margin-bottom:14px; padding-bottom:12px;">
       <div>
         <div class="view-title">${roleTitle}</div>
-        <div class="view-sub">${roleSub}</div>
+        ${dashStateLine_()}
       </div>
+      ${dashQuickAddHtml_()}
     </div>
     ${congratsDashboardHtml_()}
 
@@ -4646,8 +4989,8 @@ function viewOverview(){
             <div class="entry-card compact-card">
               ${weekItems.length===0 ? `<div class="empty-state"><div class="em-title">Nothing on the board this week</div><div class="em-sub">${state.identity.role==='student' ? "Log this week's plan to see it here." : "Once scholars log this week's work, it'll show up here."}</div></div>` :
                 weekItems.map((it,idx)=>`
-                  <div style="display:flex; align-items:center; gap:12px; padding:11px 4px; ${idx>0?'border-top:1px solid var(--border);':''}">
-                    <span style="width:7px; height:7px; border-radius:50%; background:${it.color}; flex-shrink:0;"></span>
+                  <div class="dash-row">
+                    <span class="dash-dot" style="background:${it.color};"></span>
                     <div style="flex:1; min-width:0;">
                       <span class="task-link" style="font-weight:600; font-size:13.5px;" onclick="goToItem('${it.type}','${it.id}','${it.studentId||''}')">${escapeHtml(it.title)}</span>
                       <div class="entry-meta">${escapeHtml(it.category)}${isSupervisorLike() ? ' · '+escapeHtml(it.studentId ? studentName(it.studentId) : 'All research scholars') : ''}</div>
@@ -4665,7 +5008,7 @@ function viewOverview(){
             upcoming.map(m=>`
               <div class="feed-item compact">
                 <div class="feed-idx mono">${fmtDate(m.plannedDate)}</div>
-                <div class="feed-body"><b>${escapeHtml(studentName(m.studentId))}</b> — ${escapeHtml(m.type)}: <span class="task-link" onclick="goToItem('meeting','${m.id}','${m.studentId||''}')">${escapeHtml(m.title)}</span> <span class="feed-date">· ${m.status}</span></div>
+                <div class="feed-body"><b>${escapeHtml(studentName(m.studentId))}</b> — ${escapeHtml(m.type)}: <span class="task-link" onclick="goToItem('meeting','${m.id}','${m.studentId||''}')">${escapeHtml(m.title)}</span> <span class="feed-date">${escapeHtml(meetingStatusLabel_(m.status))}</span></div>
               </div>`).join('')}
           ${upcomingAll.length > upcoming.length
             ? `<div class="entry-actions" style="margin-top:8px;"><span class="task-link" style="font-size:12px;" onclick="goOverviewStat('upcomingMeetings')">See all ${upcomingAll.length} →</span></div>`
@@ -5511,14 +5854,16 @@ function showCongratsFlash_(){
 function renderStatusPie(counts, size){
   size = size || 130;
   const inset = Math.round(size * 0.14);
-  const total = counts.approved + counts.pending + counts.changes_requested;
+  const recorded = counts.not_required || 0;
+  const total = counts.approved + counts.pending + counts.changes_requested + recorded;
   if(total === 0){
-    return `<div class="empty-state"><div class="em-title">Nothing to show yet</div><div class="em-sub">Once items are submitted, their approval status will appear here.</div></div>`;
+    return `<div class="empty-state"><div class="em-title">Nothing to show yet</div><div class="em-sub">Once items are logged, their status will appear here.</div></div>`;
   }
   const segments = [
     { key:'approved', label:'Approved', color:'var(--success)', count: counts.approved },
     { key:'pending', label:'Pending Approval', color:'var(--warning)', count: counts.pending },
-    { key:'changes_requested', label:'Changes Requested', color:'var(--danger)', count: counts.changes_requested }
+    { key:'changes_requested', label:'Changes Requested', color:'var(--danger)', count: counts.changes_requested },
+    { key:'not_required', label:'Recorded', color:'var(--ink-faint)', count: recorded }
   ];
   let acc = 0;
   const stops = segments.map(seg=>{
@@ -5550,7 +5895,10 @@ function renderStatusPie(counts, size){
   `;
 }
 function approvalCounts(list, statusField){
-  const counts = { approved:0, pending:0, changes_requested:0 };
+  // 'not_required' belongs here now. Most sections no longer need approving,
+  // so without it the breakdown quietly dropped nearly every record and a page
+  // holding six conferences reported a total of one.
+  const counts = { approved:0, pending:0, changes_requested:0, not_required:0 };
   list.forEach(item => { const s = item[statusField]; if(counts[s]!==undefined) counts[s]++; });
   return counts;
 }
@@ -5566,6 +5914,7 @@ function statusFilterOptions(currentValue, setterFnName, extraOptions){
       <option value="pending" ${currentValue==='pending'?'selected':''}>Pending Approval</option>
       <option value="approved" ${currentValue==='approved'?'selected':''}>Approved</option>
       <option value="changes_requested" ${currentValue==='changes_requested'?'selected':''}>Changes Requested</option>
+      <option value="not_required" ${currentValue==='not_required'?'selected':''}>Recorded</option>
       ${extra ? `<option disabled>──────────</option>${extra}` : ''}
     </select>
   `;
@@ -5585,6 +5934,7 @@ function studentSummaryTable(){
   return `
     <h3 class="panel-title"><span class="dot" style="background:var(--stat-purple);"></span>By student</h3>
     <div class="entry-card compact-card" style="margin-bottom:22px; padding:0;">
+      <div class="table-scroll">
       <table class="report-table" style="margin:0;">
         <thead><tr><th style="padding-left:18px;">Research Scholar</th><th>Pending approval</th><th>Samples awaiting results</th><th>Active papers</th><th>Next meeting</th></tr></thead>
         <tbody>
@@ -5607,6 +5957,7 @@ function studentSummaryTable(){
           }).join('')}
         </tbody>
       </table>
+      </div>
     </div>
   `;
 }
@@ -5638,7 +5989,7 @@ const NOTIFY_PREF_LABELS = {
   // work is reviewed" on a form headed "Email notifications for Priya Nair",
   // which invited the supervisor to read them as their own.
   reviews: 'When their work is reviewed, approved, or commented on',
-  workItems: 'When staff create or edit an entry on their behalf',
+  workItems: 'When the supervisor or an advisor creates or edits an entry on their behalf',
   deletions: 'When one of their entries is deleted',
   meetings: 'When a meeting is confirmed at a different time than they requested',
   assignments: 'When they are assigned to review something',
@@ -5667,7 +6018,7 @@ function notifyPrefOn_(prefs, key){
 function notificationPrefsSection(){
   const prefs = state.supervisorNotifyPrefs || {};
   return `
-    <h3 style="font-size:14px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); margin:22px 0 6px;">Email notifications</h3>
+    <h3 class="panel-title" style="margin:24px 0 10px;"><span class="dot" style="background:var(--navy);"></span>Email notifications</h3>
     <div class="entry-card">
       <div class="entry-block" style="margin-bottom:10px;">Your own inbox — on by default. Scholar and mentor notification settings are controlled from their entries below, not by them.</div>
       <label style="display:flex; align-items:center; gap:8px; font-size:13.5px;">
@@ -5740,6 +6091,48 @@ async function submitEditNotifyPrefs(targetType, id, keys){
 // deliberately a list of all sixteen rather than only the ones switched on, so
 // the answer to "does this need my approval?" is visible for every section in
 // one place.
+function sectionFoldersSection(){
+  if(!isTrueSupervisor()) return '';
+  const rows = FOLDER_SECTIONS.map(f => {
+    const cur = (state.sectionFolders && typeof state.sectionFolders[f.key] === 'string') ? state.sectionFolders[f.key] : '';
+    return `
+      <label class="folder-row">
+        <span class="folder-name">${escapeHtml(f.label)}</span>
+        <input class="text-input" id="fold_${f.key}" value="${escapeHtml(cur)}" placeholder="https://drive.google.com/…">
+      </label>`;
+  }).join('');
+  return `
+    <h3 class="panel-title" style="margin:24px 0 10px;"><span class="dot" style="background:var(--navy);"></span>Section folders</h3>
+    <div class="entry-card">
+      <div class="entry-block" style="margin-bottom:12px;">Where each section keeps its files. Paste the address of a Drive folder — or anything else with a web address — and everyone who can open that page sees a link to it under the page title. Leave a section blank and it shows nothing. The app only stores the address: who may actually open the folder is still decided wherever the folder lives.</div>
+      <div class="folder-grid">${rows}</div>
+      <div class="entry-actions" style="margin-top:12px;">
+        <button class="small-btn" onclick="guardedClick(this, saveSectionFolders)">Save folder links</button>
+      </div>
+    </div>`;
+}
+async function saveSectionFolders(){
+  if(!isTrueSupervisor()) return;
+  const folders = {};
+  const bad = [];
+  FOLDER_SECTIONS.forEach(f => {
+    const el = document.getElementById('fold_' + f.key);
+    if(!el) return;
+    const v = el.value.trim();
+    if(!v) return;                       // blank means no folder, not an error
+    // Only an ordinary web address is stored, so nothing else can ever be put
+    // behind a link people are invited to click.
+    if(!/^https?:\/\//i.test(v)){ bad.push(f.label); return; }
+    folders[f.key] = v;
+  });
+  if(bad.length){
+    alert('A folder address must start with http:// or https://.\n\nPlease check: ' + bad.join(', '));
+    return;
+  }
+  state.sectionFolders = folders;
+  await saveCollection('section-folders', state.sectionFolders);
+  renderView();
+}
 function approvalSettingsSection(){
   if(!isTrueSupervisor()) return '';
   const types = Object.keys(APPROVAL_SECTION_LABEL);
@@ -5759,9 +6152,9 @@ function approvalSettingsSection(){
       </label>`;
   }).join('');
   return `
-    <h3 style="font-size:14px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); margin:22px 0 6px;">What needs your approval</h3>
+    <h3 class="panel-title" style="margin:24px 0 10px;"><span class="dot" style="background:var(--navy);"></span>What needs your approval</h3>
     <div class="entry-card">
-      <div class="entry-block" style="margin-bottom:12px;">A work plan is a commitment, so it is agreed before the work starts and is ticked by default. The rest are records of work already done; leave them unticked and they are simply recorded, with no queue and no “please review” email. You can still review or comment on anything, whether or not it was sent to you.</div>
+      <div class="entry-block" style="margin-bottom:12px;">Work plans, thesis plans and RAC reviews are agreed with you rather than reported to you, so they are ticked by default. The rest are records of work already done; leave them unticked and they are simply recorded, with no queue and no “please review” email. You can still review or comment on anything, whether or not it was sent to you.</div>
       <div class="appr-grid">${rows}</div>
       <div class="entry-block" style="margin-top:12px; color:var(--ink-soft); font-size:12.5px;">Anything already waiting for a decision stays in Pending Approval, whatever you set here — unticking a section does not clear its queue or mark anything approved. Changes apply to what is submitted from now on.</div>
       <div class="entry-actions">
@@ -5798,7 +6191,7 @@ function reminderSettingsSection(){
       </tr>`;
   }).join('');
   return `
-    <h3 style="font-size:14px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); margin:22px 0 6px;">Logbook reminders</h3>
+    <h3 class="panel-title" style="margin:24px 0 10px;"><span class="dot" style="background:var(--navy);"></span>Logbook reminders</h3>
     <div class="entry-card">
       <div class="entry-block" style="margin-bottom:12px;">Two things count as keeping a logbook current: the <b>weekly plan</b> and the <b>work diary</b>. Choose how they are counted, and after how long a research scholar is reminded. Advisors and supervisors are never reminded, and neither are frozen accounts.</div>
 
@@ -5810,10 +6203,12 @@ function reminderSettingsSection(){
           <span><b>Separately</b> — the weekly plan and the work diary are tracked on their own, each with its own threshold. A scholar writing diary entries but no weekly plans is still reminded about the plan.</span></label>
       </div>
 
-      <table class="report-table" style="margin:0 0 6px;">
-        <thead><tr><th style="width:32%;">Reminder</th><th>Badge in the app</th><th>Email</th><th>Repeat the email</th></tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
+      <div class="table-scroll" style="margin-bottom:6px;">
+        <table class="report-table" style="margin:0;">
+          <thead><tr><th style="width:32%;">Reminder</th><th>Badge in the app</th><th>Email</th><th>Repeat the email</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
 
       <div class="comment-box" style="margin-top:14px;" id="reminderSummary">${reminderSummaryHtml_(st)}</div>
       <div class="entry-actions"><button class="small-btn" onclick="saveReminderSettings()">Save reminder settings</button></div>
@@ -5836,13 +6231,15 @@ function alertCategorySection_(){
       <td><label class="rem-cell"><input class="text-input rem-num" type="number" min="0" max="365" id="agc_${c}_lead" value="${S[c].lead}"> days ahead</label></td>
     </tr>`).join('');
   return `
-    <h3 style="font-size:14px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); margin:22px 0 6px;">Alerts — what counts, and how far ahead</h3>
+    <h3 class="panel-title" style="margin:24px 0 10px;"><span class="dot" style="background:var(--navy);"></span>Alerts — what counts, and how far ahead</h3>
     <div class="entry-card">
       <div class="entry-block" style="margin-bottom:12px;">The <b>Alerts</b> page gathers every date in the app. A category appears there once its date is within the number of days set here — a conference deadline is worth knowing weeks out, a planner task is not. Anything already past its date is shown as overdue whatever the setting. These change what the <i>Alerts page</i> shows; the calendar always shows the whole month.</div>
-      <table class="report-table" style="margin:0;">
-        <thead><tr><th style="width:46%;">Category</th><th style="width:14%;">Alert</th><th>Start showing</th></tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
+      <div class="table-scroll">
+        <table class="report-table" style="margin:0;">
+          <thead><tr><th style="width:46%;">Category</th><th style="width:14%;">Alert</th><th>Start showing</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
       <label style="display:flex; align-items:center; gap:8px; font-size:13.5px; margin-top:14px; padding-top:12px; border-top:1px solid var(--border);">
         <input type="checkbox" id="agc_emailOn" ${reminderSettings_().alertEmailOn === false ? '' : 'checked'}>
         <span>Also send each person a daily email of their own upcoming items</span>
@@ -5940,7 +6337,7 @@ function accessSection(){
   if(state.identity.role === 'student'){
     const me = state.students.find(x=>x.id===state.identity.id);
     return `
-      <h3 style="font-size:14px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); margin-bottom:6px;">Account</h3>
+      <h3 class="panel-title" style="margin:0 0 10px;"><span class="dot" style="background:var(--navy);"></span>Account</h3>
       <div class="entry-card">
         <div class="entry-block">Your entries are only visible to you and your supervisor. Other research scholars can't see your reports, samples, or papers.</div>
         <div class="entry-block" style="margin-top:8px;">Update emails go to: <b>${escapeHtml(me?.email || 'not set')}</b></div>
@@ -5950,13 +6347,13 @@ function accessSection(){
           <button class="small-btn" onclick="testMyEmail()">Send test email</button>
         </div>
       </div>
-      <h3 style="font-size:14px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); margin:22px 0 6px;">Program details</h3>
+      <h3 class="panel-title" style="margin:24px 0 10px;"><span class="dot" style="background:var(--navy);"></span>Program details</h3>
       <div class="entry-card" id="item-milestone-${state.identity.id}">
         ${programDetailsGridHtml_(me)}
         <div class="entry-meta" style="margin-top:8px;">All optional — fill in whatever applies. Your supervisor can see and edit these too.</div>
         <div class="entry-actions"><button class="small-btn" onclick="openProgramDetailsModal('${state.identity.id}')">Edit program details</button></div>
       </div>
-      <h3 style="font-size:14px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); margin:22px 0 6px;">Personal details</h3>
+      <h3 class="panel-title" style="margin:24px 0 10px;"><span class="dot" style="background:var(--navy);"></span>Personal details</h3>
       <div class="entry-card">
         <div class="entry-block"><span class="lbl">Date of birth</span>${me?.dob ? fmtDate(me.dob) : 'Not set'}</div>
         <div class="entry-meta" style="margin-top:8px;">Visible only to you and the supervisor.</div>
@@ -5971,7 +6368,7 @@ function accessSection(){
     const me = myCoSupervisorRecord();
     const assigned = visibleStudentsForIdentity();
     return `
-      <h3 style="font-size:14px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); margin-bottom:6px;">Your access</h3>
+      <h3 class="panel-title" style="margin:0 0 10px;"><span class="dot" style="background:var(--navy);"></span>Your access</h3>
       <div class="entry-card">
         <div class="entry-block" style="margin-bottom:10px;">You can view and review entries for:</div>
         ${assigned.length===0 ? `<div class="entry-meta">No research scholars are currently assigned to you. Ask the supervisor to assign you.</div>` :
@@ -5984,7 +6381,7 @@ function accessSection(){
           <button class="small-btn" onclick="testMyEmail()">Send test email</button>
         </div>
       </div>
-      <h3 style="font-size:14px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); margin:22px 0 6px;">Personal details</h3>
+      <h3 class="panel-title" style="margin:24px 0 10px;"><span class="dot" style="background:var(--navy);"></span>Personal details</h3>
       <div class="entry-card">
         <div class="entry-block"><span class="lbl">Date of birth</span>${me?.dob ? fmtDate(me.dob) : 'Not set'}</div>
         <div class="entry-meta" style="margin-top:8px;">Visible only to you and the supervisor.</div>
@@ -5998,7 +6395,7 @@ function accessSection(){
   // True supervisor — the only role with full admin controls.
   const researchScholars = state.students.filter(s=>s.studentType!=='project');
   return `
-    <h3 style="font-size:14px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); margin-bottom:6px;">Access &amp; privacy</h3>
+    <h3 class="panel-title" style="margin:0 0 10px;"><span class="dot" style="background:var(--navy);"></span>Access &amp; privacy</h3>
     <div class="entry-card">
       <div class="entry-block" style="margin-bottom:14px;">Each research scholar's account is PIN-protected, so they can only view and enter data under their own name. As supervisor, you can see everyone's records, reset a scholar's PIN if they forget it, or remove an account entirely. Project students are managed separately — see the "Project Students" section in the sidebar.</div>
       <div class="entry-block" style="margin-bottom:10px;">Update emails go to: <b>${escapeHtml(state.supervisorEmail || 'not set')}</b></div>
@@ -6028,6 +6425,7 @@ function accessSection(){
     </div>
     ${notificationPrefsSection()}
     ${approvalSettingsSection()}
+    ${sectionFoldersSection()}
     ${reminderSettingsSection()}
     ${coSupervisorAdminSection()}
     ${backupSection()}
@@ -6489,7 +6887,7 @@ function viewActivityLog(){
     <div class="view-header">
       <div>
         <div class="view-title">Activity Log</div>
-        <div class="view-sub">Every review decision, staff edit, and deletion ${isSupervisorLike() ? 'across the whole group' : 'on your own work'}, most recent first — the full audit trail, not just deletions. ${filteredRows.length>150 ? `Showing the most recent ${rows.length} of ${filteredRows.length} for this period` : `Showing all ${rows.length} for this period`}; download the CSV for the complete history with no limit.</div>
+        <div class="view-sub">Every review decision, edit made on someone's behalf, and deletion ${isSupervisorLike() ? 'across the whole group' : 'on your own work'}, most recent first — the full audit trail, not just deletions. ${filteredRows.length>150 ? `Showing the most recent ${rows.length} of ${filteredRows.length} for this period` : `Showing all ${rows.length} for this period`}; download the CSV for the complete history with no limit.</div>
       </div>
       <button class="action-btn" onclick="downloadFullActivityLogCsv()">Download as CSV</button>
     </div>
@@ -6581,7 +6979,7 @@ function downloadFullActivityLogCsv(){
 
 function coSupervisorAdminSection(){
   return `
-    <h3 style="font-size:14px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); margin:22px 0 6px;">Advisor / Co-Supervisor</h3>
+    <h3 class="panel-title" style="margin:24px 0 10px;"><span class="dot" style="background:var(--navy);"></span>Advisor / Co-Supervisor</h3>
     <div class="entry-card">
       <div class="entry-block" style="margin-bottom:14px;">Add a mentor and assign them to specific research scholars — they'll see and can review only those scholars' entries, nothing else in the group.</div>
       ${state.coSupervisors.length===0 ? `<div class="entry-meta" style="margin-bottom:10px;">No mentors added yet.</div>` :
@@ -6591,7 +6989,7 @@ function coSupervisorAdminSection(){
           <div style="padding:10px 0; border-top:1px solid var(--border);">
             <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
               <span style="font-size:13.5px; font-weight:600;">${escapeHtml(c.name)} <span class="entry-meta" style="font-weight:400;">${escapeHtml(c.email||'no email on file')}</span>${c.frozen ? ` <span class="stamp neutral">Frozen — can't log in</span>` : ''}</span>
-              <div style="display:flex; gap:6px;">
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
                 <button class="small-btn" onclick="toggleFreezeCoSupervisor('${c.id}')">${c.frozen ? 'Unfreeze' : 'Freeze'}</button>
                 <button class="small-btn" onclick="openEditNotifyPrefsModal('cosupervisor','${c.id}')">Notifications</button>
                 <button class="small-btn" onclick="openEditCoSupAssignmentModal('${c.id}')">Edit scholars &amp; alerts</button>
@@ -6863,7 +7261,7 @@ function backupSection(){
   const role = state.identity.role;
   const isSupervisor = role === 'supervisor';
   return `
-    <h3 style="font-size:14px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); margin:22px 0 6px;">Backup &amp; Google Drive</h3>
+    <h3 class="panel-title" style="margin:24px 0 10px;"><span class="dot" style="background:var(--navy);"></span>Backup &amp; Google Drive</h3>
     <div class="entry-card">
       <div class="entry-block" style="margin-bottom:14px;">
         This logbook saves automatically as you go, but that storage lives with the app, not in your Drive. To keep a real copy in Google Drive:
@@ -7501,8 +7899,17 @@ const LINK_CHILDREN = [
   { type:'discussion', label:'Discussions', coll:'discussions', list:()=>state.discussions, mine:()=>scopedDiscussions_(),
     title:d=>d.title,  date:d=>d.date },
   { type:'instruction',label:'Reminders',   coll:'reminders',   list:()=>state.reminders,   mine:()=>state.reminders.filter(r=>r.ownerId===state.identity.id),
-    title:r=>r.text,   date:r=>r.date }
+    title:r=>r.text,   date:r=>r.date },
+  // A prize is usually won FOR something — a paper presented at a conference,
+  // a poster, a thesis. Linking it means the conference record shows the prize
+  // that came out of it, instead of the two sitting in separate lists with
+  // nothing to say they belong together.
+  { type:'award',      label:'Awards',      coll:'awards',      list:()=>state.awards,      mine:()=>scopedList(state.awards),
+    title:a=>[a.category && a.category !== 'Other' ? a.category : '', a.title].filter(Boolean).join(': '),
+    date:a=>a.date }
 ];
+// Sections whose form offers the “what is this about?” picker.
+const LINKABLE_GENERIC = ['award'];
 function linkParentDef_(type){ return LINK_PARENTS.find(p => p.type === type) || null; }
 /* "paper:pp_17" -> { type, id, rec } — rec is null when the parent was deleted. */
 function linkTarget_(linkedTo){
@@ -7631,7 +8038,7 @@ function connectionsCheckHtml_(){
   const broken = brokenLinks_();
   const total = LINK_CHILDREN.reduce((a,c) => a + c.list().filter(r => r.linkedTo).length, 0);
   return `
-    <h3 style="font-size:14px; text-transform:uppercase; letter-spacing:.05em; color:var(--ink-soft); margin:22px 0 6px;">Connections</h3>
+    <h3 class="panel-title" style="margin:24px 0 10px;"><span class="dot" style="background:var(--navy);"></span>Connections</h3>
     <div class="entry-card">
       <div class="entry-block">${total} item${total===1?' is':'s are'} connected to the work ${total===1?'it belongs':'they belong'} to.</div>
       ${broken.length ? `
@@ -7685,7 +8092,7 @@ async function clearBrokenLinks(){
    dates. A date is as revealing as the record behind it.                    */
 const AGENDA_CATS = {
   meeting:    { label:'Meetings',                   dot:'indigo', lead:3  },
-  conference: { label:'Conferences & deadlines',    dot:'purple', lead:14 },
+  conference: { label:'Conferences & deadlines',    dot:'rose',   lead:14 },
   rac:        { label:'RAC reviews',                dot:'rose',   lead:14 },
   paper:      { label:'Paper milestones',           dot:'purple', lead:7  },
   labwork:    { label:'Lab work targets',           dot:'teal',   lead:7  },
@@ -8074,6 +8481,150 @@ function alertsBellData_(){
 // The number on the bell counts what wants you now — overdue, today, and any
 // logging nudge. Things merely coming up are in the drawer but not the count,
 // or the badge would never be clear and would stop meaning anything.
+/* Two things, both only knowable once the tile is on the page.
+
+   A tile reading zero is not news, but it was drawn in the same strong colour
+   as one reading seven, so an empty queue pulled the eye as hard as a full one.
+
+   And the colour: each tile already carried its section's colour on a dot
+   beside the label, set inline at a dozen different call sites. Rather than
+   edit every one of them, the number takes the colour from the dot and the
+   dot steps aside — one colour, on the thing people actually look at. */
+/* Carries each panel's section colour from its heading down the left edge of
+   the card beneath it. Done here rather than in the markup because the colour
+   is set inline at two dozen call sites, and threading a class through all of
+   them would be a lot of churn for the same result. */
+/* The section's colour on its own page. There is no new map here: the app
+   already keeps one in NAV_ITEM_COLORS, which draws the dot beside every item
+   in the menu, so the page heading and the record cards now read the same
+   value the menu reads. One map, three places, nothing to drift apart.
+
+   Which pages get a coloured card edge: those whose colour is one of the
+   section hues (--stat-*). The pages coloured with the house navy, grey or
+   amber are tools rather than sections — the Activity Log, Reports, Account —
+   and an edge there would identify nothing, so they take the bar only. */
+/* Each section can carry the address of the folder where its files live —
+   a Drive folder, a shared drive, anything with an address. The supervisor
+   sets them on the Account page; everyone who can open the page sees the
+   link. A section with nothing saved shows nothing at all. */
+const FOLDER_SECTIONS = [
+  { key:'workDiary',       label:'Work Diary' },
+  { key:'weekly',          label:'Weekly Plan' },
+  { key:'fabrication',     label:'Lab Work' },
+  { key:'samples',         label:'Characterization' },
+  { key:'resultsAnalysis', label:'Results Analysis' },
+  { key:'papers',          label:'Paper Pipeline' },
+  { key:'conferences',     label:'Conferences' },
+  { key:'patents',         label:'Patents' },
+  { key:'plagiarism',      label:'Similarity Reports' },
+  { key:'proposal',        label:'Work Plan' },
+  { key:'thesis',          label:'Thesis Plan' },
+  { key:'rac',             label:'RAC Reviews' },
+  { key:'financial',       label:'Visiting & Financial' },
+  { key:'learning',        label:'Courses' },
+  { key:'meetings',        label:'Meetings' },
+  { key:'events',          label:'Events' },
+  { key:'awards',          label:'Awards' },
+  { key:'collaborators',   label:'Collaborators' }
+];
+function sectionFolderLabel_(key){
+  const f = FOLDER_SECTIONS.find(x => x.key === key);
+  return f ? f.label : '';
+}
+function sectionFolderUrl_(key){
+  const set = state.sectionFolders;
+  const url = set && typeof set[key] === 'string' ? set[key].trim() : '';
+  // Only an ordinary web address is ever handed to the browser. Anything else
+  // that reached storage is ignored rather than linked.
+  return /^https?:\/\//i.test(url) ? url : '';
+}
+const FOLDER_ICON = `<svg viewBox="0 0 16 16" width="13" height="13" fill="none" stroke="currentColor"
+  stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"
+  ><path d="M1.8 4.2h4l1.2 1.4h7.2v7.2H1.8z"/></svg>`;
+function paintSectionFolder_(){
+  const main = document.getElementById('main');
+  if(!main) return;
+  const url = sectionFolderUrl_(state.view);
+  if(!url) return;
+  const header = main.querySelector('.view-header');
+  if(!header || header.querySelector('.folder-link')) return;
+  const sub = header.querySelector('.view-sub');
+  const holder = sub ? sub.parentElement : (header.firstElementChild || header);
+  const a = document.createElement('a');
+  a.className = 'folder-link';
+  a.href = url;
+  a.target = '_blank';
+  a.rel = 'noopener noreferrer';
+  a.innerHTML = `${FOLDER_ICON}<span></span>`;
+  a.querySelector('span').textContent = `Open the ${sectionFolderLabel_(state.view)} folder`;
+  holder.appendChild(a);
+}
+function paintSectionTone_(){
+  const main = document.getElementById('main');
+  if(!main) return;
+  let colour = NAV_ITEM_COLORS[state.view] || 'var(--navy)';
+  // The menu greys out the tools so they sit back behind the sections. A grey
+  // bar on the page's own title would be the weakest mark on the page, so
+  // those pages take the house navy here instead.
+  if(colour.indexOf('--ink-faint') >= 0) colour = 'var(--navy)';
+  const title = main.querySelector('.view-title');
+  if(title && !title.querySelector('.title-bar')){
+    const bar = document.createElement('span');
+    bar.className = 'title-bar';
+    bar.style.background = colour;
+    title.insertBefore(bar, title.firstChild);
+  }
+  // The dashboard is a page of many sections, so one colour for its cards
+  // would be a lie; its panels carry their own, painted just above. Its
+  // heading still takes the navy bar, so no page is left without one.
+  if(state.view === 'overview') return;
+  if(colour.indexOf('--stat-') < 0) return;
+  main.querySelectorAll('.entry-card').forEach(card => {
+    // A card that already says something with its edge keeps saying it:
+    // red for needs-attention, amber for the diary gap banner, the section
+    // colours the Records registry sets itself, and the panel accents.
+    if(card.className.indexOf('cat-') >= 0) return;
+    if(card.classList.contains('needs-attention')) return;
+    if(card.classList.contains('diary-gaps')) return;
+    if(card.classList.contains('panel-accent')) return;
+    // A card that sets its own border colour in the markup — the delete-account
+    // box sets the whole border red — keeps what it was given. Matched on the
+    // colour alone, so a card that only sets its own border-radius is still
+    // painted.
+    if(/border(-[a-z]+)?-color\s*:|border\s*:/.test(card.getAttribute('style') || '')) return;
+    card.classList.add('section-edge');
+    card.style.borderLeftColor = colour;
+  });
+}
+function paintPanelAccents_(){
+  const main = document.getElementById('main');
+  if(!main) return;
+  main.querySelectorAll('.panel-title').forEach(h => {
+    const dot = h.querySelector('.dot');
+    if(!dot) return;
+    const colour = dot.style.background || getComputedStyle(dot).backgroundColor;
+    if(!colour) return;
+    let card = h.nextElementSibling;
+    // The heading is sometimes followed by a wrapper before the card itself.
+    if(card && !card.classList.contains('entry-card')) card = card.querySelector ? card.querySelector('.entry-card') : null;
+    if(!card || !card.classList.contains('entry-card')) return;
+    card.classList.add('panel-accent');
+    card.style.borderLeftColor = colour;
+  });
+}
+function paintZeroStats_(){
+  const main = document.getElementById('main');
+  if(!main) return;
+  main.querySelectorAll('.stat-grid.dash .stat-card').forEach(card => {
+    const num = card.querySelector('.stat-num');
+    if(!num) return;
+    const zero = num.textContent.trim() === '0';
+    card.classList.toggle('is-zero', zero);
+    const dot = card.querySelector('.stat-label .dot');
+    const colour = dot ? (dot.style.background || getComputedStyle(dot).backgroundColor) : '';
+    num.style.color = zero ? '' : (colour || '');
+  });
+}
 function paintAlertsBell_(){
   const btn = document.getElementById('alertsBellBtn');
   const badge = document.getElementById('alertsBellBadge');
@@ -8390,12 +8941,12 @@ async function submitProposal(){
   if(!studentId){ alert('Add a research scholar first.'); return; }
   const newProposal = {
     id: uid('pr'), studentId, title, objective, methodology, expectedOutcomes, goals: [], linkedPaperIds: [],
-    status: isSupervisorLike() ? 'approved' : 'pending', supervisorNote:'', lastUpdate: todayStr()
+    status: newItemStatus_('proposal'), supervisorNote:'', lastUpdate: todayStr()
   };
   state.proposals.push(newProposal);
   await saveCollection('proposals', state.proposals);
   if(state.identity.id === studentId){
-    apiNotify('proposalSubmitted', { studentId, title });
+    if(approvalRequired_('proposal')) apiNotify('proposalSubmitted', { studentId, title });
   } else {
     logStaffCreate_(newProposal, title, 'proposal');
   }
@@ -8439,9 +8990,9 @@ async function submitEditProposal(id){
   pr.linkedPaperIds = prPapersSelect ? Array.from(prPapersSelect.selectedOptions).map(el=>el.value) : (pr.linkedPaperIds || []);
   pr.lastUpdate = todayStr();
   if(state.identity.id === pr.studentId){
-    pr.status = 'pending';
+    pr.status = newItemStatus_('proposal');
     await saveCollection('proposals', state.proposals);
-    apiNotify('proposalSubmitted', { studentId: pr.studentId, title: pr.title });
+    if(approvalRequired_('proposal')) apiNotify('proposalSubmitted', { studentId: pr.studentId, title: pr.title });
   } else {
     logStaffEdit_(pr, pr.title, 'proposal');
     await saveCollection('proposals', state.proposals);
@@ -8694,12 +9245,12 @@ async function submitThesis(){
   }
   const newThesis = {
     id: uid('th'), studentId, title, totalPlannedPapers, chapters: [],
-    status: isSupervisorLike() ? 'approved' : 'pending', supervisorNote:'', lastUpdate: todayStr()
+    status: newItemStatus_('thesis'), supervisorNote:'', lastUpdate: todayStr()
   };
   state.thesisPlans.push(newThesis);
   await saveCollection('thesis-plans', state.thesisPlans);
   if(state.identity.id === studentId){
-    apiNotify('thesisSubmitted', { studentId, title });
+    if(approvalRequired_('thesis')) apiNotify('thesisSubmitted', { studentId, title });
   } else {
     logStaffCreate_(newThesis, title, 'thesis');
   }
@@ -8725,9 +9276,9 @@ async function submitEditThesis(id){
   tp.totalPlannedPapers = parseInt(document.getElementById('f_editThPapers').value, 10) || 0;
   tp.lastUpdate = todayStr();
   if(state.identity.id === tp.studentId){
-    tp.status = 'pending';
+    tp.status = newItemStatus_('thesis');
     await saveCollection('thesis-plans', state.thesisPlans);
-    apiNotify('thesisSubmitted', { studentId: tp.studentId, title: tp.title });
+    if(approvalRequired_('thesis')) apiNotify('thesisSubmitted', { studentId: tp.studentId, title: tp.title });
   } else {
     logStaffEdit_(tp, tp.title, 'thesis');
     await saveCollection('thesis-plans', state.thesisPlans);
@@ -8987,12 +9538,12 @@ async function submitRac(){
     id: uid('rac'), studentId, title, reviewDate,
     committeeMembers: document.getElementById('f_racMembers').value.trim(),
     comments: document.getElementById('f_racComments').value.trim(),
-    actionItems: [], status: isSupervisorLike() ? 'approved' : 'pending', supervisorNote:'', lastUpdate: todayStr()
+    actionItems: [], status: newItemStatus_('rac'), supervisorNote:'', lastUpdate: todayStr()
   };
   state.racReviews.push(newRac);
   await saveCollection('rac-reviews', state.racReviews);
   if(state.identity.id === studentId){
-    apiNotify('racSubmitted', { studentId, title });
+    if(approvalRequired_('rac')) apiNotify('racSubmitted', { studentId, title });
   } else {
     logStaffCreate_(newRac, title, 'rac');
   }
@@ -9014,9 +9565,9 @@ async function submitEditRac(id){
   r.comments = document.getElementById('f_racComments').value.trim();
   r.lastUpdate = todayStr();
   if(state.identity.id === r.studentId){
-    r.status = 'pending';
+    r.status = newItemStatus_('rac');
     await saveCollection('rac-reviews', state.racReviews);
-    apiNotify('racSubmitted', { studentId: r.studentId, title: r.title });
+    if(approvalRequired_('rac')) apiNotify('racSubmitted', { studentId: r.studentId, title: r.title });
   } else {
     logStaffEdit_(r, r.title, 'rac');
     await saveCollection('rac-reviews', state.racReviews);
@@ -9225,12 +9776,12 @@ async function submitFinancial(){
     link: document.getElementById('f_finLink').value.trim(),
     notes: document.getElementById('f_finNotes').value.trim(),
     resultDate: '', outcomeStatus: 'awaiting_result',
-    approvalStatus: isSupervisorLike() ? 'approved' : 'pending', supervisorNote:''
+    approvalStatus: newItemStatus_('financial'), supervisorNote:''
   };
   state.financialApps.push(newFinancial);
   await saveCollection('financial-applications', state.financialApps);
   if(state.identity.id === studentId){
-    apiNotify('financialSubmitted', { studentId, title });
+    if(approvalRequired_('financial')) apiNotify('financialSubmitted', { studentId, title });
   } else {
     logStaffCreate_(newFinancial, title, 'financial');
   }
@@ -9254,9 +9805,9 @@ async function submitEditFinancial(id){
   f.link = document.getElementById('f_finLink').value.trim();
   f.notes = document.getElementById('f_finNotes').value.trim();
   if(state.identity.id === f.studentId){
-    f.approvalStatus = 'pending';
+    f.approvalStatus = newItemStatus_('financial');
     await saveCollection('financial-applications', state.financialApps);
-    apiNotify('financialSubmitted', { studentId: f.studentId, title: f.title });
+    if(approvalRequired_('financial')) apiNotify('financialSubmitted', { studentId: f.studentId, title: f.title });
   } else {
     logStaffEdit_(f, f.title, 'financial');
     await saveCollection('financial-applications', state.financialApps);
@@ -9449,12 +10000,12 @@ async function submitCourse(){
     status: document.getElementById('f_courseStatus').value,
     certificateLink: document.getElementById('f_courseLink').value.trim(),
     notes: document.getElementById('f_courseNotes').value.trim(),
-    approvalStatus: isSupervisorLike() ? 'approved' : 'pending', supervisorNote:''
+    approvalStatus: newItemStatus_('course'), supervisorNote:''
   };
   state.courses.push(newCourse);
   await saveCollection('courses', state.courses);
   if(state.identity.id === studentId){
-    apiNotify('courseSubmitted', { studentId, title });
+    if(approvalRequired_('course')) apiNotify('courseSubmitted', { studentId, title });
   } else {
     logStaffCreate_(newCourse, title, 'course');
   }
@@ -9479,9 +10030,9 @@ async function submitEditCourse(id){
   c.certificateLink = document.getElementById('f_courseLink').value.trim();
   c.notes = document.getElementById('f_courseNotes').value.trim();
   if(state.identity.id === c.studentId){
-    c.approvalStatus = 'pending';
+    c.approvalStatus = newItemStatus_('course');
     await saveCollection('courses', state.courses);
-    apiNotify('courseSubmitted', { studentId: c.studentId, title: c.title });
+    if(approvalRequired_('course')) apiNotify('courseSubmitted', { studentId: c.studentId, title: c.title });
   } else {
     logStaffEdit_(c, c.title, 'course');
     await saveCollection('courses', state.courses);
@@ -9706,12 +10257,12 @@ async function submitFabrication(){
     link: document.getElementById('f_fabLink').value.trim(),
     notes: document.getElementById('f_fabNotes').value.trim(),
     roadmap: [],
-    approvalStatus: isSupervisorLike() ? 'approved' : 'pending', supervisorNote:'', lastUpdate: todayStr()
+    approvalStatus: newItemStatus_('fabrication'), supervisorNote:'', lastUpdate: todayStr()
   };
   state.fabricationItems.push(newFab);
   await saveCollection('fabrication-items', state.fabricationItems);
   if(state.identity.id === studentId){
-    apiNotify('fabricationSubmitted', { studentId, itemName: `${title} (${itemName})` });
+    if(approvalRequired_('fabrication')) apiNotify('fabricationSubmitted', { studentId, itemName: `${title} (${itemName})` });
   } else {
     logStaffCreate_(newFab, fabricationLabel(newFab), 'fabrication');
   }
@@ -9744,9 +10295,9 @@ async function submitEditFabrication(id){
   it.notes = document.getElementById('f_fabNotes').value.trim();
   it.lastUpdate = todayStr();
   if(state.identity.id === it.studentId){
-    it.approvalStatus = 'pending';
+    it.approvalStatus = newItemStatus_('fabrication');
     await saveCollection('fabrication-items', state.fabricationItems);
-    apiNotify('fabricationSubmitted', { studentId: it.studentId, itemName: fabricationLabel(it) });
+    if(approvalRequired_('fabrication')) apiNotify('fabricationSubmitted', { studentId: it.studentId, itemName: fabricationLabel(it) });
   } else {
     logStaffEdit_(it, fabricationLabel(it), 'fabrication');
     await saveCollection('fabrication-items', state.fabricationItems);
@@ -9906,11 +10457,25 @@ function logStaffCreate_(entry, title, type){
   entry.createdAt = nowIST();
   apiNotify('workItemEdited', { studentId: entry.studentId, title, type, editedByName: creator.name, editedByRole: creator.roleLabel, commenterId: state.identity.id, isNewEntry: true });
 }
+// The heading used to read "Edited by staff", which told a scholar only that
+// it was not them. Every edit already carries the designation of whoever made
+// it, so the heading names that instead — "Edited by Research Supervisor"
+// says who to ask about the change. Records from before designations were
+// stored fall back to the old wording rather than showing an empty bracket.
+function editHistoryWho_(history){
+  // A record saved before edit history existed can carry anything here, so the
+  // card must not fail to draw over it.
+  const roles = [...new Set((Array.isArray(history) ? history : []).map(h => (h||{}).editedByRole).filter(Boolean))];
+  if(roles.length === 0) return 'staff';
+  if(roles.length === 1) return roles[0];
+  if(roles.length === 2) return roles[0] + ' and ' + roles[1];
+  return roles.slice(0, 2).join(', ') + ' and others';
+}
 function editHistoryHtml(entry){
   if(!entry.editHistory || entry.editHistory.length===0) return '';
   return `
     <div class="entry-block" style="margin-top:8px;">
-      <span class="lbl">Edited by staff (${entry.editHistory.length})</span>
+      <span class="lbl">Edited by ${escapeHtml(editHistoryWho_(entry.editHistory))} (${entry.editHistory.length})</span>
       <div style="display:flex; flex-direction:column; gap:3px; margin-top:4px;">
         ${entry.editHistory.slice().reverse().map(h=>`<div class="entry-meta">${escapeHtml(h.editedByName)} (${escapeHtml(h.editedByRole)}) on ${escapeHtml(h.editedAt)}</div>`).join('')}
       </div>
@@ -10089,20 +10654,28 @@ function viewWorkDiary(){
       </div>
     </div>
     ${diaryGapPanelHtml_()}
+    ${diaryStreakHtml_()}
     ${supervisorFilterBar()}
     ${items.length===0 ? emptyState('Nothing logged yet', 'Add a quick note about what you worked on today.') :
-      items.map(entry=>{
+      diaryWeekGroups_(items).map(group => `
+      <div class="log-week">
+        <div class="log-week-head">
+          <span>${escapeHtml(group.label)}</span>
+          <span class="log-week-count">${group.items.length} ${group.items.length===1?'entry':'entries'}</span>
+        </div>
+      ${group.items.map(entry=>{
         const isOwnEntry = entry.studentId === state.identity.id;
         const locked = isOwnEntry && daysSince(entry.date) > 30 && !isSupervisorLike();
+        const d = entry.date ? new Date(entry.date+'T00:00:00') : null;
         return `
-        <div class="entry-card cat-blue" id="item-diary-${entry.id}">
-          <div class="entry-top">
-            <div>
-              <div class="entry-title">${fmtDate(entry.date)}</div>
-              ${!isOwnEntry ? `<div class="entry-meta">${escapeHtml(studentName(entry.studentId))}</div>` : ''}
-            </div>
+        <div class="log-entry" id="item-diary-${entry.id}">
+          <div class="log-date">
+            <div class="log-day">${d ? d.getDate() : '—'}</div>
+            <div class="log-dow">${d ? d.toLocaleDateString('en-GB',{weekday:'short'}) : ''}</div>
           </div>
-          <div style="font-size:14px; margin-top:4px; white-space:pre-wrap;">${nl2br(entry.entryText)}</div>
+          <div class="log-body">
+            ${!isOwnEntry ? `<div class="log-who">${escapeHtml(studentName(entry.studentId))}</div>` : ''}
+            <div class="log-text">${nl2br(entry.entryText)}</div>
           ${entry.editHistory && entry.editHistory.length>0 ? `
             <div style="margin-top:8px;">
               <span class="task-link" style="font-size:12px;" onclick="toggleHistoryPanel('diary-${entry.id}')">Edit history (${entry.editHistory.length}) ▾</span>
@@ -10112,13 +10685,61 @@ function viewWorkDiary(){
             </div>
           ` : ''}
           ${locked ? `<div class="entry-meta" style="margin-top:10px;">Entries lock 30 days after their date — contact your supervisor if this needs a correction.</div>` :
-            (isOwnEntry || isSupervisorLike()) ? `<div class="entry-actions">
-              <button class="small-btn" onclick="openEditDiaryEntryModal('${entry.id}')">Edit</button>
-              ${isTrueSupervisor() ? `<button class="small-btn danger" onclick="guardedClick(this, ()=>deleteDiaryEntry('${entry.id}'))">Delete</button>` : ''}
+            (isOwnEntry || isSupervisorLike()) ? `<div class="log-actions">
+              <button class="log-act" onclick="openEditDiaryEntryModal('${entry.id}')">Edit</button>
+              ${isTrueSupervisor() ? `<button class="log-act danger" onclick="guardedClick(this, ()=>deleteDiaryEntry('${entry.id}'))">Delete</button>` : ''}
             </div>` : ''}
+          </div>
         </div>
       `;}).join('')}
+      </div>`).join('')}
   `;
+}
+/* The diary reads as one continuous record rather than a stack of identical
+   cards: entries hang off a rule with the date set in the margin, the way a
+   lab notebook rules a date column, and they gather under the week they
+   belong to. What a scholar sees at a glance is whether the record is being
+   kept up — which is the habit the whole page exists to encourage. */
+function diaryWeekGroups_(items){
+  const groups = [];
+  items.forEach(entry => {
+    const key = entry.date ? mondayOf(entry.date) : '';
+    let g = groups.find(x => x.key === key);
+    if(!g){
+      g = { key, items: [], label: key ? 'Week of ' + fmtDate(key) : 'Undated' };
+      groups.push(g);
+    }
+    g.items.push(entry);
+  });
+  return groups;
+}
+/* Fourteen days at a glance, filled where something was written. It is the one
+   bold thing on the page, and it is deliberately factual rather than a score:
+   no streak counter to break, no red for a missed day, and Sundays are drawn
+   as rest rather than as failure. Scholars only — it is their record, and the
+   supervisor's copy of this page shows the whole group, where a single strip
+   would mean nothing. */
+function diaryStreakHtml_(){
+  if(!state.identity || state.identity.role !== 'student') return '';
+  const me = state.identity.id;
+  const written = new Set(state.workDiary.filter(d => d.studentId === me).map(d => d.date));
+  const days = [];
+  for(let i = 13; i >= 0; i--){
+    const date = shiftDate(todayStr(), -i);
+    const dt = new Date(date+'T00:00:00');
+    days.push({ date, sunday: dt.getDay() === 0, today: i === 0,
+                has: written.has(date), dow: dt.toLocaleDateString('en-GB',{weekday:'narrow'}) });
+  }
+  const countable = days.filter(d => !d.sunday);
+  const done = countable.filter(d => d.has).length;
+  return `
+    <div class="streak">
+      <div class="streak-row">
+        ${days.map(d => `<div class="streak-day${d.has?' on':''}${d.sunday?' rest':''}${d.today?' now':''}"
+          title="${escapeHtml(fmtDate(d.date))}${d.has?' — written up':d.sunday?' — Sunday':' — nothing written'}"><span>${d.dow}</span></div>`).join('')}
+      </div>
+      <div class="streak-note">${done} of ${countable.length} days written in the last fortnight. Sundays aside.</div>
+    </div>`;
 }
 function diaryEntryFields(entry, forDate){
   const value = entry ? entry.date : (forDate || todayStr());
@@ -10182,27 +10803,42 @@ function myReminders_(){
 function upcomingConferencesWidgetHtml(){
   const items = scopedList(state.conferences).filter(c=>c.startDate && c.startDate>=todayStr()).sort((a,b)=>(a.startDate||'').localeCompare(b.startDate||'')).slice(0,5);
   return `
-    <h3 class="panel-title"><span class="dot" style="background:var(--stat-purple);"></span>Upcoming conferences &amp; workshops</h3>
+    <h3 class="panel-title"><span class="dot" style="background:var(--stat-rose);"></span>Upcoming conferences &amp; workshops</h3>
     <div class="entry-card compact-card">
       ${items.length===0 ? `<div class="empty-state"><div class="em-title">Nothing scheduled</div><div class="em-sub">Upcoming conferences and workshops will show up here.</div></div>` :
         items.map(c=>`
           <div class="feed-item compact">
             <div class="feed-idx mono">${fmtDate(c.startDate)}</div>
-            <div class="feed-body"><span class="task-link" onclick="goToItem('conference','${c.id}','${c.studentId}')">${escapeHtml(c.eventName)}</span> <span class="feed-date">· ${escapeHtml(c.eventType)}${isSupervisorLike() ? ' · '+escapeHtml(studentName(c.studentId)) : ''}</span></div>
+            <div class="feed-body"><span class="task-link" onclick="goToItem('conference','${c.id}','${c.studentId}')">${escapeHtml(c.eventName)}</span> <span class="feed-date">${escapeHtml(c.eventType)}${isSupervisorLike() ? ' · '+escapeHtml(studentName(c.studentId)) : ''}</span></div>
           </div>`).join('')}
     </div>
   `;
 }
+// A status is stored as 'not_required' and read as "Recorded". The dashboard
+// was printing the stored value straight onto the page.
+function weeklyStatusLabel_(status){
+  return ({ pending:'Pending approval', approved:'Approved',
+            changes_requested:'Changes requested', not_required:'Recorded' })[status] || status || '';
+}
+function meetingStatusLabel_(status){
+  return ({ proposed:'To confirm', confirmed:'Confirmed',
+            completed:'Held', cancelled:'Cancelled' })[status] || status || '';
+}
 function recentWeeklyPlansWidgetHtml(){
-  const items = scopedList(state.weekly).slice().sort((a,b)=>(b.weekStart||'').localeCompare(a.weekStart||'')).slice(0,5);
+  // This week and anything dated ahead of it. A plan from six weeks ago is
+  // history, and history belongs on the Weekly Plan page, not on a dashboard
+  // whose whole job is what is in front of you.
+  const monday = getMondayStr();
+  const items = scopedList(state.weekly).filter(w => (w.weekStart||'') >= monday)
+    .slice().sort((a,b)=>(a.weekStart||'').localeCompare(b.weekStart||'')).slice(0,5);
   return `
     <h3 class="panel-title"><span class="dot" style="background:var(--stat-blue);"></span>Weekly plans</h3>
     <div class="entry-card compact-card">
-      ${items.length===0 ? `<div class="empty-state"><div class="em-title">Nothing logged yet</div><div class="em-sub">Weekly logbook entries will show up here.</div></div>` :
+      ${items.length===0 ? `<div class="empty-state"><div class="em-title">No plan logged for this week</div><div class="em-sub">${state.identity.role==='student' ? 'Log what you are working on this week and what comes next.' : 'This week\u2019s plans will appear here as they are logged.'}</div></div>` :
         items.map(w=>`
           <div class="feed-item compact">
             <div class="feed-idx mono">${fmtDate(w.weekStart)}</div>
-            <div class="feed-body"><span class="task-link" onclick="goToItem('weekly','${w.id}','${w.studentId}')">Week of ${fmtDate(w.weekStart)}</span> <span class="feed-date">· ${w.status}${isSupervisorLike() ? ' · '+escapeHtml(studentName(w.studentId)) : ''}</span></div>
+            <div class="feed-body"><span class="task-link" onclick="goToItem('weekly','${w.id}','${w.studentId}')">Week of ${fmtDate(w.weekStart)}</span> <span class="feed-date">${escapeHtml(weeklyStatusLabel_(w.status))}${isSupervisorLike() ? ' · '+escapeHtml(studentName(w.studentId)) : ''}</span></div>
           </div>`).join('')}
     </div>
   `;
@@ -10299,15 +10935,23 @@ function weeklyCard(w, i, total){
     not_required: { label:'Recorded', cls:'neutral' }
   };
   const st = statusMap[w.status] || statusMap.pending;
+  const ws = w.weekStart ? new Date(w.weekStart+'T00:00:00') : null;
   return `
-    <div class="entry-card cat-blue" id="item-weekly-${w.id}">
-      <div class="entry-top">
-        <div>
-          <div class="entry-idx">W${String(total-i).padStart(2,'0')} · ${escapeHtml(studentName(w.studentId))}</div>
-          <div class="entry-title">Week of ${fmtDate(w.weekStart)} <span class="entry-meta" style="font-weight:400;">→ ${fmtDate(shiftDate(w.weekStart,6))}</span></div>
-        </div>
-        <span class="stamp ${st.cls}">${st.label}</span>
+    <div class="log-entry week-entry" id="item-weekly-${w.id}">
+      <div class="log-date">
+        <div class="log-day">${ws ? ws.getDate() : '—'}</div>
+        <div class="log-dow">${ws ? ws.toLocaleDateString('en-GB',{month:'short'}) : ''}</div>
+        <div class="log-wk">W${String(total-i).padStart(2,'0')}</div>
       </div>
+      <div class="log-body">
+        <div class="week-head">
+          <div>
+            <div class="week-span">Week ending ${fmtDate(shiftDate(w.weekStart,6))}</div>
+            ${!(state.identity.role==='student' && w.studentId===state.identity.id)
+              ? `<div class="log-who">${escapeHtml(studentName(w.studentId))}</div>` : ''}
+          </div>
+          <span class="stamp ${st.cls}">${st.label}</span>
+        </div>
       <div class="entry-grid">
         <div class="entry-block"><span class="lbl">Work done</span>${nl2br(w.workDone) || '—'}</div>
         <div class="entry-block"><span class="lbl">Plan for next week</span>${nl2br(w.planNext) || '—'}</div>
@@ -10361,6 +11005,7 @@ function weeklyCard(w, i, total){
         ${canDelete ? `<button class="small-btn danger" onclick="deleteWeekly('${w.id}')">Delete</button>` : ''}
       </div>
       <div id="commentSlot-${w.id}"></div>
+      </div>
     </div>
   `;
 }
@@ -10549,7 +11194,7 @@ async function submitEditWeekly(id){
   const editFabSelect = document.getElementById('f_editWeeklyFab');
   w.linkedFabricationIds = editFabSelect ? Array.from(editFabSelect.selectedOptions).map(el=>el.value) : (w.linkedFabricationIds || []);
   if(state.identity.id === w.studentId){
-    w.status = 'pending';
+    w.status = newItemStatus_('weekly');
     await saveCollection('weekly-reports', state.weekly);
     apiNotify('weeklySubmitted', { studentId: w.studentId, weekStart, workDone });
   } else {
@@ -10718,12 +11363,12 @@ async function submitSample(){
   const newSample = {
     id: uid('smp'), studentId, sampleName, technique, facility, submittedDate, expectedDate, resultsReceivedDate:'', notes, dataLink:'',
     linkedFabricationIds: fabSelect ? Array.from(fabSelect.selectedOptions).map(el=>el.value) : [],
-    approvalStatus: isSupervisorLike() ? 'approved' : 'pending', supervisorNote:''
+    approvalStatus: newItemStatus_('sample'), supervisorNote:''
   };
   state.samples.push(newSample);
   await saveCollection('samples', state.samples);
   if(state.identity.id === studentId){
-    apiNotify('sampleSubmitted', { studentId, sampleName, technique });
+    if(approvalRequired_('sample')) apiNotify('sampleSubmitted', { studentId, sampleName, technique });
   } else {
     logStaffCreate_(newSample, sampleName, 'sample');
   }
@@ -10844,9 +11489,9 @@ async function submitEditSample(id){
   s.linkedFabricationIds = fabSelect ? Array.from(fabSelect.selectedOptions).map(el=>el.value) : (s.linkedFabricationIds || []);
   s.notes = document.getElementById('f_editSampleNotes').value.trim();
   if(state.identity.id === s.studentId){
-    s.approvalStatus = 'pending';
+    s.approvalStatus = newItemStatus_('sample');
     await saveCollection('samples', state.samples);
-    apiNotify('sampleSubmitted', { studentId: s.studentId, sampleName: s.sampleName, technique: s.technique });
+    if(approvalRequired_('sample')) apiNotify('sampleSubmitted', { studentId: s.studentId, sampleName: s.sampleName, technique: s.technique });
   } else {
     logStaffEdit_(s, s.sampleName, 'sample');
     await saveCollection('samples', state.samples);
@@ -11055,12 +11700,12 @@ async function submitAnalysis(){
     linkedThesisId: thesisSelect ? (thesisSelect.value || null) : null,
     notes: document.getElementById('f_anNotes').value.trim(),
     status: 'not_started',
-    approvalStatus: isSupervisorLike() ? 'approved' : 'pending', supervisorNote:'', lastUpdate: todayStr()
+    approvalStatus: newItemStatus_('analysis'), supervisorNote:'', lastUpdate: todayStr()
   };
   state.resultsAnalysis.push(newAnalysis);
   await saveCollection('results-analysis', state.resultsAnalysis);
   if(state.identity.id === studentId){
-    apiNotify('analysisSubmitted', { studentId, title });
+    if(approvalRequired_('analysis')) apiNotify('analysisSubmitted', { studentId, title });
   } else {
     logStaffCreate_(newAnalysis, title, 'analysis');
   }
@@ -11092,9 +11737,9 @@ async function submitEditAnalysis(id){
   a.notes = document.getElementById('f_anNotes').value.trim();
   a.lastUpdate = todayStr();
   if(state.identity.id === a.studentId){
-    a.approvalStatus = 'pending';
+    a.approvalStatus = newItemStatus_('analysis');
     await saveCollection('results-analysis', state.resultsAnalysis);
-    apiNotify('analysisSubmitted', { studentId: a.studentId, title: a.title });
+    if(approvalRequired_('analysis')) apiNotify('analysisSubmitted', { studentId: a.studentId, title: a.title });
   } else {
     logStaffEdit_(a, a.title, 'analysis');
     await saveCollection('results-analysis', state.resultsAnalysis);
@@ -11588,6 +12233,9 @@ function viewConferences(){
   if(state.filterConferenceStatus && state.filterConferenceStatus !== 'all'){
     list = list.filter(c => c.approvalStatus === state.filterConferenceStatus);
   }
+  if(state.filterConferenceAttendance && state.filterConferenceAttendance !== 'all'){
+    list = list.filter(c => (c.attendance || '') === state.filterConferenceAttendance);
+  }
   return `
     <div class="view-header">
       <div>
@@ -11597,11 +12245,37 @@ function viewConferences(){
       <button class="action-btn" onclick="openConferenceModal()">+ Log participation</button>
     </div>
     ${supervisorFilterBar()}
+    ${conferenceAttendanceBar_(fullList)}
     ${sectionPieAndFilter(fullList, 'approvalStatus', state.filterConferenceStatus, 'setFilterConferenceStatus')}
     ${list.length===0 ? emptyState('Nothing logged yet', 'Log a conference, workshop, or presentation to start the record.') : list.map((c,i)=>conferenceCard(c,i,list.length)).join('')}
   `;
 }
 function setFilterConferenceStatus(v){ state.filterConferenceStatus = v; renderView(); }
+function setFilterConferenceAttendance(v){ state.filterConferenceAttendance = v; renderView(); }
+/* The headline the page could not give before: how many of these were
+   actually attended. Each state is a button, so "show me the ones nobody went
+   to" is one click rather than a scroll. States nobody has used are left out,
+   because an empty row of zeroes teaches people to ignore the row. */
+function conferenceAttendanceBar_(list){
+  if(list.length === 0) return '';
+  const counts = {};
+  list.forEach(c => { const k = c.attendance || ''; counts[k] = (counts[k] || 0) + 1; });
+  const used = Object.keys(CONFERENCE_ATTENDANCE).filter(k => counts[k]);
+  if(used.length === 0) return '';
+  const sel = state.filterConferenceAttendance || 'all';
+  const chip = (key, label, n) => `
+    <button class="att-chip ${sel===key?'on':''}" onclick="setFilterConferenceAttendance('${key}')">
+      ${escapeHtml(label)} <span class="att-n">${n}</span>
+    </button>`;
+  return `
+    <div class="att-bar">
+      <div class="att-head"><b>${attendedCount_(list)}</b> of ${list.length} attended</div>
+      <div class="att-chips">
+        ${chip('all', 'All', list.length)}
+        ${used.map(k => chip(k, CONFERENCE_ATTENDANCE[k].label, counts[k])).join('')}
+      </div>
+    </div>`;
+}
 function conferenceCard(c, i, total){
   const isOwner = state.identity.role==='student' && c.studentId===state.identity.id;
   const canManage = isSupervisorLike();
@@ -11616,7 +12290,10 @@ function conferenceCard(c, i, total){
           <div class="entry-title">${escapeHtml(c.eventName)}</div>
           <div class="entry-meta">${escapeHtml(c.eventType)} · ${escapeHtml(c.role)}${c.location ? ' · '+escapeHtml(c.location) : ''}</div>
         </div>
-        <span class="stamp ${st.cls}">${st.label}</span>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          ${c.attendance ? `<span class="stamp ${conferenceAttendance_(c).cls}">${escapeHtml(conferenceAttendance_(c).label)}</span>` : ''}
+          <span class="stamp ${st.cls}">${st.label}</span>
+        </div>
       </div>
       <div class="entry-grid">
         <div class="entry-block"><span class="lbl">Dates</span>${fmtDate(c.startDate)}${c.endDate ? ' – '+fmtDate(c.endDate) : ''}</div>
@@ -11657,6 +12334,10 @@ function conferenceFormFields(c){
         <select class="text-input" id="f_confRole">${CONFERENCE_ROLES.map(r=>`<option value="${r}" ${c.role===r?'selected':''}>${r}</option>`).join('')}</select>
       </div>
     </div>
+    <label class="field-label">Where this stands</label>
+    <select class="text-input" id="f_confAttendance">
+      ${Object.keys(CONFERENCE_ATTENDANCE).map(k=>`<option value="${k}" ${(c.attendance||'')===k?'selected':''}>${escapeHtml(CONFERENCE_ATTENDANCE[k].label)}</option>`).join('')}
+    </select>
     <label class="field-label">Presentation title (if presenting)</label>
     <input class="text-input" id="f_confPresTitle" value="${escapeHtml(c.presentationTitle||'')}" placeholder="Title of your talk or poster">
     <div class="two-col">
@@ -11704,6 +12385,7 @@ async function submitConference(){
     id: uid('conf'), studentId, eventName,
     eventType: document.getElementById('f_confType').value,
     role: document.getElementById('f_confRole').value,
+    attendance: document.getElementById('f_confAttendance').value,
     presentationTitle: document.getElementById('f_confPresTitle').value.trim(),
     startDate, endDate: document.getElementById('f_confEnd').value,
     location: document.getElementById('f_confLocation').value.trim(),
@@ -11713,12 +12395,12 @@ async function submitConference(){
     accommodationCharges: document.getElementById('f_confAccommodation').value.trim(),
     link: document.getElementById('f_confLink').value.trim(),
     notes: document.getElementById('f_confNotes').value.trim(),
-    approvalStatus: isSupervisorLike() ? 'approved' : 'pending', supervisorNote:''
+    approvalStatus: newItemStatus_('conference'), supervisorNote:''
   };
   state.conferences.push(newConference);
   await saveCollection('conferences', state.conferences);
   if(state.identity.id === studentId){
-    apiNotify('conferenceSubmitted', { studentId, eventName });
+    if(approvalRequired_('conference')) apiNotify('conferenceSubmitted', { studentId, eventName });
   } else {
     logStaffCreate_(newConference, eventName, 'conference');
   }
@@ -11737,6 +12419,7 @@ async function submitEditConference(id){
   c.eventName = eventName;
   c.eventType = document.getElementById('f_confType').value;
   c.role = document.getElementById('f_confRole').value;
+  c.attendance = document.getElementById('f_confAttendance').value;
   c.presentationTitle = document.getElementById('f_confPresTitle').value.trim();
   c.startDate = startDate;
   c.endDate = document.getElementById('f_confEnd').value;
@@ -11748,9 +12431,9 @@ async function submitEditConference(id){
   c.link = document.getElementById('f_confLink').value.trim();
   c.notes = document.getElementById('f_confNotes').value.trim();
   if(state.identity.id === c.studentId){
-    c.approvalStatus = 'pending';
+    c.approvalStatus = newItemStatus_('conference');
     await saveCollection('conferences', state.conferences);
-    apiNotify('conferenceSubmitted', { studentId: c.studentId, eventName: c.eventName });
+    if(approvalRequired_('conference')) apiNotify('conferenceSubmitted', { studentId: c.studentId, eventName: c.eventName });
   } else {
     logStaffEdit_(c, c.eventName, 'conference');
     await saveCollection('conferences', state.conferences);
