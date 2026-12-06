@@ -9,7 +9,7 @@
      decide whether to offer "Update now". Bump it on every deployment; if it's
      ever left unchanged, no banner appears and the app simply updates silently
      on the next open, exactly as it did before this existed. -->
-<meta name="app-build" content="2026-12-06-2">
+<meta name="app-build" content="2026-12-06-5">
 <!-- The version people see. This and app-build above are the only two
      places either value is written; everything on screen reads them. -->
 <meta name="app-version" content="1.12">
@@ -390,6 +390,7 @@
   .folder-link{ display:inline-flex; align-items:center; gap:6px; margin-top:8px;
     font-size:13px; color:var(--navy); text-decoration:none; border-bottom:1px solid var(--border-strong); padding-bottom:1px; }
   .folder-link:hover{ border-bottom-color:var(--navy); }
+  .trigger-row{ display:flex; align-items:center; gap:8px; margin-top:10px; font-size:13px; color:var(--ink-soft); flex-wrap:wrap; }
   .folder-grid{ display:flex; flex-direction:column; gap:8px; }
   .folder-row{ display:flex; align-items:center; gap:12px; }
   .folder-row .folder-name{ flex:0 0 170px; font-size:13.5px; color:var(--ink-soft); }
@@ -1149,6 +1150,9 @@ const state = {
   // The address of each section's folder, as the supervisor set it. null means
   // none has ever been saved, and nothing shows anywhere.
   sectionFolders: null,
+  // Which emails the supervisor has switched off. Only the off ones are kept,
+  // so an app with nothing saved sends everything, exactly as before.
+  emailTriggers: null,
   // Which attendance state the Conferences page is filtered to, or 'all'.
   filterConferenceAttendance: 'all',
   // One object, not a list: how long before a scholar is reminded, set by the
@@ -1365,10 +1369,21 @@ async function apiSetRaw(key, value){
   if(json && json.error) throw new Error(json.error);
   return true;
 }
+// Is this email switched on? Only the ones the supervisor switched off are
+// stored, so anything unknown here — including an email added in a later
+// version — is on.
+function emailTriggerOn_(type){
+  const set = state.emailTriggers;
+  return !(set && set[type] === false);
+}
 async function apiNotify(type, payload){
   // Same reason as apiSetRaw: nobody gets an email because the supervisor was
   // looking at the app through someone else's eyes.
   if(inPreview_()){ previewBlockedNotice_(); return false; }
+  // Every email the app sends comes through here, so this one gate is the
+  // whole of the supervisor's switch. The record is still saved and the badge
+  // still appears; only the email is held back.
+  if(!emailTriggerOn_(type)) return false;
   try{
     const res = await fetch(DATA_API_URL, {
       method: 'POST',
@@ -1508,7 +1523,7 @@ const PREVIEW_DATA_FIELDS = ['students','weekly','samples','papers','instruction
   'financialApps','courses','fabricationItems','events','resultsAnalysis','deletionLog',
   'newsUpdates','patents','plagiarismReports','awards','collaborators','leaveRecords',
   'activityLogExclusions','consumables','workDiary','reminders','discussions','congratulations',
-  'emailTemplates','reminderSettings','approvalSettings','sectionFolders','supervisorPinHash','supervisorEmail',
+  'emailTemplates','reminderSettings','approvalSettings','sectionFolders','emailTriggers','supervisorPinHash','supervisorEmail',
   'supervisorName','supervisorNotifyPrefs'];
 
 function inPreview_(){ return !!(state && state.previewAs); }
@@ -1605,7 +1620,7 @@ function previewBlockedNotice_(){
 
 /* ============================ INIT ============================ */
 // Every collection key the app needs at startup, fetched in one batched request.
-const ALL_DATA_KEYS = ['students','weekly-reports','samples','papers','instructions','meetings','co-supervisors','proposals','conferences','planner-tasks','thesis-plans','rac-reviews','financial-applications','courses','fabrication-items','events','results-analysis','deletion-log','news-updates','patents','plagiarism-reports','awards','collaborators','leave-records','activity-log-exclusions','consumables','work-diary','reminders','discussions','congratulations','email-templates','reminder-settings','approval-settings','section-folders','supervisor-pin'];
+const ALL_DATA_KEYS = ['students','weekly-reports','samples','papers','instructions','meetings','co-supervisors','proposals','conferences','planner-tasks','thesis-plans','rac-reviews','financial-applications','courses','fabrication-items','events','results-analysis','deletion-log','news-updates','patents','plagiarism-reports','awards','collaborators','leave-records','activity-log-exclusions','consumables','work-diary','reminders','discussions','congratulations','email-templates','reminder-settings','approval-settings','section-folders','email-triggers','supervisor-pin'];
 
 async function init(){
   paintVersion_();
@@ -1684,7 +1699,7 @@ function applyDataValues(values){
   // through arr().
   try { state.reminderSettings = values['reminder-settings'] ? JSON.parse(values['reminder-settings']) : null; }
   catch(e){ state.reminderSettings = null; }
-  // Which sections require the supervisor's approval. null means nothing has
+  // Which sections wait for the supervisor's review. null means nothing has
   // been saved yet, and approvalRequired_() supplies the default.
   try { state.approvalSettings = values['approval-settings'] ? JSON.parse(values['approval-settings']) : null; }
   catch(e){ state.approvalSettings = null; }
@@ -1692,6 +1707,8 @@ function applyDataValues(values){
   // link at all, so an app that never sets one looks exactly as it does today.
   try { state.sectionFolders = values['section-folders'] ? JSON.parse(values['section-folders']) : null; }
   catch(e){ state.sectionFolders = null; }
+  try { state.emailTriggers = values['email-triggers'] ? JSON.parse(values['email-triggers']) : null; }
+  catch(e){ state.emailTriggers = null; }
   let supervisorProfile = {};
   try{ supervisorProfile = values['supervisor-pin'] ? JSON.parse(values['supervisor-pin']) : {}; }catch(e){ supervisorProfile = {}; }
   state.supervisorPinHash = supervisorProfile.hash || null;
@@ -2161,8 +2178,8 @@ function openHelpModal(){
   if(role==='student'){
     body = `
       <div style="display:flex; flex-direction:column; gap:14px;">
-        <div><b>How approval works</b><br>Almost everything you log starts as "Pending Approval." Your supervisor or an assigned mentor reviews it and either approves it or requests changes. You can freely edit anything before it's approved.</div>
-        <div><b>Once something is approved</b><br>It locks — you can't edit it further yourself. If it needs correcting after that, ask your supervisor or mentor to "Request changes," which reopens it for you. Nothing is ever silently overwritten — every review and edit is kept as a permanent entry in that item's history, visible right on the card.</div>
+        <div><b>How review works</b><br>Work plans, thesis plans and RAC reviews wait for the supervisor's decision; everything else is recorded as you enter it. Whatever is waiting, the supervisor or an assigned mentor looks at it and either marks it reviewed or requests changes. You can freely edit anything before it is reviewed.</div>
+        <div><b>Once something is reviewed</b><br>It locks — you can't edit it further yourself. If it needs correcting after that, ask your supervisor or mentor to "Request changes," which reopens it for you. Nothing is ever silently overwritten — every review and edit is kept as a permanent entry in that item's history, visible right on the card.</div>
         <div><b>Weekly Plan</b><br>Once a week's entry is logged and its week has ended, it locks the same way — even if it's still pending. This keeps the log honest as a record of what actually happened.</div>
         <div><b>The sections</b><br>Weekly Plan and Lab Work are your day-to-day log. Characterization and Results Analysis track samples through testing to conclusions. Paper Pipeline, Thesis Plan, Proposals, and RAC Reviews cover the bigger academic milestones. Patents, Similarity Reports, Awards, and Collaborators cover outputs and recognition. Leave/OD is for time away. Meetings and Events are scheduling; Instructions are quick to-dos from your supervisor.</div>
         <div><b>Linking your work</b><br>Many sections let you link related items — a weekly update to a paper, a sample to a Lab Work "sample code," and so on. This isn't required, but it makes your progress much easier to trace later.</div>
@@ -2177,8 +2194,8 @@ function openHelpModal(){
     body = `
       <div style="display:flex; flex-direction:column; gap:14px;">
         <div><b>Your role</b><br>You can see and review entries only for the research scholars specifically assigned to you — nothing else in the group. The supervisor sets your category (Advisor or Co-Supervisor) per scholar, so you can hold a different one for each, and can also control whether you get submission alerts, per scholar.</div>
-        <div><b>Reviewing work</b><br>Approve, request changes, or add an additional comment on anything a scholar submits. If the supervisor has assigned a specific item to you directly, only you (or the supervisor) can act on it — otherwise, any mentor connected to that scholar can.</div>
-        <div><b>Additional comments</b><br>Once something is already approved, you can still leave a comment on it without changing its status — useful for follow-up feedback that doesn't need a re-review. The scholar, supervisor, and any other mentor connected to that scholar are all notified.</div>
+        <div><b>Reviewing work</b><br>Mark reviewed, request changes, or add an additional comment on anything a scholar submits. If the supervisor has assigned a specific item to you directly, only you (or the supervisor) can act on it — otherwise, any mentor connected to that scholar can.</div>
+        <div><b>Additional comments</b><br>Once something is already reviewed, you can still leave a comment on it without changing its status — useful for follow-up feedback that doesn't need a re-review. The scholar, supervisor, and any other mentor connected to that scholar are all notified.</div>
         <div><b>Editing or logging on a scholar's behalf</b><br>If you create or edit something directly for a scholar, they and the supervisor are both notified, and it's recorded with your name and the time — visible on the item's history.</div>
         <div><b>Analytics &amp; Activity Log</b><br>Both are scoped to just your assigned scholars — a quick way to see who has things pending, and a full audit trail of reviews and edits on their work.</div>
         <div><b>Notifications</b><br>The supervisor controls which emails you receive — including submission alerts and review-assignment notices — from the mentor list in their Account page. This isn't something you can turn off yourself.</div>
@@ -2187,12 +2204,12 @@ function openHelpModal(){
   } else {
     body = `
       <div style="display:flex; flex-direction:column; gap:14px;">
-        <div><b>The Pending Approval queue</b><br>Every item across the whole group waiting on a decision, in one place — oldest first. You can approve several at once with "Select all" for the simpler sections, or assign a specific item to a specific mentor so it's clear who's responsible. Papers and meetings need individual review since their flows are a bit different.</div>
+        <div><b>The Pending Review queue</b><br>Every item across the whole group waiting on a decision, in one place — oldest first. You can mark several reviewed at once with "Select all" for the simpler sections, or assign a specific item to a specific mentor so it's clear who's responsible. A paper is opened individually because it moves a stage, and a meeting is confirmed rather than reviewed.</div>
         <div><b>Mentors &amp; Advisors</b><br>Add them in Account, and assign each one to specific scholars with a category (Advisor or Co-Supervisor) that can differ per scholar. Freezing a mentor's or scholar's login (once their time with the group ends) blocks them from logging in while keeping every record they were ever part of — unlike deleting, which is permanent and irreversible.</div>
         <div><b>Notification control</b><br>You decide which emails each scholar and mentor receives — click "Notifications" next to their name in Account. This is deliberately not self-serve: a scholar or mentor muting their own review feedback would defeat the purpose of the workflow, so you're the one who controls it.</div>
         <div><b>Nothing is ever overwritten</b><br>Every review, edit, and status change is recorded as a new entry in that item's history — nothing replaces what came before. The full trail is visible on each card, and exportable from the Activity Log page.</div>
         <div><b>Deletion</b><br>Only you can permanently delete an entry, and it always requires a reason — logged, and the scholar is notified.</div>
-        <div><b>Analytics &amp; Activity Log</b><br>Analytics gives a monthly activity trend, papers-by-stage breakdown, and per-scholar approval workload. Activity Log is the fuller audit trail — every review, edit, and deletion, exportable as CSV.</div>
+        <div><b>Analytics &amp; Activity Log</b><br>Analytics gives a monthly activity trend, papers-by-stage breakdown, and per-scholar review workload. Activity Log is the fuller audit trail — every review, edit, and deletion, exportable as CSV.</div>
         <div><b>Automatic backend emails</b><br>Three things run automatically once a day if you do the one-time setup in the Apps Script editor: a full data backup to Drive, deadline reminder emails (3-day lookahead, to scholars and you), and a complete activity log CSV export to Drive. See SETUP.md for the exact steps.</div>
         <div><b>Manual backup</b><br>A full backup also downloads on demand any time from Account, independent of the automatic one.</div>
       </div>
@@ -2311,7 +2328,7 @@ function dayBriefTiles_(){
 
   if(isSupervisorLike()){
     const tiles = [
-      { num: pendingQueue().length, label:'Awaiting approval', color:'var(--warning)', stat:'approvals' },
+      { num: pendingQueue().length, label:'Awaiting review', color:'var(--warning)', stat:'approvals' },
       { num: samples.filter(OVERVIEW_PREDICATES.sampleOverdue).length, label:'Overdue results', color:'var(--danger)', stat:'overdueSamples' },
       { num: dueSoon, label:'Due in 3 days', color:'var(--stat-teal)', stat:'dueSoon' },
       { num: upcomingMeetings, label:'Upcoming meetings', color:'var(--stat-indigo)', stat:'upcomingMeetings' },
@@ -2694,7 +2711,7 @@ function showDayBrief_(){
 
   let primary = '';
   if(isSupervisorLike() && pendingQueue().length > 0){
-    primary = `<button class="action-btn" onclick="closeModal(); goView('approvals');">Go to Pending Approval</button>`;
+    primary = `<button class="action-btn" onclick="closeModal(); goView('approvals');">Go to Pending Review</button>`;
   } else if(!isSupervisorLike() && changesRequestedQueue().length > 0){
     primary = `<button class="action-btn" onclick="closeModal(); goView('changesRequested');">Go to Changes Requested</button>`;
   } else if(dueSoonCount_() > 0){
@@ -2767,7 +2784,7 @@ const NAV_GROUPS = [
      territory although every role has them. */
   { items: [
     { key:'overview', label:'Dashboard' },
-    { key:'approvals', label:'Pending Approval', supervisorOnly:true },
+    { key:'approvals', label:'Pending Review', supervisorOnly:true },
     { key:'changesRequested', label:'Changes Requested', studentOnly:true },
     { key:'calendar', label:'Calendar & Planner' },
     { key:'alerts', label:'Alerts' },
@@ -3231,14 +3248,14 @@ function viewAnalytics(){
         </div>
       </div>
       <div>
-        <h3 class="panel-title"><span class="dot" style="background:var(--warning);"></span>Approval workload by scholar</h3>
+        <h3 class="panel-title"><span class="dot" style="background:var(--warning);"></span>Review workload by scholar</h3>
         <div class="entry-card compact-card" style="margin-bottom:18px;">
           ${scholarLoad.length===0 ? `<div class="entry-meta">No research scholars yet.</div>` :
             scholarLoad.map(s=>`
               <div style="display:flex; align-items:center; gap:10px; padding:5px 0;">
                 <span style="flex:1; font-size:13px;">${escapeHtml(s.name)}</span>
                 <span class="stamp ${s.pending>0?'warn':'good'}" style="font-size:11px;">${s.pending} pending</span>
-                <span class="entry-meta" style="font-size:11px;">${s.approved} approved</span>
+                <span class="entry-meta" style="font-size:11px;">${s.approved} reviewed</span>
               </div>
             `).join('')}
         </div>
@@ -3969,7 +3986,7 @@ const REVIEWABLE_COLLECTIONS = {
    Two deliberate properties:
      - Anything already waiting for a decision stays waiting. The setting
        governs what happens to NEW submissions, so nothing in the queue is
-       stranded or silently marked approved.
+       stranded or silently marked reviewed.
      - Switching a section on later does not reach back and demand approval
        for records already logged under the old setting. */
 const APPROVAL_DEFAULT_ON = ['proposal','thesis','rac'];
@@ -4190,15 +4207,15 @@ function viewGenericSection(type){
   // takes the whole view down rather than the one section.
   if(!cfg || !REVIEWABLE_COLLECTIONS[type]) return emptyState('Section not available', 'That section does not exist in this version of the app.');
   const list = scopedList(REVIEWABLE_COLLECTIONS[type].list()).sort((a,b)=>(b.lastUpdate||'').localeCompare(a.lastUpdate||''));
-  const approvalMap = { pending:{label:'Pending Approval',cls:'warn'}, approved:{label:'Approved',cls:'good'}, changes_requested:{label:'Changes Requested',cls:'bad'}, not_required:{label:'Recorded',cls:'neutral'} };
+  const approvalMap = { pending:{label:'Pending Review',cls:'warn'}, approved:{label:'Reviewed',cls:'good'}, changes_requested:{label:'Changes Requested',cls:'bad'}, not_required:{label:'Recorded',cls:'neutral'} };
   return `
     <div class="view-header">
       <div>
         <div class="view-title">${escapeHtml(cfg.label)}</div>
         <div class="view-sub">${type==='collaborator' ? 'External collaborators and a record of visits to their lab.'
-          : type==='leave' ? (approvalRequired_('leave') ? "Leave and On-Duty requests, with the supervisor's approval." : 'Leave and On-Duty records. These are recorded, not sent for approval.')
-          : approvalRequired_(type) ? 'Logged here and sent to the supervisor for approval.'
-          : 'Logged here. These are recorded as you enter them — nothing waits for approval.'}</div>
+          : type==='leave' ? (approvalRequired_('leave') ? "Leave and On-Duty requests, which wait for the supervisor's review." : 'Leave and On-Duty records. These are recorded, not sent for review.')
+          : approvalRequired_(type) ? 'Logged here and sent to the supervisor for review.'
+          : 'Logged here. These are recorded as you enter them — nothing waits for review.'}</div>
       </div>
       <button class="action-btn" onclick="openGenericFormModal('${type}')">+ Add</button>
     </div>
@@ -4238,7 +4255,7 @@ function genericCard(type, entry, i, total, approvalMap){
       ${reviewHistoryHtml(entry)}
       ${editHistoryHtml(entry)}
       ${createdByHtml(entry)}
-      ${locked ? `<div class="entry-meta" style="margin-top:10px;">Approved entries are locked — contact your supervisor if this needs to change.</div>` : ''}
+      ${locked ? `<div class="entry-meta" style="margin-top:10px;">Reviewed entries are locked — contact your supervisor if this needs to change.</div>` : ''}
       <div class="entry-actions">
         ${type==='collaborator' && canEdit ? `<button class="small-btn" onclick="openAddVisitModal('${entry.id}')">+ Log visit</button>` : ''}
         ${(isSupervisorLike() && settledForComment_(entry.approvalStatus)) ? `<button class="small-btn" onclick="addAdditionalComment('${type}','${entry.id}')">+ Add comment</button>` : ''}
@@ -4277,7 +4294,7 @@ function openGenericFormModal(type, id){
     ${!entry && isSupervisorLike() ? studentPickerFieldHtml() : ''}
     ${cfg.fields.map(f=>`<label class="field-label">${escapeHtml(f.label)}</label>${genericFieldInputHtml(f, entry ? entry[f.key] : (f.options?f.options[0]:''))}`).join('')}
     ${LINKABLE_GENERIC.includes(type) ? linkPickerHtml_(entry && entry.linkedTo || '', 'What was this won for? (optional)') : ''}
-    ${entry && !isSupervisorLike() ? `<div class="view-sub" style="margin-top:8px;">Saving will send this back for approval.</div>` : ''}
+    ${entry && !isSupervisorLike() ? `<div class="view-sub" style="margin-top:8px;">Saving will send this back for review.</div>` : ''}
   `, ()=>submitGenericForm(type, id));
 }
 function studentPickerFieldHtml(){
@@ -4456,7 +4473,7 @@ function openGenericReviewBox(type, id){
       <span class="lbl">Note (required to request changes)</span>
       <textarea id="genericReviewInput-${type}-${id}">${escapeHtml(entry.supervisorNote||'')}</textarea>
       <div class="entry-actions">
-        <button class="small-btn" onclick="guardedClick(this, ()=>reviewGeneric('${type}','${id}','approved'))">Approve</button>
+        <button class="small-btn" onclick="guardedClick(this, ()=>reviewGeneric('${type}','${id}','approved'))">Mark reviewed</button>
         <button class="small-btn danger" onclick="guardedClick(this, ()=>reviewGeneric('${type}','${id}','changes_requested'))">Request changes</button>
       </div>
     </div>`;
@@ -4537,8 +4554,8 @@ async function submitAddVisit(collabId){
 }
 async function bulkApproveSelected(){
   const checked = Array.from(document.querySelectorAll('.bulkApproveCheck:checked'));
-  if(checked.length===0){ alert('Select at least one item to approve first.'); return; }
-  if(!confirm(`Approve all ${checked.length} selected item(s)? Each will be recorded as approved by you, and the scholar will be notified for each one individually.`)) return;
+  if(checked.length===0){ alert('Select at least one item to mark reviewed first.'); return; }
+  if(!confirm(`Mark all ${checked.length} selected item(s) reviewed? Each will be recorded as reviewed by you, and the scholar will be notified for each one individually.`)) return;
   for(const el of checked){
     const [type, id] = el.value.split('|');
     await bulkApproveOne_(type, id);
@@ -4654,7 +4671,7 @@ function changesRequestedQueue(){
     scopedList(REVIEWABLE_COLLECTIONS[type].list()).filter(e=>e.approvalStatus==='changes_requested').forEach(e=>
       items.push({ type, id:e.id, studentId:e.studentId, title:titleForReviewable(type, e), date:e.lastUpdate, category:cfg.label, color:`var(--stat-${cfg.color.replace('cat-','')})`, note:e.supervisorNote }));
   });
-  // Unlike Pending Approval (which is correctly about reviewing others),
+  // Unlike Pending Review (which is correctly about reviewing others),
   // this page means "my own submissions that need my attention" — so even
   // though scopedList() now includes an advisor-scholar's advisee records
   // too, this stays strictly personal. An advisee's changes-requested item
@@ -4690,49 +4707,64 @@ function viewChangesRequested(){
     `}
   `;
 }
+function pendingRowHtml_(it, idx){
+  const coll = REVIEWABLE_COLLECTIONS[it.type];
+  const entry = coll ? coll.list().find(x=>x.id===it.id) : null;
+  const mentors = mentorsForStudent_(it.studentId);
+  return `
+    <div class="approve-row" style="padding:15px 20px; ${idx>0?'border-top:1px solid var(--border);':''}">
+      ${(isTrueSupervisor() && BULK_APPROVABLE_TYPES.includes(it.type)) ? `<input type="checkbox" class="bulkApproveCheck" value="${it.type}|${it.id}">` : `<span style="width:16px; flex-shrink:0;"></span>`}
+      <span style="width:8px; height:8px; border-radius:50%; background:${it.color}; flex-shrink:0;"></span>
+      <div style="flex:1; min-width:0;">
+        <span class="task-link" style="font-weight:600; font-size:13.5px;" onclick="goToItem('${it.type}','${it.id}','${it.studentId}')">${escapeHtml(it.title)}</span>
+        <div class="entry-meta">${escapeHtml(it.category)} · ${escapeHtml(studentName(it.studentId))}${it.date ? ' · '+fmtDate(it.date) : ''}${entry && entry.assignedReviewerName ? ' · Assigned to '+escapeHtml(entry.assignedReviewerName)+' ('+escapeHtml(entry.assignedReviewerRole)+')' : ''}</div>
+      </div>
+      ${(isTrueSupervisor() && coll && mentors.length>0) ? `
+        <select class="small-btn" style="padding-right:6px;" onchange="assignReviewer('${it.type}','${it.id}', this.value)">
+          <option value="">Anyone can review</option>
+          ${mentors.map(m=>`<option value="${m.id}" ${entry && entry.assignedReviewerId===m.id?'selected':''}>${escapeHtml(m.name)} (${escapeHtml((mentorAssignments_(m).find(a=>a.studentId===it.studentId)||{}).category || 'Co-Supervisor')})</option>`).join('')}
+        </select>
+      ` : ''}
+      <button class="small-btn" onclick="goToItem('${it.type}','${it.id}','${it.studentId}')">${it.type === 'meeting' ? 'Confirm →' : 'Review →'}</button>
+    </div>`;
+}
 function viewApprovals(){
   const items = pendingQueue();
+  // A meeting is never approved — it is agreed on a time. It waits on you just
+  // the same, so it belongs on this page, but in its own group where the word
+  // is "confirm" and the bulk Approve button cannot reach it.
+  const meetings = items.filter(it => it.type === 'meeting');
+  const approvals = items.filter(it => it.type !== 'meeting');
   return `
     <div class="view-header">
       <div>
-        <div class="view-title">Pending Approval</div>
+        <div class="view-title">Pending Review</div>
         <div class="view-sub">Every item across the group waiting on your decision, oldest first, in one place.</div>
       </div>
     </div>
     ${supervisorFilterBar()}
     ${items.length===0 ? emptyState('Nothing waiting on you', 'When students submit something, it will show up here for review — nothing to do right now.') : `
-      ${isTrueSupervisor() ? `
-        <div class="entry-actions" style="margin-bottom:10px;">
-          <label style="display:flex; align-items:center; gap:6px; font-size:13px; color:var(--ink-soft);">
-            <input type="checkbox" onchange="toggleSelectAllPending(this)"> Select all
-          </label>
-          <button class="small-btn" onclick="guardedClick(this, ()=>bulkApproveSelected())">Approve selected</button>
-          <span class="view-sub" style="margin:0;">Papers and meetings need individual review — everything else can be approved in bulk.</span>
+      ${meetings.length ? `
+        <h3 class="panel-title"><span class="dot" style="background:var(--stat-indigo);"></span>Waiting for you to confirm <span style="opacity:.6; font-weight:500;">${meetings.length}</span></h3>
+        <div class="entry-card" style="padding:0; margin-bottom:18px;">
+          ${meetings.map((it,idx)=>pendingRowHtml_(it, idx)).join('')}
         </div>
       ` : ''}
-      <div class="entry-card" style="padding:0;">
-        ${items.map((it,idx)=>{
-          const coll = REVIEWABLE_COLLECTIONS[it.type];
-          const entry = coll ? coll.list().find(x=>x.id===it.id) : null;
-          const mentors = mentorsForStudent_(it.studentId);
-          return `
-          <div class="approve-row" style="padding:15px 20px; ${idx>0?'border-top:1px solid var(--border);':''}">
-            ${(isTrueSupervisor() && BULK_APPROVABLE_TYPES.includes(it.type)) ? `<input type="checkbox" class="bulkApproveCheck" value="${it.type}|${it.id}">` : `<span style="width:16px; flex-shrink:0;"></span>`}
-            <span style="width:8px; height:8px; border-radius:50%; background:${it.color}; flex-shrink:0;"></span>
-            <div style="flex:1; min-width:0;">
-              <span class="task-link" style="font-weight:600; font-size:13.5px;" onclick="goToItem('${it.type}','${it.id}','${it.studentId}')">${escapeHtml(it.title)}</span>
-              <div class="entry-meta">${escapeHtml(it.category)} · ${escapeHtml(studentName(it.studentId))}${it.date ? ' · '+fmtDate(it.date) : ''}${entry && entry.assignedReviewerName ? ' · Assigned to '+escapeHtml(entry.assignedReviewerName)+' ('+escapeHtml(entry.assignedReviewerRole)+')' : ''}</div>
-            </div>
-            ${(isTrueSupervisor() && coll && mentors.length>0) ? `
-              <select class="small-btn" style="padding-right:6px;" onchange="assignReviewer('${it.type}','${it.id}', this.value)">
-                <option value="">Anyone can review</option>
-                ${mentors.map(m=>`<option value="${m.id}" ${entry && entry.assignedReviewerId===m.id?'selected':''}>${escapeHtml(m.name)} (${escapeHtml((mentorAssignments_(m).find(a=>a.studentId===it.studentId)||{}).category || 'Co-Supervisor')})</option>`).join('')}
-              </select>
-            ` : ''}
-            <button class="small-btn" onclick="goToItem('${it.type}','${it.id}','${it.studentId}')">Review →</button>
+      ${approvals.length ? `
+        ${meetings.length ? `<h3 class="panel-title"><span class="dot" style="background:var(--warning);"></span>Waiting for your review <span style="opacity:.6; font-weight:500;">${approvals.length}</span></h3>` : ''}
+        ${isTrueSupervisor() ? `
+          <div class="entry-actions" style="margin-bottom:10px;">
+            <label style="display:flex; align-items:center; gap:6px; font-size:13px; color:var(--ink-soft);">
+              <input type="checkbox" onchange="toggleSelectAllPending(this)"> Select all
+            </label>
+            <button class="small-btn" onclick="guardedClick(this, ()=>bulkApproveSelected())">Mark selected reviewed</button>
+            <span class="view-sub" style="margin:0;">A paper moves a stage rather than being ticked off, so it is opened individually; everything else here can be marked reviewed in bulk.</span>
           </div>
-        `;}).join('')}
-      </div>
+        ` : ''}
+        <div class="entry-card" style="padding:0;">
+          ${approvals.map((it,idx)=>pendingRowHtml_(it, idx)).join('')}
+        </div>
+      ` : ''}
     `}
   `;
 }
@@ -4964,7 +4996,7 @@ function viewOverview(){
 
     <div class="stat-grid dash">
       ${isSupervisorLike()
-        ? `${statBoxOpen_('approvals', 'accent-blue ' + (totalPendingApproval>0?'warn':'ok'))}<div class="stat-num">${totalPendingApproval}</div><div class="stat-label"><span class="dot"></span>Awaiting approval</div></div>`
+        ? `${statBoxOpen_('approvals', 'accent-blue ' + (totalPendingApproval>0?'warn':'ok'))}<div class="stat-num">${totalPendingApproval}</div><div class="stat-label"><span class="dot"></span>Awaiting review</div></div>`
         : `${statBoxOpen_('changesRequested', changesRequestedCount>0?'warn':'ok')}<div class="stat-num">${changesRequestedCount}</div><div class="stat-label"><span class="dot" style="background:var(--danger);"></span>Changes requested</div></div>`}
       ${statBoxOpen_('awaitingResults', 'accent-teal ' + (overdueSamples>0?'warn':'ok'))}<div class="stat-num">${awaitingSamples}</div><div class="stat-label"><span class="dot"></span>Awaiting results</div></div>
       ${statBoxOpen_('overdueSamples', overdueSamples>0?'warn':'')}<div class="stat-num">${overdueSamples}</div><div class="stat-label"><span class="dot" style="background:var(--danger);"></span>Overdue</div></div>
@@ -5206,40 +5238,40 @@ async function submitBirthdayWish(kind, id){
 }
 
 const EMAIL_TASKS = [
-  { type:'weeklyReviewed', section:'Weekly Plan', label:'Weekly Plan — approved or changes requested', to:'The scholar (and you, if an advisor reviewed it)', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{weekStart}','{workDone}'], draft:'Your Weekly Plan entry “{itemTitle}” has been reviewed by {reviewer}.\n\nOpen the logbook to read the full feedback and take any action required.' },
-  { type:'weeklySubmitted', section:'Weekly Plan', label:'Weekly Plan — submitted for approval', to:'Supervisor and assigned advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{weekStart}','{workDone}'], draft:'{scholarName} has submitted a new Weekly Plan entry, “{itemTitle}”, for your approval.\n\nPlease open the logbook to review the work and record your decision.' },
-  { type:'fabricationReviewed', section:'Lab Work', label:'Lab Work — approved or changes requested', to:'The scholar (and you, if an advisor reviewed it)', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{itemName}'], draft:'Your Lab Work entry “{itemTitle}” has been reviewed by {reviewer}.\n\nOpen the logbook to read the full feedback and take any action required.' },
-  { type:'fabricationSubmitted', section:'Lab Work', label:'Lab Work — submitted for approval', to:'Supervisor and assigned advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{itemName}'], draft:'{scholarName} has submitted a new Lab Work entry, “{itemTitle}”, for your approval.\n\nPlease open the logbook to review the work and record your decision.' },
-  { type:'sampleReviewed', section:'Characterization', label:'Characterization — approved or changes requested', to:'The scholar (and you, if an advisor reviewed it)', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{sampleName}','{technique}'], draft:'Your Characterization entry “{itemTitle}” has been reviewed by {reviewer}.\n\nOpen the logbook to read the full feedback and take any action required.' },
-  { type:'sampleSubmitted', section:'Characterization', label:'Characterization — submitted for approval', to:'Supervisor and assigned advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{sampleName}','{technique}'], draft:'{scholarName} has submitted a new Characterization entry, “{itemTitle}”, for your approval.\n\nPlease open the logbook to review the work and record your decision.' },
-  { type:'analysisReviewed', section:'Results Analysis', label:'Results Analysis — approved or changes requested', to:'The scholar (and you, if an advisor reviewed it)', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{title}'], draft:'Your Results Analysis entry “{itemTitle}” has been reviewed by {reviewer}.\n\nOpen the logbook to read the full feedback and take any action required.' },
-  { type:'analysisSubmitted', section:'Results Analysis', label:'Results Analysis — submitted for approval', to:'Supervisor and assigned advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{title}'], draft:'{scholarName} has submitted a new Results Analysis entry, “{itemTitle}”, for your approval.\n\nPlease open the logbook to review the work and record your decision.' },
+  { type:'weeklyReviewed', section:'Weekly Plan', label:'Weekly Plan — reviewed or changes requested', to:'The scholar (and you, if an advisor reviewed it)', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{weekStart}','{workDone}'], draft:'Your Weekly Plan entry “{itemTitle}” has been reviewed by {reviewer}.\n\nOpen the logbook to read the full feedback and take any action required.' },
+  { type:'weeklySubmitted', section:'Weekly Plan', label:'Weekly Plan — submitted for review', to:'Supervisor and assigned advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{weekStart}','{workDone}'], draft:'{scholarName} has submitted a new Weekly Plan entry, “{itemTitle}”, for your review.\n\nPlease open the logbook to review the work and record your decision.' },
+  { type:'fabricationReviewed', section:'Lab Work', label:'Lab Work — reviewed or changes requested', to:'The scholar (and you, if an advisor reviewed it)', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{itemName}'], draft:'Your Lab Work entry “{itemTitle}” has been reviewed by {reviewer}.\n\nOpen the logbook to read the full feedback and take any action required.' },
+  { type:'fabricationSubmitted', section:'Lab Work', label:'Lab Work — submitted for review', to:'Supervisor and assigned advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{itemName}'], draft:'{scholarName} has submitted a new Lab Work entry, “{itemTitle}”, for your review.\n\nPlease open the logbook to review the work and record your decision.' },
+  { type:'sampleReviewed', section:'Characterization', label:'Characterization — reviewed or changes requested', to:'The scholar (and you, if an advisor reviewed it)', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{sampleName}','{technique}'], draft:'Your Characterization entry “{itemTitle}” has been reviewed by {reviewer}.\n\nOpen the logbook to read the full feedback and take any action required.' },
+  { type:'sampleSubmitted', section:'Characterization', label:'Characterization — submitted for review', to:'Supervisor and assigned advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{sampleName}','{technique}'], draft:'{scholarName} has submitted a new Characterization entry, “{itemTitle}”, for your review.\n\nPlease open the logbook to review the work and record your decision.' },
+  { type:'analysisReviewed', section:'Results Analysis', label:'Results Analysis — reviewed or changes requested', to:'The scholar (and you, if an advisor reviewed it)', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{title}'], draft:'Your Results Analysis entry “{itemTitle}” has been reviewed by {reviewer}.\n\nOpen the logbook to read the full feedback and take any action required.' },
+  { type:'analysisSubmitted', section:'Results Analysis', label:'Results Analysis — submitted for review', to:'Supervisor and assigned advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{title}'], draft:'{scholarName} has submitted a new Results Analysis entry, “{itemTitle}”, for your review.\n\nPlease open the logbook to review the work and record your decision.' },
   { type:'paperDetailsDecided', section:'Paper Pipeline', label:'Paper Pipeline — detail change decided', to:'The scholar (and you, if an advisor decided)', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{title}','{decision}'], draft:'Your requested changes to the paper “{title}” have been reviewed by {reviewer}.\n\nOpen the logbook to see the current details.' },
-  { type:'paperDetailsProposed', section:'Paper Pipeline', label:'Paper Pipeline — detail change proposed', to:'Supervisor and assigned advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{title}','{summary}'], draft:'{scholarName} has requested changes to the details of the paper “{title}”.\n\nPlease open the logbook to approve or decline the change.' },
+  { type:'paperDetailsProposed', section:'Paper Pipeline', label:'Paper Pipeline — detail change proposed', to:'Supervisor and assigned advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{title}','{summary}'], draft:'{scholarName} has requested changes to the details of the paper “{title}”.\n\nPlease open the logbook to review the change.' },
   { type:'paperStageDecided', section:'Paper Pipeline', label:'Paper Pipeline — stage change decided', to:'The scholar (and you, if an advisor decided)', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{title}','{stage}','{decision}'], draft:'The paper “{title}” has been reviewed by {reviewer} and its stage is now recorded as “{stage}”.\n\nOpen the logbook to see the full record.' },
-  { type:'paperStageProposed', section:'Paper Pipeline', label:'Paper Pipeline — stage change proposed', to:'Supervisor and assigned advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{title}','{stage}','{pendingStage}'], draft:'{scholarName} has proposed moving the paper “{title}” to the “{pendingStage}” stage.\n\nPlease open the logbook to approve the change or request revisions.' },
-  { type:'proposalReviewed', section:'Proposals', label:'Proposals — approved or changes requested', to:'The scholar (and you, if an advisor reviewed it)', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'Your Proposals entry “{itemTitle}” has been reviewed by {reviewer}.\n\nOpen the logbook to read the full feedback and take any action required.' },
-  { type:'proposalSubmitted', section:'Proposals', label:'Proposals — submitted for approval', to:'Supervisor and assigned advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'{scholarName} has submitted a new Proposals entry, “{itemTitle}”, for your approval.\n\nPlease open the logbook to review the work and record your decision.' },
-  { type:'thesisReviewed', section:'Thesis Plan', label:'Thesis Plan — approved or changes requested', to:'The scholar (and you, if an advisor reviewed it)', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'Your Thesis Plan entry “{itemTitle}” has been reviewed by {reviewer}.\n\nOpen the logbook to read the full feedback and take any action required.' },
-  { type:'thesisSubmitted', section:'Thesis Plan', label:'Thesis Plan — submitted for approval', to:'Supervisor and assigned advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'{scholarName} has submitted a new Thesis Plan entry, “{itemTitle}”, for your approval.\n\nPlease open the logbook to review the work and record your decision.' },
-  { type:'racReviewed', section:'RAC Reviews', label:'RAC Reviews — approved or changes requested', to:'The scholar (and you, if an advisor reviewed it)', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'Your RAC Reviews entry “{itemTitle}” has been reviewed by {reviewer}.\n\nOpen the logbook to read the full feedback and take any action required.' },
-  { type:'racSubmitted', section:'RAC Reviews', label:'RAC Reviews — submitted for approval', to:'Supervisor and assigned advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'{scholarName} has submitted a new RAC Reviews entry, “{itemTitle}”, for your approval.\n\nPlease open the logbook to review the work and record your decision.' },
-  { type:'courseReviewed', section:'Learning & Courses', label:'Learning & Courses — approved or changes requested', to:'The scholar (and you, if an advisor reviewed it)', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{itemName}'], draft:'Your Learning & Courses entry “{itemTitle}” has been reviewed by {reviewer}.\n\nOpen the logbook to read the full feedback and take any action required.' },
-  { type:'courseSubmitted', section:'Learning & Courses', label:'Learning & Courses — submitted for approval', to:'Supervisor and assigned advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{itemName}'], draft:'{scholarName} has submitted a new Learning & Courses entry, “{itemTitle}”, for your approval.\n\nPlease open the logbook to review the work and record your decision.' },
-  { type:'financialReviewed', section:'Funding Applications', label:'Funding Applications — approved or changes requested', to:'The scholar (and you, if an advisor reviewed it)', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'Your Funding Applications entry “{itemTitle}” has been reviewed by {reviewer}.\n\nOpen the logbook to read the full feedback and take any action required.' },
-  { type:'financialSubmitted', section:'Funding Applications', label:'Funding Applications — submitted for approval', to:'Supervisor and assigned advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'{scholarName} has submitted a new Funding Applications entry, “{itemTitle}”, for your approval.\n\nPlease open the logbook to review the work and record your decision.' },
-  { type:'conferenceReviewed', section:'Conferences', label:'Conferences — approved or changes requested', to:'The scholar (and you, if an advisor reviewed it)', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{eventName}'], draft:'Your Conferences entry “{itemTitle}” has been reviewed by {reviewer}.\n\nOpen the logbook to read the full feedback and take any action required.' },
-  { type:'conferenceSubmitted', section:'Conferences', label:'Conferences — submitted for approval', to:'Supervisor and assigned advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{eventName}'], draft:'{scholarName} has submitted a new Conferences entry, “{itemTitle}”, for your approval.\n\nPlease open the logbook to review the work and record your decision.' },
-  { type:'patentReviewed', section:'Patents', label:'Patents — approved or changes requested', to:'The scholar (and you, if an advisor reviewed it)', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'Your Patents entry “{itemTitle}” has been reviewed by {reviewer}.\n\nOpen the logbook to read the full feedback and take any action required.' },
-  { type:'patentSubmitted', section:'Patents', label:'Patents — submitted for approval', to:'Supervisor and assigned advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'{scholarName} has submitted a new Patents entry, “{itemTitle}”, for your approval.\n\nPlease open the logbook to review the work and record your decision.' },
-  { type:'plagiarismReviewed', section:'Similarity Reports', label:'Similarity Reports — approved or changes requested', to:'The scholar (and you, if an advisor reviewed it)', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'Your Similarity Reports entry “{itemTitle}” has been reviewed by {reviewer}.\n\nOpen the logbook to read the full feedback and take any action required.' },
-  { type:'plagiarismSubmitted', section:'Similarity Reports', label:'Similarity Reports — submitted for approval', to:'Supervisor and assigned advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'{scholarName} has submitted a new Similarity Reports entry, “{itemTitle}”, for your approval.\n\nPlease open the logbook to review the work and record your decision.' },
-  { type:'awardReviewed', section:'Awards', label:'Awards — approved or changes requested', to:'The scholar (and you, if an advisor reviewed it)', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'Your Awards entry “{itemTitle}” has been reviewed by {reviewer}.\n\nOpen the logbook to read the full feedback and take any action required.' },
-  { type:'awardSubmitted', section:'Awards', label:'Awards — submitted for approval', to:'Supervisor and assigned advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'{scholarName} has submitted a new Awards entry, “{itemTitle}”, for your approval.\n\nPlease open the logbook to review the work and record your decision.' },
-  { type:'collaboratorReviewed', section:'Collaborators', label:'Collaborators — approved or changes requested', to:'The scholar (and you, if an advisor reviewed it)', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'Your Collaborators entry “{itemTitle}” has been reviewed by {reviewer}.\n\nOpen the logbook to read the full feedback and take any action required.' },
-  { type:'collaboratorSubmitted', section:'Collaborators', label:'Collaborators — submitted for approval', to:'Supervisor and assigned advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'{scholarName} has submitted a new Collaborators entry, “{itemTitle}”, for your approval.\n\nPlease open the logbook to review the work and record your decision.' },
-  { type:'leaveReviewed', section:'Leave / OD', label:'Leave / OD — approved or changes requested', to:'The scholar (and you, if an advisor reviewed it)', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'Your Leave / OD entry “{itemTitle}” has been reviewed by {reviewer}.\n\nOpen the logbook to read the full feedback and take any action required.' },
-  { type:'leaveSubmitted', section:'Leave / OD', label:'Leave / OD — submitted for approval', to:'Supervisor and assigned advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'{scholarName} has submitted a new Leave / OD entry, “{itemTitle}”, for your approval.\n\nPlease open the logbook to review the work and record your decision.' },
+  { type:'paperStageProposed', section:'Paper Pipeline', label:'Paper Pipeline — stage change proposed', to:'Supervisor and assigned advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{title}','{stage}','{pendingStage}'], draft:'{scholarName} has proposed moving the paper “{title}” to the “{pendingStage}” stage.\n\nPlease open the logbook to accept the change or request revisions.' },
+  { type:'proposalReviewed', section:'Proposals', label:'Proposals — reviewed or changes requested', to:'The scholar (and you, if an advisor reviewed it)', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'Your Proposals entry “{itemTitle}” has been reviewed by {reviewer}.\n\nOpen the logbook to read the full feedback and take any action required.' },
+  { type:'proposalSubmitted', section:'Proposals', label:'Proposals — submitted for review', to:'Supervisor and assigned advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'{scholarName} has submitted a new Proposals entry, “{itemTitle}”, for your review.\n\nPlease open the logbook to review the work and record your decision.' },
+  { type:'thesisReviewed', section:'Thesis Plan', label:'Thesis Plan — reviewed or changes requested', to:'The scholar (and you, if an advisor reviewed it)', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'Your Thesis Plan entry “{itemTitle}” has been reviewed by {reviewer}.\n\nOpen the logbook to read the full feedback and take any action required.' },
+  { type:'thesisSubmitted', section:'Thesis Plan', label:'Thesis Plan — submitted for review', to:'Supervisor and assigned advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'{scholarName} has submitted a new Thesis Plan entry, “{itemTitle}”, for your review.\n\nPlease open the logbook to review the work and record your decision.' },
+  { type:'racReviewed', section:'RAC Reviews', label:'RAC Reviews — reviewed or changes requested', to:'The scholar (and you, if an advisor reviewed it)', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'Your RAC Reviews entry “{itemTitle}” has been reviewed by {reviewer}.\n\nOpen the logbook to read the full feedback and take any action required.' },
+  { type:'racSubmitted', section:'RAC Reviews', label:'RAC Reviews — submitted for review', to:'Supervisor and assigned advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'{scholarName} has submitted a new RAC Reviews entry, “{itemTitle}”, for your review.\n\nPlease open the logbook to review the work and record your decision.' },
+  { type:'courseReviewed', section:'Learning & Courses', label:'Learning & Courses — reviewed or changes requested', to:'The scholar (and you, if an advisor reviewed it)', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{itemName}'], draft:'Your Learning & Courses entry “{itemTitle}” has been reviewed by {reviewer}.\n\nOpen the logbook to read the full feedback and take any action required.' },
+  { type:'courseSubmitted', section:'Learning & Courses', label:'Learning & Courses — submitted for review', to:'Supervisor and assigned advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{itemName}'], draft:'{scholarName} has submitted a new Learning & Courses entry, “{itemTitle}”, for your review.\n\nPlease open the logbook to review the work and record your decision.' },
+  { type:'financialReviewed', section:'Funding Applications', label:'Funding Applications — reviewed or changes requested', to:'The scholar (and you, if an advisor reviewed it)', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'Your Funding Applications entry “{itemTitle}” has been reviewed by {reviewer}.\n\nOpen the logbook to read the full feedback and take any action required.' },
+  { type:'financialSubmitted', section:'Funding Applications', label:'Funding Applications — submitted for review', to:'Supervisor and assigned advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'{scholarName} has submitted a new Funding Applications entry, “{itemTitle}”, for your review.\n\nPlease open the logbook to review the work and record your decision.' },
+  { type:'conferenceReviewed', section:'Conferences', label:'Conferences — reviewed or changes requested', to:'The scholar (and you, if an advisor reviewed it)', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{eventName}'], draft:'Your Conferences entry “{itemTitle}” has been reviewed by {reviewer}.\n\nOpen the logbook to read the full feedback and take any action required.' },
+  { type:'conferenceSubmitted', section:'Conferences', label:'Conferences — submitted for review', to:'Supervisor and assigned advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{eventName}'], draft:'{scholarName} has submitted a new Conferences entry, “{itemTitle}”, for your review.\n\nPlease open the logbook to review the work and record your decision.' },
+  { type:'patentReviewed', section:'Patents', label:'Patents — reviewed or changes requested', to:'The scholar (and you, if an advisor reviewed it)', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'Your Patents entry “{itemTitle}” has been reviewed by {reviewer}.\n\nOpen the logbook to read the full feedback and take any action required.' },
+  { type:'patentSubmitted', section:'Patents', label:'Patents — submitted for review', to:'Supervisor and assigned advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'{scholarName} has submitted a new Patents entry, “{itemTitle}”, for your review.\n\nPlease open the logbook to review the work and record your decision.' },
+  { type:'plagiarismReviewed', section:'Similarity Reports', label:'Similarity Reports — reviewed or changes requested', to:'The scholar (and you, if an advisor reviewed it)', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'Your Similarity Reports entry “{itemTitle}” has been reviewed by {reviewer}.\n\nOpen the logbook to read the full feedback and take any action required.' },
+  { type:'plagiarismSubmitted', section:'Similarity Reports', label:'Similarity Reports — submitted for review', to:'Supervisor and assigned advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'{scholarName} has submitted a new Similarity Reports entry, “{itemTitle}”, for your review.\n\nPlease open the logbook to review the work and record your decision.' },
+  { type:'awardReviewed', section:'Awards', label:'Awards — reviewed or changes requested', to:'The scholar (and you, if an advisor reviewed it)', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'Your Awards entry “{itemTitle}” has been reviewed by {reviewer}.\n\nOpen the logbook to read the full feedback and take any action required.' },
+  { type:'awardSubmitted', section:'Awards', label:'Awards — submitted for review', to:'Supervisor and assigned advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'{scholarName} has submitted a new Awards entry, “{itemTitle}”, for your review.\n\nPlease open the logbook to review the work and record your decision.' },
+  { type:'collaboratorReviewed', section:'Collaborators', label:'Collaborators — reviewed or changes requested', to:'The scholar (and you, if an advisor reviewed it)', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'Your Collaborators entry “{itemTitle}” has been reviewed by {reviewer}.\n\nOpen the logbook to read the full feedback and take any action required.' },
+  { type:'collaboratorSubmitted', section:'Collaborators', label:'Collaborators — submitted for review', to:'Supervisor and assigned advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'{scholarName} has submitted a new Collaborators entry, “{itemTitle}”, for your review.\n\nPlease open the logbook to review the work and record your decision.' },
+  { type:'leaveReviewed', section:'Leave / OD', label:'Leave / OD — reviewed or changes requested', to:'The scholar (and you, if an advisor reviewed it)', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'Your Leave / OD entry “{itemTitle}” has been reviewed by {reviewer}.\n\nOpen the logbook to read the full feedback and take any action required.' },
+  { type:'leaveSubmitted', section:'Leave / OD', label:'Leave / OD — submitted for review', to:'Supervisor and assigned advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}'], draft:'{scholarName} has submitted a new Leave / OD entry, “{itemTitle}”, for your review.\n\nPlease open the logbook to review the work and record your decision.' },
   { type:'meetingProposed', section:'Meetings', label:'Meetings — a scholar proposed a meeting', to:'Supervisor and assigned advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{title}','{plannedDate}','{type}'], draft:'{scholarName} has proposed a meeting, “{title}”, for {plannedDate}.\n\nPlease open the logbook to confirm it or suggest another time.' },
   { type:'meetingConfirmed', section:'Meetings', label:'Meetings — meeting confirmed', to:'The scholar and anyone invited', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{title}','{date}','{time}'], draft:'The meeting “{title}” is confirmed for {date}{time}.\n\nPlease come prepared with your latest results and any points you would like to discuss.' },
   { type:'meetingRescheduled', section:'Meetings', label:'Meetings — meeting moved to a new time', to:'The scholar and anyone invited', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{title}','{date}','{time}'], draft:'The meeting “{title}” has been moved to {date}{time}.\n\nPlease update your calendar, and open the logbook if this time does not suit you.' },
@@ -5247,7 +5279,7 @@ const EMAIL_TASKS = [
   { type:'reviewAssigned', section:'Reviews', label:'Reviews — an advisor was assigned to review something', to:'The assigned advisor', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{title}','{studentName}','{category}'], draft:'You have been assigned to review “{title}”, submitted by {studentName}.\n\nPlease open the logbook at your convenience to record your feedback.' },
   { type:'newStudent', section:'Accounts', label:'Accounts — a new member created an account', to:'Supervisor and advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{name}','{studentType}'], draft:'{name} has created an account in the group logbook.\n\nOpen the logbook to set their programme details and assign an advisor if required.' },
   { type:'entryDeleted', section:'Any section', label:'Any section — an entry was deleted', to:'The scholar', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{title}','{reason}','{deletedByName}'], draft:'The entry “{title}” has been removed from the logbook by {deletedByName}, for the following reason: “{reason}”\n\nPlease contact the supervisor if you have any questions.' },
-  { type:'additionalCommentAdded', section:'Any section', label:'Any section — comment added after approval', to:'The scholar, supervisor and advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{title}','{comment}','{addedByName}','{addedByRole}'], draft:'{addedByName} has added a comment on “{title}” after it was approved: “{comment}”\n\nThe approval status is unchanged. Open the logbook for the full record.' },
+  { type:'additionalCommentAdded', section:'Any section', label:'Any section — comment added after review', to:'The scholar, supervisor and advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{title}','{comment}','{addedByName}','{addedByRole}'], draft:'{addedByName} has added a comment on “{title}” after it was reviewed: “{comment}”\n\nThe review status is unchanged. Open the logbook for the full record.' },
   { type:'workItemCreated', section:'Any section', label:'Any section — staff created an entry for a scholar', to:'The scholar (and you, if staff did it)', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{itemLabel}','{addedByName}','{addedByRole}'], draft:'An entry has been added to your logbook on your behalf by {addedByName} ({addedByRole}): {itemLabel}.\n\nPlease review it and let the supervisor know if anything needs correcting.' },
   { type:'workItemEdited', section:'Any section', label:'Any section — staff edited a scholar\u2019s entry', to:'The scholar, supervisor and advisors', vars:['{recipientName}','{scholarName}','{supervisorName}','{itemTitle}','{reviewer}','{note}','{groupName}','{title}','{editedByName}','{editedByRole}'], draft:'Your entry “{title}” has been updated by {editedByName} ({editedByRole}).\n\nOpen the logbook to see what changed.' },
   { type:'birthdayAlert', section:'Daily emails', label:'Birthdays — your morning alert', to:'You', vars:['{recipientName}','{supervisorName}','{names}','{count}','{itemList}','{groupName}'], draft:'It is a birthday in the group today:\n\n{itemList}\n\nYou can send personal wishes from the Birthdays panel on your dashboard.' },
@@ -5268,40 +5300,68 @@ function hasCustomTemplate_(type){
   return !!(t && (t.body||'').trim());
 }
 function setEmailTemplateFilter(v){ state.emailTemplateFilter = v; renderView(); }
+// The four emails the backend sends on its own schedule rather than the app
+// asking for them. Their switch is honoured in Code.gs, so it only takes
+// effect once the Apps Script is redeployed.
+const BACKEND_SCHEDULED_EMAILS = ['birthdayAlert','deadlineDigestScholar','deadlineDigestSupervisor','logReminder'];
+async function toggleEmailTrigger(type, on){
+  if(!isTrueSupervisor()) return;
+  // A tick box can be clicked twice before the first save returns, which would
+  // send two writes and let the later one undo the earlier.
+  return runOnce_('emailTrigger:' + type, async () => {
+    const set = Object.assign({}, state.emailTriggers || {});
+    if(on) delete set[type]; else set[type] = false;
+    state.emailTriggers = set;
+    await saveCollection('email-triggers', set);
+    renderView();
+  });
+}
 function viewEmailTemplates(){
   const sections = [...new Set(EMAIL_TASKS.map(t=>t.section))];
   const f = state.emailTemplateFilter || 'all';
-  const shown = f==='all' ? EMAIL_TASKS : f==='custom' ? EMAIL_TASKS.filter(t=>hasCustomTemplate_(t.type)) : EMAIL_TASKS.filter(t=>t.section===f);
+  const shown = f==='all' ? EMAIL_TASKS
+    : f==='custom' ? EMAIL_TASKS.filter(t=>hasCustomTemplate_(t.type))
+    : f==='off' ? EMAIL_TASKS.filter(t=>!emailTriggerOn_(t.type))
+    : EMAIL_TASKS.filter(t=>t.section===f);
   const customCount = EMAIL_TASKS.filter(t=>hasCustomTemplate_(t.type)).length;
   return `
     <div class="view-header">
       <div>
         <div class="view-title">Email Templates</div>
-        <div class="view-sub">Every email the app sends has its own wording. Each one works out of the box — edit a task only if you want different words. ${customCount} of ${EMAIL_TASKS.length} are customised.</div>
+        <div class="view-sub">Every email the app sends has its own wording. Each one works out of the box — edit a task only if you want different words, and untick any you would rather the app did not send. ${EMAIL_TASKS.filter(t=>emailTriggerOn_(t.type)).length} of ${EMAIL_TASKS.length} are switched on; ${customCount} are customised.</div>
       </div>
     </div>
     <div class="filter-row">
       <select onchange="setEmailTemplateFilter(this.value)">
         <option value="all" ${f==='all'?'selected':''}>All tasks (${EMAIL_TASKS.length})</option>
         <option value="custom" ${f==='custom'?'selected':''}>Customised only (${customCount})</option>
+        <option value="off" ${f==='off'?'selected':''}>Switched off (${EMAIL_TASKS.filter(t=>!emailTriggerOn_(t.type)).length})</option>
         ${sections.map(s=>`<option value="${escapeHtml(s)}" ${f===s?'selected':''}>${escapeHtml(s)} (${EMAIL_TASKS.filter(t=>t.section===s).length})</option>`).join('')}
       </select>
     </div>
-    ${shown.length===0 ? emptyState('Nothing here', f==='custom' ? 'You have not customised any wording yet — every email uses its built-in text.' : 'No tasks in this section.') :
+    ${shown.length===0 ? emptyState('Nothing here', f==='custom' ? 'You have not customised any wording yet — every email uses its built-in text.' : f==='off' ? 'Every email is switched on. Untick one on any task to stop it being sent.' : 'No tasks in this section.') :
       sections.filter(s=>shown.some(t=>t.section===s)).map(sec=>`
         <h3 class="panel-title" style="margin:18px 0 8px;"><span class="dot" style="background:var(--stat-teal);"></span>${escapeHtml(sec)}</h3>
         ${shown.filter(t=>t.section===sec).map(t=>{
           const custom = hasCustomTemplate_(t.type);
+          const off = !emailTriggerOn_(t.type);
           const tpl = emailTemplateFor_(t.type);
           return `
-            <div class="entry-card ${custom?'cat-teal':''}">
+            <div class="entry-card ${off?'':(custom?'cat-teal':'')}" style="${off?'opacity:.62;':''}">
               <div class="entry-top">
                 <div>
                   <div class="entry-title" style="font-size:15px;">${escapeHtml(t.label)}</div>
                   <div class="entry-meta">Sent to: ${escapeHtml(t.to)}</div>
                 </div>
-                <span class="stamp ${custom?'good':'neutral'}">${custom?'Customised':'Built-in wording'}</span>
+                <span class="stamp ${off?'bad':(custom?'good':'neutral')}">${off?'Not sent':(custom?'Customised':'Built-in wording')}</span>
               </div>
+              ${isTrueSupervisor() ? `
+                <label class="trigger-row">
+                  <input type="checkbox" ${off?'':'checked'} onchange="toggleEmailTrigger('${t.type}', this.checked)">
+                  <span>Send this email</span>
+                  ${BACKEND_SCHEDULED_EMAILS.includes(t.type) ? `<span class="entry-meta" style="margin:0;">Sent on a schedule by the backend — takes effect after the Apps Script is redeployed.</span>` : ''}
+                </label>
+              ` : ''}
               ${custom ? `<div class="entry-block" style="margin-top:8px; white-space:pre-wrap;">${nl2br((tpl.body||'').slice(0,240))}${(tpl.body||'').length>240?'…':''}</div>` : ''}
               <div class="entry-actions">
                 <button class="small-btn" onclick="openEmailTemplateModal('${t.type}')">${custom?'Edit wording':'Write my own wording'}</button>
@@ -5860,8 +5920,8 @@ function renderStatusPie(counts, size){
     return `<div class="empty-state"><div class="em-title">Nothing to show yet</div><div class="em-sub">Once items are logged, their status will appear here.</div></div>`;
   }
   const segments = [
-    { key:'approved', label:'Approved', color:'var(--success)', count: counts.approved },
-    { key:'pending', label:'Pending Approval', color:'var(--warning)', count: counts.pending },
+    { key:'approved', label:'Reviewed', color:'var(--success)', count: counts.approved },
+    { key:'pending', label:'Pending Review', color:'var(--warning)', count: counts.pending },
     { key:'changes_requested', label:'Changes Requested', color:'var(--danger)', count: counts.changes_requested },
     { key:'not_required', label:'Recorded', color:'var(--ink-faint)', count: recorded }
   ];
@@ -5911,8 +5971,8 @@ function statusFilterOptions(currentValue, setterFnName, extraOptions){
   return `
     <select onchange="${setterFnName}(this.value)">
       <option value="all" ${currentValue==='all'?'selected':''}>All statuses</option>
-      <option value="pending" ${currentValue==='pending'?'selected':''}>Pending Approval</option>
-      <option value="approved" ${currentValue==='approved'?'selected':''}>Approved</option>
+      <option value="pending" ${currentValue==='pending'?'selected':''}>Pending Review</option>
+      <option value="approved" ${currentValue==='approved'?'selected':''}>Reviewed</option>
       <option value="changes_requested" ${currentValue==='changes_requested'?'selected':''}>Changes Requested</option>
       <option value="not_required" ${currentValue==='not_required'?'selected':''}>Recorded</option>
       ${extra ? `<option disabled>──────────</option>${extra}` : ''}
@@ -5936,7 +5996,7 @@ function studentSummaryTable(){
     <div class="entry-card compact-card" style="margin-bottom:22px; padding:0;">
       <div class="table-scroll">
       <table class="report-table" style="margin:0;">
-        <thead><tr><th style="padding-left:18px;">Research Scholar</th><th>Pending approval</th><th>Samples awaiting results</th><th>Active papers</th><th>Next meeting</th></tr></thead>
+        <thead><tr><th style="padding-left:18px;">Research Scholar</th><th>Pending review</th><th>Samples awaiting results</th><th>Active papers</th><th>Next meeting</th></tr></thead>
         <tbody>
           ${visible.map(s=>{
             const w = state.weekly.filter(x=>x.studentId===s.id);
@@ -5988,12 +6048,12 @@ const NOTIFY_PREF_LABELS = {
   // ELSE, so they are written in the third person. They used to read "when my
   // work is reviewed" on a form headed "Email notifications for Priya Nair",
   // which invited the supervisor to read them as their own.
-  reviews: 'When their work is reviewed, approved, or commented on',
+  reviews: 'When their work is reviewed or commented on',
   workItems: 'When the supervisor or an advisor creates or edits an entry on their behalf',
   deletions: 'When one of their entries is deleted',
   meetings: 'When a meeting is confirmed at a different time than they requested',
   assignments: 'When they are assigned to review something',
-  submissions: 'When a scholar submits something new for approval',
+  submissions: 'When a scholar submits something new for review',
   birthdays: 'A morning alert when it\'s a group member\'s birthday',
   // This one is shown in both places — the supervisor's own card and the form
   // for another person — so it names nobody.
@@ -6152,11 +6212,11 @@ function approvalSettingsSection(){
       </label>`;
   }).join('');
   return `
-    <h3 class="panel-title" style="margin:24px 0 10px;"><span class="dot" style="background:var(--navy);"></span>What needs your approval</h3>
+    <h3 class="panel-title" style="margin:24px 0 10px;"><span class="dot" style="background:var(--navy);"></span>What needs your review</h3>
     <div class="entry-card">
       <div class="entry-block" style="margin-bottom:12px;">Work plans, thesis plans and RAC reviews are agreed with you rather than reported to you, so they are ticked by default. The rest are records of work already done; leave them unticked and they are simply recorded, with no queue and no “please review” email. You can still review or comment on anything, whether or not it was sent to you.</div>
       <div class="appr-grid">${rows}</div>
-      <div class="entry-block" style="margin-top:12px; color:var(--ink-soft); font-size:12.5px;">Anything already waiting for a decision stays in Pending Approval, whatever you set here — unticking a section does not clear its queue or mark anything approved. Changes apply to what is submitted from now on.</div>
+      <div class="entry-block" style="margin-top:12px; color:var(--ink-soft); font-size:12.5px;">Anything already waiting for a decision stays in Pending Review, whatever you set here — unticking a section does not clear its queue or mark anything reviewed. Changes apply to what is submitted from now on.</div>
       <div class="entry-actions">
         <button class="small-btn" onclick="guardedClick(this, saveApprovalSettings)">Save</button>
       </div>
@@ -7703,7 +7763,7 @@ function openAssignMentorScholarModal(projectStudentId){
       <option value="">— None —</option>
       ${candidates.map(c=>`<option value="${c.id}" ${ps.mentorScholarId===c.id?'selected':''}>${escapeHtml(c.name)}</option>`).join('')}
     </select>
-    <div class="view-sub" style="margin-top:8px;">This gives the chosen scholar access to review and approve this project student's submitted work — the same as a mentor would for their assigned scholars. It doesn't grant anything broader: they still can't edit on the project student's behalf, delete anything, or see anyone else's records.</div>
+    <div class="view-sub" style="margin-top:8px;">This gives the chosen scholar access to review this project student's submitted work — the same as a mentor would for their assigned scholars. It doesn't grant anything broader: they still can't edit on the project student's behalf, delete anything, or see anyone else's records.</div>
   `, ()=>submitAssignMentorScholar(projectStudentId));
 }
 async function submitAssignMentorScholar(projectStudentId){
@@ -7929,11 +7989,45 @@ function linkName_(linkedTo){
 /* The picker. Only records this person can already see are offered — the list
    is built from scopedList(), so choosing a parent can never be a way to learn
    that somebody else's record exists. */
+/* Is this record still live work? The picker offers only live ones, because a
+   conference that is over or a course already finished is not something a new
+   meeting is going to be about.
+
+   What finishes a record depends on what it is. A conference, an event and an
+   RAC review happen ON a date, so the date passing ends them. Lab work, an
+   analysis or a course are work, and there the status says whether it is done:
+   a target date that has gone by means late, not finished, and an overdue item
+   is exactly the kind of thing a meeting gets called about. */
+const LINK_PARENT_ACTIVE = {
+  paper:       p => (p.stage || '') !== 'Published',
+  proposal:    () => true,                              // the live plan, throughout
+  thesis:      () => true,                              // likewise
+  fabrication: f => (f.stage || '') !== 'completed',
+  sample:      m => !m.resultsReceivedDate,
+  analysis:    a => (a.status || '') !== 'completed',
+  conference:  c => !['attended','not_attended','cancelled'].includes(c.attendance || '')
+                    && !(c.endDate && c.endDate < todayStr()),
+  rac:         r => !(r.reviewDate && r.reviewDate < todayStr()),
+  financial:   f => !['awarded','not_awarded'].includes(f.outcomeStatus || ''),
+  course:      c => (c.status || '') !== 'completed' && !(c.endDate && c.endDate < todayStr()),
+  event:       e => (e.status || '') !== 'completed' && !(e.date && e.date < todayStr())
+};
+function linkParentActive_(type, rec){
+  const test = LINK_PARENT_ACTIVE[type];
+  return test ? !!test(rec) : true;
+}
 function linkPickerHtml_(currentLink, labelText){
   const groups = LINK_PARENTS.map(def => {
     const rows = scopedList(def.list())
-      .map(r => ({ id:def.type + ':' + r.id, label:(def.title(r) || '').trim() }))
-      .filter(r => r.label)
+      .map(r => {
+        const id = def.type + ':' + r.id;
+        const live = linkParentActive_(def.type, r);
+        // Something already linked stays in its own dropdown even once it is
+        // finished, so editing the record cannot quietly drop the connection.
+        return { id, live, keep: live || id === currentLink,
+                 label:(def.title(r) || '').trim() + (live ? '' : ' (finished)') };
+      })
+      .filter(r => r.keep && r.label)
       .slice(0, 60);
     if(!rows.length) return '';
     return `<optgroup label="${escapeHtml(def.label)}">${rows.map(r =>
@@ -8810,7 +8904,7 @@ function viewProposal(){
     <div class="view-header">
       <div>
         <div class="view-title">Work Plan (Proposal)</div>
-        <div class="view-sub">Objectives, goals, and methodology for the research — approved by your supervisor.</div>
+        <div class="view-sub">Objectives, goals, and methodology for the research — reviewed by your supervisor.</div>
       </div>
       ${state.identity.role==='student' ? `<button class="action-btn" onclick="openProposalModal()">+ Proposal / Work Plan</button>` : ''}
     </div>
@@ -8822,8 +8916,8 @@ function viewProposal(){
 function setFilterProposalStatus(v){ state.filterProposalStatus = v; renderView(); }
 function proposalStatusMap(){
   return {
-    pending: { label:'Pending Approval', cls:'warn' },
-    approved: { label:'Approved', cls:'good' },
+    pending: { label:'Pending Review', cls:'warn' },
+    approved: { label:'Reviewed', cls:'good' },
     changes_requested: { label:'Changes Requested', cls:'bad' },
     not_required: { label:'Recorded', cls:'neutral' }
   };
@@ -8906,7 +9000,7 @@ function proposalCard(pr, i, total){
       ${reviewHistoryHtml(pr)}
       ${editHistoryHtml(pr)}
       ${createdByHtml(pr)}
-      ${locked ? `<div class="entry-meta" style="margin-top:10px;">Approved plans are locked — contact your supervisor if this needs to change.</div>` : ''}
+      ${locked ? `<div class="entry-meta" style="margin-top:10px;">Reviewed plans are locked — contact your supervisor if this needs to change.</div>` : ''}
       <div class="entry-actions">
         ${canReview_(pr) ? `<button class="small-btn" onclick="openProposalReviewBox('${pr.id}')">Review</button>` : (isSupervisorLike() && pr.assignedReviewerId ? `<span class="entry-meta">Assigned to ${escapeHtml(pr.assignedReviewerName)} for review</span>` : '')}
         ${(isSupervisorLike() && settledForComment_(pr.status)) ? `<button class="small-btn" onclick="addAdditionalComment('proposal','${pr.id}')">+ Add comment</button>` : ''}
@@ -8973,7 +9067,7 @@ function openEditProposalModal(id){
       </select>
       <div class="view-sub" style="margin-top:4px;">Hold Ctrl (or ⌘ on Mac) to select more than one.</div>
     ` : ''}
-    ${!isSupervisorLike() ? `<div class="view-sub" style="margin-top:8px;">Saving will send this back for approval.</div>` : ''}
+    ${!isSupervisorLike() ? `<div class="view-sub" style="margin-top:8px;">Saving will send this back for review.</div>` : ''}
   `, ()=>submitEditProposal(id));
 }
 async function submitEditProposal(id){
@@ -9054,7 +9148,7 @@ function openProposalReviewBox(id){
       <span class="lbl">Feedback (required to request changes)</span>
       <textarea id="proposalReviewInput-${id}">${escapeHtml(pr.supervisorNote || '')}</textarea>
       <div class="entry-actions">
-        <button class="small-btn" onclick="guardedClick(this, ()=>reviewProposal('${id}','approved'))">Approve</button>
+        <button class="small-btn" onclick="guardedClick(this, ()=>reviewProposal('${id}','approved'))">Mark reviewed</button>
         <button class="small-btn danger" onclick="guardedClick(this, ()=>reviewProposal('${id}','changes_requested'))">Request changes</button>
       </div>
     </div>`;
@@ -9085,8 +9179,8 @@ async function deleteProposal(id){
 /* ============================ THESIS PLAN ============================ */
 function thesisStatusMap(){
   return {
-    pending: { label:'Pending Approval', cls:'warn' },
-    approved: { label:'Approved', cls:'good' },
+    pending: { label:'Pending Review', cls:'warn' },
+    approved: { label:'Reviewed', cls:'good' },
     changes_requested: { label:'Changes Requested', cls:'bad' },
     not_required: { label:'Recorded', cls:'neutral' }
   };
@@ -9212,7 +9306,7 @@ function thesisCard(tp, i, total){
       ${reviewHistoryHtml(tp)}
       ${editHistoryHtml(tp)}
       ${createdByHtml(tp)}
-      ${locked ? `<div class="entry-meta" style="margin-top:10px;">Approved thesis plans are locked — contact your supervisor if this needs to change.</div>` : ''}
+      ${locked ? `<div class="entry-meta" style="margin-top:10px;">Reviewed thesis plans are locked — contact your supervisor if this needs to change.</div>` : ''}
       <div class="entry-actions">
         ${canReview_(tp) ? `<button class="small-btn" onclick="openThesisReviewBox('${tp.id}')">Review</button>` : (isSupervisorLike() && tp.assignedReviewerId ? `<span class="entry-meta">Assigned to ${escapeHtml(tp.assignedReviewerName)} for review</span>` : '')}
         ${(isSupervisorLike() && settledForComment_(tp.status)) ? `<button class="small-btn" onclick="addAdditionalComment('thesis','${tp.id}')">+ Add comment</button>` : ''}
@@ -9264,7 +9358,7 @@ function openEditThesisModal(id){
     <input class="text-input" id="f_editThTitle" value="${escapeHtml(tp.title)}">
     <label class="field-label">Planned number of papers for this thesis</label>
     <input type="number" min="0" class="text-input" id="f_editThPapers" value="${tp.totalPlannedPapers||0}">
-    ${!isSupervisorLike() ? `<div class="view-sub" style="margin-top:8px;">Saving will send this back for approval.</div>` : ''}
+    ${!isSupervisorLike() ? `<div class="view-sub" style="margin-top:8px;">Saving will send this back for review.</div>` : ''}
   `, ()=>submitEditThesis(id));
 }
 async function submitEditThesis(id){
@@ -9390,7 +9484,7 @@ function openThesisReviewBox(id){
       <span class="lbl">Feedback (required to request changes)</span>
       <textarea id="thesisReviewInput-${id}">${escapeHtml(tp.supervisorNote || '')}</textarea>
       <div class="entry-actions">
-        <button class="small-btn" onclick="guardedClick(this, ()=>reviewThesis('${id}','approved'))">Approve</button>
+        <button class="small-btn" onclick="guardedClick(this, ()=>reviewThesis('${id}','approved'))">Mark reviewed</button>
         <button class="small-btn danger" onclick="guardedClick(this, ()=>reviewThesis('${id}','changes_requested'))">Request changes</button>
       </div>
     </div>`;
@@ -9421,8 +9515,8 @@ async function deleteThesis(id){
 /* ============================ RAC REVIEWS ============================ */
 function racStatusMap(){
   return {
-    pending: { label:'Pending Approval', cls:'warn' },
-    approved: { label:'Approved', cls:'good' },
+    pending: { label:'Pending Review', cls:'warn' },
+    approved: { label:'Reviewed', cls:'good' },
     changes_requested: { label:'Changes Requested', cls:'bad' },
     not_required: { label:'Recorded', cls:'neutral' }
   };
@@ -9481,7 +9575,7 @@ function racCard(r, i, total){
       ${reviewHistoryHtml(r)}
       ${editHistoryHtml(r)}
       ${createdByHtml(r)}
-      ${locked ? `<div class="entry-meta" style="margin-top:10px;">Approved reviews are locked — contact your supervisor if this needs to change.</div>` : ''}
+      ${locked ? `<div class="entry-meta" style="margin-top:10px;">Reviewed RAC entries are locked — contact your supervisor if this needs to change.</div>` : ''}
       <div class="entry-actions">
         ${canReview_(r) ? `<button class="small-btn" onclick="openRacReviewBox('${r.id}')">Review</button>` : (isSupervisorLike() && r.assignedReviewerId ? `<span class="entry-meta">Assigned to ${escapeHtml(r.assignedReviewerName)} for review</span>` : '')}
         ${(isSupervisorLike() && settledForComment_(r.status)) ? `<button class="small-btn" onclick="addAdditionalComment('rac','${r.id}')">+ Add comment</button>` : ''}
@@ -9551,7 +9645,7 @@ async function submitRac(){
 }
 function openEditRacModal(id){
   const r = state.racReviews.find(x=>x.id===id);
-  showModal('RAC Reviews', racFormFields(r) + (!isSupervisorLike() ? `<div class="view-sub" style="margin-top:8px;">Saving will send this back for approval.</div>` : ''), ()=>submitEditRac(id));
+  showModal('RAC Reviews', racFormFields(r) + (!isSupervisorLike() ? `<div class="view-sub" style="margin-top:8px;">Saving will send this back for review.</div>` : ''), ()=>submitEditRac(id));
 }
 async function submitEditRac(id){
   const r = state.racReviews.find(x=>x.id===id);
@@ -9622,7 +9716,7 @@ function openRacReviewBox(id){
       <span class="lbl">Feedback (required to request changes)</span>
       <textarea id="racReviewInput-${id}">${escapeHtml(r.supervisorNote || '')}</textarea>
       <div class="entry-actions">
-        <button class="small-btn" onclick="guardedClick(this, ()=>reviewRac('${id}','approved'))">Approve</button>
+        <button class="small-btn" onclick="guardedClick(this, ()=>reviewRac('${id}','approved'))">Mark reviewed</button>
         <button class="small-btn danger" onclick="guardedClick(this, ()=>reviewRac('${id}','changes_requested'))">Request changes</button>
       </div>
     </div>`;
@@ -9653,8 +9747,8 @@ async function deleteRac(id){
 /* ============================ PROPOSALS (FUNDING / TRAVEL) ============================ */
 function financialStatusMap(){
   return {
-    pending: { label:'Pending Approval', cls:'warn' },
-    approved: { label:'Approved', cls:'good' },
+    pending: { label:'Pending Review', cls:'warn' },
+    approved: { label:'Reviewed', cls:'good' },
     changes_requested: { label:'Changes Requested', cls:'bad' },
     not_required: { label:'Recorded', cls:'neutral' }
   };
@@ -9719,7 +9813,7 @@ function financialCard(f, i, total){
           </div>
         </div>
       ` : ''}
-      ${locked ? `<div class="entry-meta" style="margin-top:10px;">Approved applications are locked — you can still record the outcome, but contact your supervisor to change the application details.</div>` : ''}
+      ${locked ? `<div class="entry-meta" style="margin-top:10px;">Reviewed applications are locked — you can still record the outcome, but contact your supervisor to change the application details.</div>` : ''}
       <div class="entry-actions">
         ${canEdit ? `<button class="small-btn" onclick="openEditFinancialModal('${f.id}')">Edit application</button>` : ''}
         ${canRecordOutcome ? `<button class="small-btn" onclick="openFinancialOutcomeModal('${f.id}')">Record outcome</button>` : ''}
@@ -9789,7 +9883,7 @@ async function submitFinancial(){
 }
 function openEditFinancialModal(id){
   const f = state.financialApps.find(x=>x.id===id);
-  showModal('Proposals', financialFormFields(f) + (!isSupervisorLike() ? `<div class="view-sub" style="margin-top:8px;">Saving will send this back for approval.</div>` : ''), ()=>submitEditFinancial(id));
+  showModal('Proposals', financialFormFields(f) + (!isSupervisorLike() ? `<div class="view-sub" style="margin-top:8px;">Saving will send this back for review.</div>` : ''), ()=>submitEditFinancial(id));
 }
 async function submitEditFinancial(id){
   const f = state.financialApps.find(x=>x.id===id);
@@ -9850,7 +9944,7 @@ function openFinancialReviewBox(id){
       <span class="lbl">Note (required to request changes)</span>
       <textarea id="financialReviewInput-${id}">${escapeHtml(f.supervisorNote || '')}</textarea>
       <div class="entry-actions">
-        <button class="small-btn" onclick="guardedClick(this, ()=>reviewFinancial('${id}','approved'))">Approve</button>
+        <button class="small-btn" onclick="guardedClick(this, ()=>reviewFinancial('${id}','approved'))">Mark reviewed</button>
         <button class="small-btn danger" onclick="guardedClick(this, ()=>reviewFinancial('${id}','changes_requested'))">Request changes</button>
       </div>
     </div>`;
@@ -9881,8 +9975,8 @@ async function deleteFinancial(id){
 /* ============================ LEARNING & COURSES ============================ */
 function learningApprovalMap(){
   return {
-    pending: { label:'Pending Approval', cls:'warn' },
-    approved: { label:'Approved', cls:'good' },
+    pending: { label:'Pending Review', cls:'warn' },
+    approved: { label:'Reviewed', cls:'good' },
     changes_requested: { label:'Changes Requested', cls:'bad' },
     not_required: { label:'Recorded', cls:'neutral' }
   };
@@ -9938,7 +10032,7 @@ function courseCard(c, i, total){
       ${reviewHistoryHtml(c)}
       ${editHistoryHtml(c)}
       ${createdByHtml(c)}
-      ${locked ? `<div class="entry-meta" style="margin-top:10px;">Approved entries are locked — contact your supervisor if this needs to change.</div>` : ''}
+      ${locked ? `<div class="entry-meta" style="margin-top:10px;">Reviewed entries are locked — contact your supervisor if this needs to change.</div>` : ''}
       <div class="entry-actions">
         ${canReview_(c) ? `<button class="small-btn" onclick="openCourseReviewBox('${c.id}')">Review</button>` : (isSupervisorLike() && c.assignedReviewerId ? `<span class="entry-meta">Assigned to ${escapeHtml(c.assignedReviewerName)} for review</span>` : '')}
         ${(isSupervisorLike() && settledForComment_(c.approvalStatus)) ? `<button class="small-btn" onclick="addAdditionalComment('course','${c.id}')">+ Add comment</button>` : ''}
@@ -10013,7 +10107,7 @@ async function submitCourse(){
 }
 function openEditCourseModal(id){
   const c = state.courses.find(x=>x.id===id);
-  showModal('Learning & Courses', courseFormFields(c) + (!isSupervisorLike() ? `<div class="view-sub" style="margin-top:8px;">Saving will send this back for approval.</div>` : ''), ()=>submitEditCourse(id));
+  showModal('Learning & Courses', courseFormFields(c) + (!isSupervisorLike() ? `<div class="view-sub" style="margin-top:8px;">Saving will send this back for review.</div>` : ''), ()=>submitEditCourse(id));
 }
 async function submitEditCourse(id){
   const c = state.courses.find(x=>x.id===id);
@@ -10049,7 +10143,7 @@ function openCourseReviewBox(id){
       <span class="lbl">Note (required to request changes)</span>
       <textarea id="courseReviewInput-${id}">${escapeHtml(c.supervisorNote || '')}</textarea>
       <div class="entry-actions">
-        <button class="small-btn" onclick="guardedClick(this, ()=>reviewCourse('${id}','approved'))">Approve</button>
+        <button class="small-btn" onclick="guardedClick(this, ()=>reviewCourse('${id}','approved'))">Mark reviewed</button>
         <button class="small-btn danger" onclick="guardedClick(this, ()=>reviewCourse('${id}','changes_requested'))">Request changes</button>
       </div>
     </div>`;
@@ -10087,8 +10181,8 @@ function fabricationLabel(it){
 }
 function fabricationApprovalMap(){
   return {
-    pending: { label:'Pending Approval', cls:'warn' },
-    approved: { label:'Approved', cls:'good' },
+    pending: { label:'Pending Review', cls:'warn' },
+    approved: { label:'Reviewed', cls:'good' },
     changes_requested: { label:'Changes Requested', cls:'bad' },
     not_required: { label:'Recorded', cls:'neutral' }
   };
@@ -10178,7 +10272,7 @@ function fabricationCard(it, i, total){
       ${reviewHistoryHtml(it)}
       ${editHistoryHtml(it)}
       ${createdByHtml(it)}
-      ${locked ? `<div class="entry-meta" style="margin-top:10px;">Approved entries are locked — contact your supervisor if this needs to change.</div>` : ''}
+      ${locked ? `<div class="entry-meta" style="margin-top:10px;">Reviewed entries are locked — contact your supervisor if this needs to change.</div>` : ''}
       <div class="entry-actions">
         ${(canManage || isOwner) ? `
           <select class="small-btn" style="padding-right:6px;" onchange="setFabricationStage('${it.id}', this.value)">
@@ -10270,7 +10364,7 @@ async function submitFabrication(){
 }
 function openEditFabricationModal(id){
   const it = state.fabricationItems.find(x=>x.id===id);
-  showModal('Lab Work', fabricationFormFields(it) + (!isSupervisorLike() ? `<div class="view-sub" style="margin-top:8px;">Saving will send this back for approval.</div>` : ''), ()=>submitEditFabrication(id));
+  showModal('Lab Work', fabricationFormFields(it) + (!isSupervisorLike() ? `<div class="view-sub" style="margin-top:8px;">Saving will send this back for review.</div>` : ''), ()=>submitEditFabrication(id));
 }
 async function submitEditFabrication(id){
   const it = state.fabricationItems.find(x=>x.id===id);
@@ -10349,7 +10443,7 @@ function openFabricationReviewBox(id){
       <span class="lbl">Note (required to request changes)</span>
       <textarea id="fabricationReviewInput-${id}">${escapeHtml(it.supervisorNote || '')}</textarea>
       <div class="entry-actions">
-        <button class="small-btn" onclick="guardedClick(this, ()=>reviewFabrication('${id}','approved'))">Approve</button>
+        <button class="small-btn" onclick="guardedClick(this, ()=>reviewFabrication('${id}','approved'))">Mark reviewed</button>
         <button class="small-btn danger" onclick="guardedClick(this, ()=>reviewFabrication('${id}','changes_requested'))">Request changes</button>
       </div>
     </div>`;
@@ -10392,7 +10486,7 @@ function pushReviewHistory_(entry, decision, note){
 }
 function reviewHistoryHtml(entry){
   if(!entry.reviewHistory || entry.reviewHistory.length===0) return '';
-  const decisionLabel = { approved:'Approved', changes_requested:'Changes requested', comment:'Comment', rejected:'Rejected' };
+  const decisionLabel = { approved:'Reviewed', changes_requested:'Changes requested', comment:'Comment', rejected:'Rejected' };
   return `
     <div class="entry-block" style="margin-top:8px;">
       <span class="lbl">Full review history (${entry.reviewHistory.length})</span>
@@ -10416,7 +10510,7 @@ async function addAdditionalComment(type, id){
   if(!coll) return;
   const entry = coll.list().find(x=>x.id===id);
   if(!entry) return;
-  const text = prompt('Additional comment (added without changing the current approval status; the scholar, supervisor, and any other connected mentor will be notified):', '');
+  const text = prompt('Additional comment (added without changing the current review status; the scholar, supervisor, and any other connected mentor will be notified):', '');
   if(text === null) return;
   if(!text.trim()){ alert('Please enter a comment.'); return; }
   pushReviewHistory_(entry, 'comment', text.trim());
@@ -10646,7 +10740,7 @@ function viewWorkDiary(){
     <div class="view-header">
       <div>
         <div class="view-title">Work Diary</div>
-        <div class="view-sub">A quick day-by-day log of what you worked on — no approval needed, just a running record.</div>
+        <div class="view-sub">A quick day-by-day log of what you worked on — nothing waits for review, just a running record.</div>
       </div>
       <div style="display:flex; align-items:center; gap:9px;">
         ${diaryGapBellHtml_()}
@@ -10817,7 +10911,7 @@ function upcomingConferencesWidgetHtml(){
 // A status is stored as 'not_required' and read as "Recorded". The dashboard
 // was printing the stored value straight onto the page.
 function weeklyStatusLabel_(status){
-  return ({ pending:'Pending approval', approved:'Approved',
+  return ({ pending:'Pending review', approved:'Reviewed',
             changes_requested:'Changes requested', not_required:'Recorded' })[status] || status || '';
 }
 function meetingStatusLabel_(status){
@@ -10929,8 +11023,8 @@ function weeklyCard(w, i, total){
   const canEdit = canManage || (isOwner && !locked);
   const canDelete = isTrueSupervisor();
   const statusMap = {
-    pending: { label:'Pending Approval', cls:'warn' },
-    approved: { label:'Approved', cls:'good' },
+    pending: { label:'Pending Review', cls:'warn' },
+    approved: { label:'Reviewed', cls:'good' },
     changes_requested: { label:'Changes Requested', cls:'bad' },
     not_required: { label:'Recorded', cls:'neutral' }
   };
@@ -10996,7 +11090,7 @@ function weeklyCard(w, i, total){
       ${reviewHistoryHtml(w)}
       ${editHistoryHtml(w)}
       ${createdByHtml(w)}
-      ${locked ? `<div class="entry-meta" style="margin-top:10px;">${w.status==='approved' ? 'Approved entries are locked' : 'This week has ended, so this entry is locked'} — ask your supervisor to request changes if this needs to be corrected.</div>` : ''}
+      ${locked ? `<div class="entry-meta" style="margin-top:10px;">${w.status==='approved' ? 'Reviewed entries are locked' : 'This week has ended, so this entry is locked'} — ask your supervisor to request changes if this needs to be corrected.</div>` : ''}
       <div class="entry-actions">
         ${canReview_(w) ? `<button class="small-btn" onclick="openReviewBox('${w.id}')">Review</button>` : (isSupervisorLike() && w.assignedReviewerId ? `<span class="entry-meta">Assigned to ${escapeHtml(w.assignedReviewerName)} for review</span>` : '')}
         ${(isSupervisorLike() && settledForComment_(w.status)) ? `<button class="small-btn" onclick="addAdditionalComment('weekly','${w.id}')">+ Add comment</button>` : ''}
@@ -11038,7 +11132,7 @@ function openWeeklyModal(){
       <div class="view-sub" style="margin-top:4px;">Hold Ctrl (or ⌘ on Mac) to select more than one.</div>
     ` : ''}
     ${myApprovedProposals.length>0 ? `
-      <label class="field-label">Which approved proposal / work plan does this week contribute to? (optional)</label>
+      <label class="field-label">Which work plan does this week contribute to? (optional)</label>
       <select class="text-input" id="f_weeklyProposals" multiple size="${Math.min(4, Math.max(2, myApprovedProposals.length))}">
         ${myApprovedProposals.map(p=>`<option value="${p.id}">${escapeHtml(p.title)}</option>`).join('')}
       </select>
@@ -11096,7 +11190,7 @@ function openReviewBox(id){
       <span class="lbl">Feedback (required to request changes)</span>
       <textarea id="reviewInput-${id}">${escapeHtml(w.supervisorComment || '')}</textarea>
       <div class="entry-actions">
-        <button class="small-btn" onclick="guardedClick(this, ()=>reviewWeekly('${id}','approved'))">Approve</button>
+        <button class="small-btn" onclick="guardedClick(this, ()=>reviewWeekly('${id}','approved'))">Mark reviewed</button>
         <button class="small-btn danger" onclick="guardedClick(this, ()=>reviewWeekly('${id}','changes_requested'))">Request changes</button>
       </div>
     </div>`;
@@ -11149,7 +11243,7 @@ function openEditWeeklyModal(id){
       <div class="view-sub" style="margin-top:4px;">Hold Ctrl (or ⌘ on Mac) to select more than one.</div>
     ` : ''}
     ${myApprovedProposals.length>0 ? `
-      <label class="field-label">Which approved proposal / work plan does this week contribute to? (optional)</label>
+      <label class="field-label">Which work plan does this week contribute to? (optional)</label>
       <select class="text-input" id="f_editWeeklyProposals" multiple size="${Math.min(4, Math.max(2, myApprovedProposals.length))}">
         ${myApprovedProposals.map(p=>`<option value="${p.id}" ${linkedProposals.includes(p.id)?'selected':''}>${escapeHtml(p.title)}</option>`).join('')}
       </select>
@@ -11160,7 +11254,7 @@ function openEditWeeklyModal(id){
         ${myFabItems.map(it=>`<option value="${it.id}" ${linkedFab.includes(it.id)?'selected':''}>${escapeHtml(fabricationLabel(it))}</option>`).join('')}
       </select>
     ` : ''}
-    ${!isSupervisorLike() ? `<div class="view-sub" style="margin-top:8px;">Saving will send this back for approval.</div>` : ''}
+    ${!isSupervisorLike() ? `<div class="view-sub" style="margin-top:8px;">Saving will send this back for review.</div>` : ''}
   `, ()=>submitEditWeekly(id));
 }
 async function submitEditWeekly(id){
@@ -11169,7 +11263,7 @@ async function submitEditWeekly(id){
   const isOwner = state.identity.role==='student' && w.studentId===state.identity.id;
   const weekEnded = w.weekStart && shiftDate(w.weekStart, 6) < todayStr();
   if(isOwner && w.status !== 'changes_requested' && (w.status === 'approved' || weekEnded)){
-    alert('This entry is locked — it was either already approved or the week has ended. Ask your supervisor to request changes if it needs correcting.');
+    alert('This entry is locked — it was either already reviewed or the week has ended. Ask your supervisor to request changes if it needs correcting.');
     closeModal();
     return;
   }
@@ -11253,8 +11347,8 @@ function sampleCard(s, i, total){
   const canDelete = isTrueSupervisor();
   const canMarkResults = canManage || isOwner; // adding results/data link is allowed even after approval
   const approvalMap = {
-    pending: { label:'Pending Approval', cls:'warn' },
-    approved: { label:'Approved', cls:'good' },
+    pending: { label:'Pending Review', cls:'warn' },
+    approved: { label:'Reviewed', cls:'good' },
     changes_requested: { label:'Changes Requested', cls:'bad' },
     not_required: { label:'Recorded', cls:'neutral' }
   };
@@ -11302,7 +11396,7 @@ function sampleCard(s, i, total){
           </div>
         </div>
       ` : ''}
-      ${locked ? `<div class="entry-meta" style="margin-top:10px;">Approved submissions are locked — you can still log results, but contact your supervisor to change the submission details.</div>` : ''}
+      ${locked ? `<div class="entry-meta" style="margin-top:10px;">Reviewed submissions are locked — you can still log results, but contact your supervisor to change the submission details.</div>` : ''}
       <div class="entry-actions">
         ${canEditSubmission ? `<button class="small-btn" onclick="openEditSampleModal('${s.id}')">Edit submission</button>` : ''}
         ${canMarkResults && !s.resultsReceivedDate ? `<button class="small-btn" onclick="openReceiveModal('${s.id}')">Mark results received</button>` : ''}
@@ -11411,7 +11505,7 @@ function openSampleReviewBox(id){
       <span class="lbl">Note (required to request changes)</span>
       <textarea id="sampleReviewInput-${id}">${escapeHtml(s.supervisorNote || '')}</textarea>
       <div class="entry-actions">
-        <button class="small-btn" onclick="guardedClick(this, ()=>reviewSample('${id}','approved'))">Approve</button>
+        <button class="small-btn" onclick="guardedClick(this, ()=>reviewSample('${id}','approved'))">Mark reviewed</button>
         <button class="small-btn danger" onclick="guardedClick(this, ()=>reviewSample('${id}','changes_requested'))">Request changes</button>
       </div>
     </div>`;
@@ -11471,7 +11565,7 @@ function openEditSampleModal(id){
     ` : ''}
     <label class="field-label">Notes (optional)</label>
     <textarea class="text-input" id="f_editSampleNotes" rows="3">${escapeHtml(s.notes||'')}</textarea>
-    ${!isSupervisorLike() ? `<div class="view-sub" style="margin-top:8px;">Saving will send this back for approval.</div>` : ''}
+    ${!isSupervisorLike() ? `<div class="view-sub" style="margin-top:8px;">Saving will send this back for review.</div>` : ''}
   `, ()=>submitEditSample(id));
 }
 async function submitEditSample(id){
@@ -11506,8 +11600,8 @@ async function submitEditSample(id){
 const ANALYSIS_STATUSES = { not_started:{label:'Not Started', cls:'neutral'}, in_progress:{label:'In Progress', cls:'warn'}, completed:{label:'Completed', cls:'good'} };
 function analysisApprovalMap(){
   return {
-    pending: { label:'Pending Approval', cls:'warn' },
-    approved: { label:'Approved', cls:'good' },
+    pending: { label:'Pending Review', cls:'warn' },
+    approved: { label:'Reviewed', cls:'good' },
     changes_requested: { label:'Changes Requested', cls:'bad' },
     not_required: { label:'Recorded', cls:'neutral' }
   };
@@ -11604,7 +11698,7 @@ function analysisCard(a, i, total){
       ${reviewHistoryHtml(a)}
       ${editHistoryHtml(a)}
       ${createdByHtml(a)}
-      ${locked ? `<div class="entry-meta" style="margin-top:10px;">Approved entries are locked — contact your supervisor if this needs to change.</div>` : ''}
+      ${locked ? `<div class="entry-meta" style="margin-top:10px;">Reviewed entries are locked — contact your supervisor if this needs to change.</div>` : ''}
       <div class="entry-actions">
         ${(canManage || isOwner) ? `
           <select class="small-btn" style="padding-right:6px;" onchange="setAnalysisStatus('${a.id}', this.value)">
@@ -11713,7 +11807,7 @@ async function submitAnalysis(){
 }
 function openEditAnalysisModal(id){
   const a = state.resultsAnalysis.find(x=>x.id===id);
-  showModal('Results Analysis', analysisFormFields(a) + (!isSupervisorLike() ? `<div class="view-sub" style="margin-top:8px;">Saving will send this back for approval.</div>` : ''), ()=>submitEditAnalysis(id));
+  showModal('Results Analysis', analysisFormFields(a) + (!isSupervisorLike() ? `<div class="view-sub" style="margin-top:8px;">Saving will send this back for review.</div>` : ''), ()=>submitEditAnalysis(id));
 }
 async function submitEditAnalysis(id){
   const a = state.resultsAnalysis.find(x=>x.id===id);
@@ -11756,7 +11850,7 @@ function openAnalysisReviewBox(id){
       <span class="lbl">Note (required to request changes)</span>
       <textarea id="analysisReviewInput-${id}">${escapeHtml(a.supervisorNote || '')}</textarea>
       <div class="entry-actions">
-        <button class="small-btn" onclick="guardedClick(this, ()=>reviewAnalysis('${id}','approved'))">Approve</button>
+        <button class="small-btn" onclick="guardedClick(this, ()=>reviewAnalysis('${id}','approved'))">Mark reviewed</button>
         <button class="small-btn danger" onclick="guardedClick(this, ()=>reviewAnalysis('${id}','changes_requested'))">Request changes</button>
       </div>
     </div>`;
@@ -11872,10 +11966,10 @@ function paperCard(p, i, total){
           </div>
           ${canReview_(p) ? `
             <div class="entry-actions" style="margin-top:8px;">
-              <button class="small-btn" onclick="guardedClick(this, ()=>approvePendingDetails('${p.id}'))">Approve changes</button>
+              <button class="small-btn" onclick="guardedClick(this, ()=>approvePendingDetails('${p.id}'))">Accept changes</button>
               <button class="small-btn danger" onclick="guardedClick(this, ()=>rejectPendingDetails('${p.id}'))">Reject changes</button>
             </div>
-          ` : isOwner ? `<div class="entry-meta" style="margin-top:6px;">Waiting on your supervisor to approve these changes.</div>` : `<div class="entry-meta" style="margin-top:6px;">Assigned to ${escapeHtml(p.assignedReviewerName)} for review.</div>`}
+          ` : isOwner ? `<div class="entry-meta" style="margin-top:6px;">Waiting on your supervisor to review these changes.</div>` : `<div class="entry-meta" style="margin-top:6px;">Assigned to ${escapeHtml(p.assignedReviewerName)} for review.</div>`}
         </div>
       ` : ''}
       ${p.notes ? `<div class="entry-block"><span class="lbl">Notes</span>${nl2br(p.notes)}</div>` : ''}
@@ -11924,9 +12018,9 @@ function paperCard(p, i, total){
       ${hasPending ? `
         <div class="entry-actions">
           ${canReview_(p) ? `
-            <button class="small-btn" onclick="guardedClick(this, ()=>approvePendingStage('${p.id}'))">Approve → ${escapeHtml(p.pendingStage)}</button>
+            <button class="small-btn" onclick="guardedClick(this, ()=>approvePendingStage('${p.id}'))">Move to ${escapeHtml(p.pendingStage)}</button>
             <button class="small-btn danger" onclick="guardedClick(this, ()=>rejectPendingStage('${p.id}'))">Reject</button>
-          ` : isOwner ? `<div class="entry-meta">Waiting on supervisor approval to move to <b>${escapeHtml(p.pendingStage)}</b>.</div>` : `<div class="entry-meta">Assigned to ${escapeHtml(p.assignedReviewerName)} for review.</div>`}
+          ` : isOwner ? `<div class="entry-meta">Waiting on the supervisor&rsquo;s review to move to <b>${escapeHtml(p.pendingStage)}</b>.</div>` : `<div class="entry-meta">Assigned to ${escapeHtml(p.assignedReviewerName)} for review.</div>`}
         </div>
       ` : ''}
       <div class="entry-actions">
@@ -12095,7 +12189,7 @@ function openEditPaperDetails(id){
     <input class="text-input" id="f_editManuscriptLink" value="${escapeHtml(p.manuscriptLink || '')}" placeholder="Google Docs / Overleaf link">
     <label class="field-label">Notes</label>
     <textarea class="text-input" id="f_editNotes" rows="5">${escapeHtml(p.notes || '')}</textarea>
-    ${!isSupervisorLike() ? `<div class="view-sub" style="margin-top:8px;">Once a paper's details have been set, any change here requires your supervisor's approval before it takes effect.</div>` : ''}
+    ${!isSupervisorLike() ? `<div class="view-sub" style="margin-top:8px;">Once a paper's details have been set, any change here requires your supervisor's review before it takes effect.</div>` : ''}
   `, ()=>saveEditPaperDetails(id));
 }
 // Any detail a scholar changes here — journal, target date, manuscript link,
@@ -12157,7 +12251,7 @@ async function approvePendingDetails(id){
   const reviewer = reviewerIdentity(p.studentId);
   const entry = (p.detailsHistory||[]).slice().reverse().find(h=>h.status==='pending');
   if(entry) entry.status = 'approved';
-  pushReviewHistory_(p, 'approved', entry ? entry.summary : 'Details change approved');
+  pushReviewHistory_(p, 'approved', entry ? entry.summary : 'Details change reviewed');
   Object.assign(p, p.pendingDetails);
   p.pendingDetails = null;
   p.lastUpdate = todayStr();
@@ -12221,8 +12315,8 @@ async function deletePaper(id){
 /* ============================ CONFERENCES & PRESENTATIONS ============================ */
 function conferenceStatusMap(){
   return {
-    pending: { label:'Pending Approval', cls:'warn' },
-    approved: { label:'Approved', cls:'good' },
+    pending: { label:'Pending Review', cls:'warn' },
+    approved: { label:'Reviewed', cls:'good' },
     changes_requested: { label:'Changes Requested', cls:'bad' },
     not_required: { label:'Recorded', cls:'neutral' }
   };
@@ -12309,7 +12403,7 @@ function conferenceCard(c, i, total){
       ${reviewHistoryHtml(c)}
       ${editHistoryHtml(c)}
       ${createdByHtml(c)}
-      ${locked ? `<div class="entry-meta" style="margin-top:10px;">Approved entries are locked — contact your supervisor if this needs to change.</div>` : ''}
+      ${locked ? `<div class="entry-meta" style="margin-top:10px;">Reviewed entries are locked — contact your supervisor if this needs to change.</div>` : ''}
       <div class="entry-actions">
         ${canReview_(c) ? `<button class="small-btn" onclick="openConferenceReviewBox('${c.id}')">Review</button>` : (isSupervisorLike() && c.assignedReviewerId ? `<span class="entry-meta">Assigned to ${escapeHtml(c.assignedReviewerName)} for review</span>` : '')}
         ${(isSupervisorLike() && settledForComment_(c.approvalStatus)) ? `<button class="small-btn" onclick="addAdditionalComment('conference','${c.id}')">+ Add comment</button>` : ''}
@@ -12408,7 +12502,7 @@ async function submitConference(){
 }
 function openEditConferenceModal(id){
   const c = state.conferences.find(x=>x.id===id);
-  showModal('Conferences', conferenceFormFields(c) + (!isSupervisorLike() ? `<div class="view-sub" style="margin-top:8px;">Saving will send this back for approval.</div>` : ''), ()=>submitEditConference(id));
+  showModal('Conferences', conferenceFormFields(c) + (!isSupervisorLike() ? `<div class="view-sub" style="margin-top:8px;">Saving will send this back for review.</div>` : ''), ()=>submitEditConference(id));
 }
 async function submitEditConference(id){
   const c = state.conferences.find(x=>x.id===id);
@@ -12450,7 +12544,7 @@ function openConferenceReviewBox(id){
       <span class="lbl">Note (required to request changes)</span>
       <textarea id="conferenceReviewInput-${id}">${escapeHtml(c.supervisorNote || '')}</textarea>
       <div class="entry-actions">
-        <button class="small-btn" onclick="guardedClick(this, ()=>reviewConference('${id}','approved'))">Approve</button>
+        <button class="small-btn" onclick="guardedClick(this, ()=>reviewConference('${id}','approved'))">Mark reviewed</button>
         <button class="small-btn danger" onclick="guardedClick(this, ()=>reviewConference('${id}','changes_requested'))">Request changes</button>
       </div>
     </div>`;
@@ -13465,7 +13559,7 @@ function renderPaperReportHtml(data){
   `;
 }
 function renderStudentReportSection(s){
-  const weeklyStatusLabel = { pending:'Pending Approval', approved:'Approved', changes_requested:'Changes Requested' };
+  const weeklyStatusLabel = { pending:'Pending Review', approved:'Reviewed', changes_requested:'Changes Requested' };
   return `
     <div class="report-student">
       <h2 class="report-student-name">${escapeHtml(s.name)}</h2>
@@ -13498,7 +13592,7 @@ function renderStudentReportSection(s){
         <table class="report-table">
           <thead><tr><th>Sample</th><th>Technique</th><th>Submitted</th><th>Results received</th><th>Status</th><th>Supervisor note</th></tr></thead>
           <tbody>
-            ${s.samples.map(sm=>`<tr><td>${escapeHtml(sm.sampleName)}</td><td>${escapeHtml(sm.technique)}</td><td>${fmtDate(sm.submittedDate)}</td><td>${sm.resultsReceivedDate?fmtDate(sm.resultsReceivedDate):'—'}</td><td>${sm.approvalStatus==='approved'?'Approved':sm.approvalStatus==='changes_requested'?'Changes Requested':'Pending Approval'}</td><td>${nl2br(sm.supervisorNote)||'—'}</td></tr>`).join('')}
+            ${s.samples.map(sm=>`<tr><td>${escapeHtml(sm.sampleName)}</td><td>${escapeHtml(sm.technique)}</td><td>${fmtDate(sm.submittedDate)}</td><td>${sm.resultsReceivedDate?fmtDate(sm.resultsReceivedDate):'—'}</td><td>${sm.approvalStatus==='approved'?'Reviewed':sm.approvalStatus==='changes_requested'?'Changes Requested':'Pending Review'}</td><td>${nl2br(sm.supervisorNote)||'—'}</td></tr>`).join('')}
           </tbody>
         </table>
       `, 'No samples logged for this period.')}
@@ -13529,7 +13623,7 @@ function renderStudentReportSection(s){
 
       ${s.extras.map(sec => reportSectionBlock_(sec.label, sec.rows.length, `
         <table class="report-table">
-          <thead><tr><th>Title</th><th>Status</th><th>Date</th><th>Detail</th><th>Approval / history</th></tr></thead>
+          <thead><tr><th>Title</th><th>Status</th><th>Date</th><th>Detail</th><th>Review / history</th></tr></thead>
           <tbody>${sec.rows.map(r=>`<tr>
             <td>${escapeHtml(r.title || '—')}</td>
             <td>${escapeHtml(reportStatusLabel_(r.status))}</td>
@@ -13568,7 +13662,7 @@ function renderStudentReportSection(s){
 
 // Approval statuses are stored as keys; show the words people recognise.
 function reportStatusLabel_(status){
-  const map = { pending:'Pending Approval', approved:'Approved', changes_requested:'Changes Requested',
+  const map = { pending:'Pending Review', approved:'Reviewed', changes_requested:'Changes Requested',
                 not_started:'Not Started', in_progress:'In Progress', completed:'Completed' };
   return map[status] || status || '—';
 }
@@ -13794,7 +13888,7 @@ function downloadReportCsv(){
       // Every remaining section, so the spreadsheet matches the printed report.
       s.extras.forEach(sec => sec.rows.forEach(r =>
         rows.push([s.name, sec.label, r.title||'', reportStatusLabel_(r.status), r.date?fmtDate(r.date):'',
-                   [r.detail||'', r.review ? 'Approved ' + r.review : '', ...r.trail].filter(Boolean).join(' | ').slice(0,300)])));
+                   [r.detail||'', r.review ? 'Reviewed ' + r.review : '', ...r.trail].filter(Boolean).join(' | ').slice(0,300)])));
       s.events.forEach(e => rows.push([s.name, 'Event', e.title||'', e.type||'', e.date?fmtDate(e.date):'', (e.notes||e.description||'').slice(0,300)]));
       s.discussions.forEach(x => rows.push([s.name, 'Discussion', x.topic||'', x.part, x.when||'', (x.text||'').slice(0,300)]));
       s.newsPosts.forEach(n => rows.push([s.name, 'News Update', (n.text||'').slice(0,80), '', n.when||'', (n.text||'').slice(0,300)]));
