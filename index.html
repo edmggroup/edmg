@@ -9,7 +9,7 @@
      decide whether to offer "Update now". Bump it on every deployment; if it's
      ever left unchanged, no banner appears and the app simply updates silently
      on the next open, exactly as it did before this existed. -->
-<meta name="app-build" content="2026-12-06-5">
+<meta name="app-build" content="2026-12-07-1">
 <!-- The version people see. This and app-build above are the only two
      places either value is written; everything on screen reads them. -->
 <meta name="app-version" content="1.12">
@@ -391,6 +391,9 @@
     font-size:13px; color:var(--navy); text-decoration:none; border-bottom:1px solid var(--border-strong); padding-bottom:1px; }
   .folder-link:hover{ border-bottom-color:var(--navy); }
   .trigger-row{ display:flex; align-items:center; gap:8px; margin-top:10px; font-size:13px; color:var(--ink-soft); flex-wrap:wrap; }
+  .owner-picks{ display:flex; flex-wrap:wrap; gap:8px 16px; padding:10px 12px; border:1px solid var(--border); border-radius:8px; margin-bottom:4px; }
+  .owner-pick{ display:flex; align-items:center; gap:7px; font-size:13.5px; color:var(--ink); }
+  .owner-picks .owner-pick:first-child{ width:100%; padding-bottom:7px; border-bottom:1px solid var(--border); font-weight:600; }
   .folder-grid{ display:flex; flex-direction:column; gap:8px; }
   .folder-row{ display:flex; align-items:center; gap:12px; }
   .folder-row .folder-name{ flex:0 0 170px; font-size:13.5px; color:var(--ink-soft); }
@@ -3689,6 +3692,7 @@ function newsTickerHtml(){
 }
 function openAddNewsModal(){
   showModal('Add link', `
+    ${ownerPickerFieldHtml_()}
     <label class="field-label">Title</label>
     <input class="text-input" id="f_newsText" placeholder="e.g. New paper on solid-state electrolytes — Nature Energy">
     <label class="field-label">Link</label>
@@ -3763,7 +3767,96 @@ function assignedStudentIds(){
 // anything an advisor logged "for" their project student was silently
 // being created under the advisor's own name — no notification to the
 // project student, and it never appeared on the project student's page.
+/* Who a new record is for.
+
+   The supervisor and the advisors see everyone's work, so with the filter on
+   "Everyone" there was nothing in the form saying whose entry this was, and
+   this function quietly handed it to the first scholar in the list. A
+   conference the supervisor added for the group went to one person, and
+   nothing on screen said so. Now the form asks, and the answer is read here,
+   so every one of the seventeen places that creates a record is covered by
+   the one change. */
+function needsOwnerPick_(){
+  return state.identity.role !== 'student' && visibleStudentsForIdentity().length > 1;
+}
+// Several scholars at one event: conferences, events and courses ask with tick
+// boxes and save a record each. The rest ask for one name.
+const MULTI_OWNER_SECTIONS = ['conference','event','course'];
+function ownerPickerFieldHtml_(label){
+  if(!needsOwnerPick_()) return '';
+  const list = visibleStudentsForIdentity();
+  const chosen = state.filterStudentId !== 'all' ? state.filterStudentId : '';
+  return `
+    <label class="field-label">${escapeHtml(label || 'Whose entry is this?')}</label>
+    <select class="text-input" id="f_record_owner" onchange="applyOwnerDependents_()">
+      ${chosen ? '' : `<option value="">Choose a scholar…</option>`}
+      ${list.map(st => `<option value="${st.id}" ${chosen===st.id?'selected':''}>${escapeHtml(st.name)}</option>`).join('')}
+    </select>`;
+}
+function attendeePickerHtml_(label){
+  if(!needsOwnerPick_()) return '';
+  const list = visibleStudentsForIdentity();
+  const chosen = state.filterStudentId !== 'all' ? [state.filterStudentId] : [];
+  return `
+    <label class="field-label">${escapeHtml(label || 'Who is this for?')}</label>
+    <div class="owner-picks" id="f_record_owners">
+      <label class="owner-pick"><input type="checkbox" id="f_owner_all" onchange="toggleAllOwners_(this.checked)"><span>Everyone</span></label>
+      ${list.map(st => `
+        <label class="owner-pick"><input type="checkbox" class="ownerPick" value="${st.id}" ${chosen.includes(st.id)?'checked':''} onchange="syncOwnerAll_()"><span>${escapeHtml(st.name)}</span></label>`).join('')}
+    </div>`;
+}
+function toggleAllOwners_(on){
+  document.querySelectorAll('.ownerPick').forEach(c => { c.checked = on; });
+}
+function syncOwnerAll_(){
+  const all = [...document.querySelectorAll('.ownerPick')];
+  const box = document.getElementById('f_owner_all');
+  if(box) box.checked = all.length > 0 && all.every(c => c.checked);
+}
+// The people ticked, or — when the form has no picker — whoever the record
+// would have belonged to anyway.
+function readOwnerPicks_(){
+  const boxes = [...document.querySelectorAll('.ownerPick')];
+  if(!boxes.length){
+    const one = resolveCreateStudentId_();
+    return one ? [one] : [];
+  }
+  return boxes.filter(c => c.checked).map(c => c.value);
+}
+/* Some forms offer lists that belong to one scholar — the lab work a
+   characterization points at, the runs an analysis covers, the papers a piece
+   of lab work feeds. Those lists cannot be built until the name above is
+   answered, and they disappear entirely when the scholar has none, so the form
+   is built again when the name changes. Whatever has been typed is carried
+   across, so answering late costs nothing. */
+let ownerRebuild_ = null;
+function rebuildFormForOwner_(){
+  if(!ownerRebuild_) return;
+  const opener = ownerRebuild_;
+  const keep = {};
+  document.querySelectorAll('.modal-box [id]').forEach(el => {
+    if(!/^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return;
+    keep[el.id] = el.multiple ? [...el.selectedOptions].map(o => o.value)
+                : el.type === 'checkbox' ? el.checked
+                : el.value;
+  });
+  opener();
+  Object.keys(keep).forEach(id => {
+    const el = document.getElementById(id);
+    if(!el) return;                       // a field this scholar does not have
+    const v = keep[id];
+    if(Array.isArray(v)) [...el.options].forEach(o => { o.selected = v.includes(o.value); });
+    else if(el.type === 'checkbox') el.checked = v;
+    else el.value = v;
+  });
+}
+function applyOwnerDependents_(){
+  if(ownerRebuild_) rebuildFormForOwner_();
+}
 function resolveCreateStudentId_(){
+  // The form asked, so the form answers.
+  const picked = document.getElementById('f_record_owner');
+  if(picked) return picked.value;
   if(state.identity.role==='student'){
     const advisedIds = myAdvisedProjectStudentIds_();
     if(advisedIds.length>0 && state.filterStudentId!=='all' && advisedIds.includes(state.filterStudentId)){
@@ -9014,6 +9107,7 @@ function proposalCard(pr, i, total){
 }
 function openProposalModal(){
   showModal('Work Plan (Proposal)', `
+    ${ownerPickerFieldHtml_()}
     <label class="field-label">Title</label>
     <input class="text-input" id="f_prTitle" placeholder="e.g. PhD Work Plan — Year 1">
     <label class="field-label">Objective</label>
@@ -9320,6 +9414,7 @@ function thesisCard(tp, i, total){
 }
 function openThesisModal(){
   showModal('Thesis Plan', `
+    ${ownerPickerFieldHtml_()}
     <label class="field-label">Thesis title</label>
     <input class="text-input" id="f_thTitle" placeholder="e.g. Development of High-Capacity Cathode Materials for Li-ion Batteries">
     <label class="field-label">Planned number of papers for this thesis</label>
@@ -9620,7 +9715,7 @@ function racFormFields(r){
   `;
 }
 function openRacModal(){
-  showModal('RAC Reviews', racFormFields(), submitRac);
+  showModal('RAC Reviews', ownerPickerFieldHtml_() + racFormFields(), submitRac);
 }
 async function submitRac(){
   const title = document.getElementById('f_racTitle').value.trim();
@@ -9854,7 +9949,7 @@ function financialFormFields(f){
   `;
 }
 function openFinancialModal(){
-  showModal('Proposals', financialFormFields(), submitFinancial);
+  showModal('Proposals', ownerPickerFieldHtml_() + financialFormFields(), submitFinancial);
 }
 async function submitFinancial(){
   const title = document.getElementById('f_finTitle').value.trim();
@@ -10078,15 +10173,15 @@ function courseFormFields(c){
   `;
 }
 function openCourseModal(){
-  showModal('Learning & Courses', courseFormFields(), submitCourse);
+  showModal('Learning & Courses', attendeePickerHtml_('Who is taking this?') + courseFormFields(), submitCourse);
 }
 async function submitCourse(){
   const title = document.getElementById('f_courseTitle').value.trim();
   const startDate = document.getElementById('f_courseStart').value;
   if(!title || !startDate){ alert('Please add a title and start date.'); return; }
-  const studentId = resolveCreateStudentId_();
-  if(!studentId){ alert('Add a research scholar first.'); return; }
-  const newCourse = {
+  const owners = readOwnerPicks_();
+  if(!owners.length){ alert(needsOwnerPick_() ? 'Please tick who is taking this course.' : 'Add a research scholar first.'); return; }
+  const made = owners.map(studentId => ({
     id: uid('crs'), studentId, title,
     type: document.getElementById('f_courseType').value,
     provider: document.getElementById('f_courseProvider').value.trim(),
@@ -10095,14 +10190,17 @@ async function submitCourse(){
     certificateLink: document.getElementById('f_courseLink').value.trim(),
     notes: document.getElementById('f_courseNotes').value.trim(),
     approvalStatus: newItemStatus_('course'), supervisorNote:''
-  };
-  state.courses.push(newCourse);
+  }));
+  made.forEach(c => state.courses.push(c));
   await saveCollection('courses', state.courses);
+  made.forEach(newCourse => {
+  const studentId = newCourse.studentId;
   if(state.identity.id === studentId){
     if(approvalRequired_('course')) apiNotify('courseSubmitted', { studentId, title });
   } else {
     logStaffCreate_(newCourse, title, 'course');
   }
+  });
   closeModal(); renderView();
 }
 function openEditCourseModal(id){
@@ -10333,7 +10431,8 @@ function fabricationFormFields(it){
   `;
 }
 function openFabricationModal(){
-  showModal('Lab Work', fabricationFormFields(), submitFabrication);
+  ownerRebuild_ = openFabricationModal;
+  showModal('Lab Work', ownerPickerFieldHtml_() + fabricationFormFields(), submitFabrication);
 }
 async function submitFabrication(){
   const title = document.getElementById('f_fabTitle').value.trim();
@@ -10824,15 +10923,19 @@ function diaryStreakHtml_(){
     days.push({ date, sunday: dt.getDay() === 0, today: i === 0,
                 has: written.has(date), dow: dt.toLocaleDateString('en-GB',{weekday:'narrow'}) });
   }
-  const countable = days.filter(d => !d.sunday);
+  // Sunday is a day off, not a day missed — but somebody who did write on a
+  // Sunday gets the credit for it: the day is filled, counted, and not drawn
+  // as rest. Only an empty Sunday is rest.
+  const countable = days.filter(d => !d.sunday || d.has);
   const done = countable.filter(d => d.has).length;
+  const sundaysOff = days.some(d => d.sunday && !d.has);
   return `
     <div class="streak">
       <div class="streak-row">
-        ${days.map(d => `<div class="streak-day${d.has?' on':''}${d.sunday?' rest':''}${d.today?' now':''}"
+        ${days.map(d => `<div class="streak-day${d.has?' on':''}${(d.sunday && !d.has)?' rest':''}${d.today?' now':''}"
           title="${escapeHtml(fmtDate(d.date))}${d.has?' — written up':d.sunday?' — Sunday':' — nothing written'}"><span>${d.dow}</span></div>`).join('')}
       </div>
-      <div class="streak-note">${done} of ${countable.length} days written in the last fortnight. Sundays aside.</div>
+      <div class="streak-note">${done} of ${countable.length} days written in the last fortnight.${sundaysOff?' Sundays aside.':''}</div>
     </div>`;
 }
 function diaryEntryFields(entry, forDate){
@@ -10846,7 +10949,7 @@ function diaryEntryFields(entry, forDate){
 }
 // A date can be handed in, so a day named in the gap list opens ready to fill.
 function openAddDiaryEntryModal(forDate){
-  showModal('Add diary entry', diaryEntryFields(null, forDate), submitAddDiaryEntry);
+  showModal('Add diary entry', ownerPickerFieldHtml_() + diaryEntryFields(null, forDate), submitAddDiaryEntry);
 }
 async function submitAddDiaryEntry(){
   const date = document.getElementById('f_diaryDate').value;
@@ -11411,9 +11514,11 @@ function sampleCard(s, i, total){
   `;
 }
 function openSampleModal(){
+  ownerRebuild_ = openSampleModal;
   const studentIdForLinks = resolveCreateStudentId_();
   const myFabItems = state.fabricationItems.filter(it=>it.studentId===studentIdForLinks);
   showModal('Characterization', `
+    ${ownerPickerFieldHtml_()}
     <label class="field-label">Sample name / ID</label>
     <input class="text-input" id="f_sampleName" placeholder="e.g. Batch-3-Annealed">
     <div class="two-col">
@@ -11774,7 +11879,8 @@ function analysisFormFields(a){
   `;
 }
 function openAnalysisModal(){
-  showModal('Results Analysis', analysisFormFields(), submitAnalysis);
+  ownerRebuild_ = openAnalysisModal;
+  showModal('Results Analysis', ownerPickerFieldHtml_() + analysisFormFields(), submitAnalysis);
 }
 async function submitAnalysis(){
   const title = document.getElementById('f_anTitle').value.trim();
@@ -12088,6 +12194,7 @@ function copyConsolidatedText(btn){
 }
 function openPaperModal(){
   showModal('Paper Pipeline', `
+    ${ownerPickerFieldHtml_()}
     <label class="field-label">Working title</label>
     <input class="text-input" id="f_title" placeholder="e.g. Effect of annealing temperature on...">
     <label class="field-label">Target journal (optional)</label>
@@ -12467,15 +12574,17 @@ function conferenceFormFields(c){
   `;
 }
 function openConferenceModal(){
-  showModal('Conferences', conferenceFormFields(), submitConference);
+  showModal('Conferences', attendeePickerHtml_('Who is attending?') + conferenceFormFields(), submitConference);
 }
 async function submitConference(){
   const eventName = document.getElementById('f_confName').value.trim();
   const startDate = document.getElementById('f_confStart').value;
   if(!eventName || !startDate){ alert('Please add an event name and start date.'); return; }
-  const studentId = resolveCreateStudentId_();
-  if(!studentId){ alert('Add a research scholar first.'); return; }
-  const newConference = {
+  // One event, one record each: everyone ticked gets their own, so each can
+  // record their own attendance, abstract and prize from there.
+  const owners = readOwnerPicks_();
+  if(!owners.length){ alert(needsOwnerPick_() ? 'Please tick who is attending.' : 'Add a research scholar first.'); return; }
+  const made = owners.map(studentId => ({
     id: uid('conf'), studentId, eventName,
     eventType: document.getElementById('f_confType').value,
     role: document.getElementById('f_confRole').value,
@@ -12490,14 +12599,16 @@ async function submitConference(){
     link: document.getElementById('f_confLink').value.trim(),
     notes: document.getElementById('f_confNotes').value.trim(),
     approvalStatus: newItemStatus_('conference'), supervisorNote:''
-  };
-  state.conferences.push(newConference);
+  }));
+  made.forEach(c => state.conferences.push(c));
   await saveCollection('conferences', state.conferences);
-  if(state.identity.id === studentId){
-    if(approvalRequired_('conference')) apiNotify('conferenceSubmitted', { studentId, eventName });
-  } else {
-    logStaffCreate_(newConference, eventName, 'conference');
-  }
+  made.forEach(c => {
+    if(state.identity.id === c.studentId){
+      if(approvalRequired_('conference')) apiNotify('conferenceSubmitted', { studentId:c.studentId, eventName });
+    } else {
+      logStaffCreate_(c, eventName, 'conference');
+    }
+  });
   closeModal(); renderView();
 }
 function openEditConferenceModal(id){
@@ -14044,7 +14155,8 @@ function saveDraftNow(){
   saveDraft_(activeDraftKey);
   closeModal();
 }
-function closeModal(){ document.getElementById('modalRoot').innerHTML = ''; }
+function closeModal(){
+  ownerRebuild_ = null; document.getElementById('modalRoot').innerHTML = ''; }
 // Used on Approve/Reject-style buttons that aren't inside a modal (showModal
 // already has its own guard). Disables the exact button clicked so a
 // double-click can't fire the same save/approve/email twice. If the
