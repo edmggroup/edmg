@@ -9,7 +9,7 @@
      decide whether to offer "Update now". Bump it on every deployment; if it's
      ever left unchanged, no banner appears and the app simply updates silently
      on the next open, exactly as it did before this existed. -->
-<meta name="app-build" content="2026-12-20-3">
+<meta name="app-build" content="2026-12-20-4">
 <!-- The version people see. This and app-build above are the only two
      places either value is written; everything on screen reads them. -->
 <meta name="app-version" content="1.12">
@@ -604,6 +604,117 @@
   .cv-place-btn{ padding:5px 9px !important; font-size:11.5px !important; }
   .cv-lbl{ white-space:nowrap; }
 
+  /* the analysis form's run checklist */
+  .cv-runpick{ border:1px solid var(--border-strong); border-radius:8px; padding:4px 12px 8px; max-height:260px; overflow-y:auto; }
+  .cv-rp-group{ font-size:11.5px; font-weight:600; color:var(--ink-faint); padding:9px 0 3px; }
+  .cv-rp{ display:flex; align-items:flex-start; gap:8px; padding:4px 0; font-size:13px; color:var(--ink); cursor:pointer; }
+  .cv-rp input{ margin-top:3px; }
+  .cv-rp-meta{ font-size:11.5px; color:var(--ink-faint); white-space:nowrap; }
+  .cv-rp-wait{ margin-top:6px; }
+  .cv-rp-wait > summary{ cursor:pointer; font-size:12px; color:var(--ink-faint); padding:6px 0; }
+
+  /* a date for each technique */
+  .cv-duelist{ margin-top:10px; }
+  .cv-due-head{ font-size:12px; color:var(--ink-faint); margin-bottom:4px; }
+  .cv-due-row{ display:flex; align-items:center; justify-content:space-between; gap:10px; padding:3px 0; font-size:13px; color:var(--ink); }
+  .cv-due-row .text-input{ width:170px; flex-shrink:0; margin:0; padding:6px 8px; }
+
+  /* what a meeting is for */
+  .mw-box{ border:1px solid var(--border-strong); border-radius:8px; padding:4px 12px 8px; max-height:280px; overflow-y:auto; }
+  .mw-head{ font-size:11.5px; font-weight:600; color:var(--ink-faint); padding:9px 0 3px; }
+  .mw-row{ display:flex; align-items:flex-start; gap:8px; padding:4px 0; font-size:13px; color:var(--ink); cursor:pointer; font-weight:400; text-transform:none; letter-spacing:0; }
+  .mw-row input{ margin-top:3px; }
+  .mw-st, .mw-who{ font-size:11.5px; color:var(--ink-faint); }
+  .mw-card .mw-line{ display:flex; align-items:baseline; gap:8px; padding:3px 0; font-size:13px; flex-wrap:wrap; }
+  .mw-kind{ flex:0 0 116px; font-size:11.5px; color:var(--ink-faint); }
+  .mw-line.gone{ color:var(--ink-faint); }
+
+  /* ---------- Writing forms: the weekly plan and the work diary ----------
+     A form someone fills in every week, or every day, should feel like a
+     page of a lab notebook rather than a stack of boxes: the week or day
+     they are writing for at the top, then a few clearly marked places to
+     write, then the connections as chips. */
+  .wf-week{ border:1px solid var(--border); border-radius:10px; padding:12px 14px 14px; background:var(--bg); margin:4px 0 16px; }
+  .wf-week-top{ display:flex; align-items:center; gap:8px; }
+  .wf-week-range{ flex:1; min-width:0; text-align:center; font-size:16px; font-weight:650; color:var(--ink); letter-spacing:-.005em; }
+  .wf-step{ appearance:none; width:32px; height:32px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface);
+    font:inherit; font-size:18px; line-height:1; color:var(--ink-soft); cursor:pointer; flex-shrink:0; }
+  .wf-step:hover{ background:var(--navy-wash); color:var(--navy); }
+  .wf-step:focus-visible, .wf-chip:focus-visible, .wf-dtile:focus-visible, .wf-start:focus-visible{ outline:2px solid var(--navy); outline-offset:2px; }
+  .wf-week-jump{ position:relative; display:inline-flex; align-items:center; font-size:12px; color:var(--navy); cursor:pointer; flex-shrink:0; }
+  .wf-week-jump span{ padding:6px 8px; border-radius:6px; }
+  .wf-week-jump:hover span{ background:var(--navy-wash); }
+  .wf-week-jump input{ position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; }
+  .wf-days{ display:grid; grid-template-columns:repeat(6, 1fr); gap:6px; margin-top:12px; }
+  .wf-day{ display:flex; flex-direction:column; align-items:center; gap:1px; padding:7px 0 8px; border-radius:8px; background:var(--surface);
+    border:1px solid var(--border); color:var(--ink-soft); }
+  .wf-day span{ font-size:11px; color:var(--ink-faint); }
+  .wf-day b{ font-size:16px; font-weight:650; font-variant-numeric:tabular-nums; color:var(--ink); }
+  .wf-day.past b{ color:var(--ink-soft); }
+  .wf-day.today{ border-color:var(--navy); box-shadow:inset 0 -3px 0 var(--navy); }
+  .wf-day.today span{ color:var(--navy); }
+
+  .wf-quote{ border-left:3px solid var(--stat-blue); padding:8px 12px; margin:0 0 16px; background:var(--bg); border-radius:0; }
+  .wf-quote-l{ font-size:12px; font-weight:600; color:var(--ink-soft); }
+  .wf-quote-l span{ font-weight:400; color:var(--ink-faint); margin-left:4px; }
+  .wf-quote-t{ font-size:13.5px; color:var(--ink); margin-top:4px; line-height:1.55; }
+
+  .wf-sec{ margin:0 0 14px; }
+  .wf-sec-head{ display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 8px; margin:0 0 6px; cursor:text; }
+  .wf-sec-head b{ font-size:14px; font-weight:650; color:var(--ink); }
+  .wf-hint{ font-size:12px; color:var(--ink-faint); }
+  .wf-mark{ width:9px; height:9px; border-radius:50%; align-self:center; flex-shrink:0; background:var(--ink-faint); }
+  .wf-sec.done .wf-mark{ background:var(--success); }
+  .wf-sec.next .wf-mark{ background:var(--stat-blue); }
+  .wf-sec.block .wf-mark{ background:var(--warning); }
+  .wf-sec.diary .wf-mark{ background:var(--stat-teal); }
+  textarea.wf-area{ line-height:1.55; min-height:0; }
+  .wf-sec.done textarea.wf-area:focus{ border-color:var(--success); }
+  .wf-sec.block textarea.wf-area:focus{ border-color:var(--warning); }
+
+  .wf-links{ border-top:1px solid var(--border); padding-top:12px; margin-top:4px; }
+  .wf-links-head{ font-size:13px; font-weight:600; color:var(--ink); margin-bottom:6px; }
+  .wf-links-head span{ font-weight:400; font-size:12px; color:var(--ink-faint); margin-left:4px; }
+  .wf-chipset{ margin:8px 0 4px; }
+  .wf-chipset-l{ font-size:11.5px; color:var(--ink-faint); margin-bottom:5px; }
+  .wf-chipset-l:empty{ display:none; }
+  .wf-chips{ display:flex; flex-wrap:wrap; gap:6px; }
+  .wf-chip{ appearance:none; display:inline-flex; flex-direction:column; align-items:flex-start; gap:1px; max-width:100%; text-align:left;
+    padding:6px 11px; border-radius:16px; border:1px solid var(--border-strong); background:var(--surface);
+    font:inherit; font-size:12.5px; color:var(--ink); cursor:pointer; }
+  .wf-chip small{ font-size:11px; color:var(--ink-faint); }
+  .wf-chip:hover{ border-color:var(--navy); }
+  .wf-chip.on{ background:var(--navy); border-color:var(--navy); color:#fff; }
+  .wf-chip.on small{ color:rgba(255,255,255,.75); }
+  .wf-chip.on::before{ content:'\2713'; position:absolute; }
+  .wf-chip{ position:relative; }
+  .wf-chip.on{ padding-left:24px; }
+  .wf-chip.on::before{ left:10px; top:6px; font-size:12px; }
+
+  /* the form leads with where the record belongs */
+  .wf-lead{ border:1px solid var(--border); border-radius:10px; padding:10px 14px 12px; background:var(--bg); margin:4px 0 4px; }
+  .wf-lead-q{ font-size:14px; font-weight:650; color:var(--ink); margin-bottom:2px; }
+  .wf-lead .wf-chipset{ margin-top:6px; }
+
+  /* the diary's days */
+  .wf-dayrow{ display:grid; grid-template-columns:repeat(7, 1fr); gap:6px; margin:4px 0 10px; }
+  .wf-dtile{ appearance:none; position:relative; display:flex; flex-direction:column; align-items:center; gap:1px; padding:7px 0 12px;
+    border-radius:8px; border:1px solid var(--border); background:var(--surface); font:inherit; color:var(--ink-soft); cursor:pointer; }
+  .wf-dtile span{ font-size:11px; color:var(--ink-faint); }
+  .wf-dtile b{ font-size:16px; font-weight:650; color:var(--ink); font-variant-numeric:tabular-nums; }
+  .wf-dtile i{ position:absolute; bottom:4px; width:6px; height:6px; border-radius:50%; }
+  .wf-dtile.done i{ background:var(--success); }
+  .wf-dtile.gap i{ background:var(--warning); }
+  .wf-dtile:hover{ border-color:var(--navy); }
+  .wf-dtile.on{ border-color:var(--navy); background:var(--navy); }
+  .wf-dtile.on span, .wf-dtile.on b{ color:#fff; }
+  .wf-date-line{ display:flex; align-items:center; justify-content:flex-end; gap:10px; margin:0 0 14px; font-size:12px; color:var(--ink-faint); }
+  .wf-date-line .text-input{ width:170px; margin:0; padding:6px 8px; }
+  .wf-starts{ display:flex; flex-wrap:wrap; gap:6px; margin:0 0 8px; }
+  .wf-start{ appearance:none; padding:4px 10px; border-radius:14px; border:1px dashed var(--border-strong); background:none;
+    font:inherit; font-size:12px; color:var(--ink-soft); cursor:pointer; }
+  .wf-start:hover{ border-style:solid; border-color:var(--stat-teal); color:var(--ink); }
+
   /* the technique picker */
   .cv-picker{ display:flex; flex-direction:column; gap:6px; margin-bottom:6px; }
   .cv-group{ border:1px solid var(--border); border-radius:8px; padding:0 10px; }
@@ -646,6 +757,15 @@
     .cv-ev.cv-an .cv-what{ flex:1 1 calc(100% - 80px); }
     .cv-an-side{ flex:1 1 100%; flex-direction:row; justify-content:flex-start; flex-wrap:wrap; padding-left:78px; }
     .cv-lbl{ flex:0 0 76px; }
+    .cv-due-row .text-input{ width:150px; }
+    .mw-kind{ flex:1 1 100%; }
+    .wf-week{ padding:10px 10px 12px; }
+    .wf-week-range{ font-size:14px; }
+    .wf-days{ gap:4px; }
+    .wf-day b, .wf-dtile b{ font-size:14px; }
+    .wf-dayrow{ gap:4px; }
+    .wf-date-line{ justify-content:space-between; }
+    .wf-date-line .text-input{ width:150px; }
     .cv-strip{ flex-wrap:wrap; }
     .cv-strip .cv-mini{ flex:1 1 100%; order:3; }
     .cv-link{ padding:6px 6px 7px 11px; }
@@ -1543,7 +1663,7 @@ function techniquePickerHtml_(selected, fixed){
   const opt = t => {
     const locked = fixed.includes(t);
     return `<label class="cv-opt${locked?' locked':''}" title="${locked?'Already run on this batch, so it counts either way':''}">
-      <input type="checkbox" class="techPick" id="${idFor(t)}" value="${escapeHtml(t)}" ${isOn(t)?'checked':''} ${locked?'disabled':''}><span>${escapeHtml(t)}</span></label>`;
+      <input type="checkbox" class="techPick" id="${idFor(t)}" value="${escapeHtml(t)}" ${isOn(t)?'checked':''} ${locked?'disabled':''} onchange="refreshTechDue_()"><span>${escapeHtml(t)}</span></label>`;
   };
   const groups = TECHNIQUE_LANES.map(l => ({ label:l.label, colour:l.colour, items:l.techniques }));
   groups.push({ label:'Other', colour:'var(--ink-faint)', items:['Other', ...extras] });
@@ -4230,6 +4350,7 @@ function rebuildFormForOwner_(){
     else if(el.type === 'checkbox') el.checked = v;
     else el.value = v;
   });
+  syncFormDecor_();
 }
 function applyOwnerDependents_(){
   if(ownerRebuild_) rebuildFormForOwner_();
@@ -4494,7 +4615,7 @@ function newItemStatus_(type){
 }
 function titleForReviewable(type, entry){
   switch(type){
-    case 'weekly': return `Week of ${fmtDate(entry.weekStart)}`;
+    case 'weekly': return `Week ${weekRangeLabel_(entry.weekStart)}`;
     case 'sample': return entry.sampleName;
     case 'fabrication': return fabricationLabel(entry);
     case 'conference': return entry.eventName;
@@ -5088,7 +5209,7 @@ async function assignReviewer(type, id, mentorId){
 function pendingQueue(){
   const items = [];
   scopedList(state.weekly).filter(w=>w.status==='pending').forEach(w=>
-    items.push({ type:'weekly', id:w.id, studentId:w.studentId, title:`Weekly plan — week of ${fmtDate(w.weekStart)}`, date:w.weekStart, category:'Weekly Plan', color:'var(--stat-blue)' }));
+    items.push({ type:'weekly', id:w.id, studentId:w.studentId, title:`Weekly plan — ${weekRangeLabel_(w.weekStart)}`, date:w.weekStart, category:'Weekly Plan', color:'var(--stat-blue)' }));
   scopedList(state.samples).filter(s=>s.approvalStatus==='pending').forEach(s=>
     items.push({ type:'sample', id:s.id, studentId:s.studentId, title:s.sampleName, date:s.submittedDate, category:'Characterization', color:'var(--stat-cyan)' }));
   scopedList(state.resultsAnalysis).filter(a=>a.approvalStatus==='pending').forEach(a=>
@@ -5121,7 +5242,7 @@ function pendingQueue(){
 function changesRequestedQueue(){
   const items = [];
   scopedList(state.weekly).filter(w=>w.status==='changes_requested').forEach(w=>
-    items.push({ type:'weekly', id:w.id, studentId:w.studentId, title:`Weekly report — week of ${fmtDate(w.weekStart)}`, date:w.weekStart, category:'Weekly Plan', color:'var(--stat-blue)', note:w.supervisorComment }));
+    items.push({ type:'weekly', id:w.id, studentId:w.studentId, title:`Weekly report — ${weekRangeLabel_(w.weekStart)}`, date:w.weekStart, category:'Weekly Plan', color:'var(--stat-blue)', note:w.supervisorComment }));
   scopedList(state.samples).filter(s=>s.approvalStatus==='changes_requested').forEach(s=>
     items.push({ type:'sample', id:s.id, studentId:s.studentId, title:s.sampleName, date:s.submittedDate, category:'Characterization', color:'var(--stat-cyan)', note:s.supervisorNote }));
   scopedList(state.resultsAnalysis).filter(a=>a.approvalStatus==='changes_requested').forEach(a=>
@@ -5249,7 +5370,7 @@ function thisWeekItems(){
   const sunday = shiftDate(monday, 6);
   const items = [];
 
-  scopedList(state.weekly).filter(w=>w.weekStart===monday).forEach(w=>{
+  scopedList(state.weekly).filter(w=>weekMondayOf_(w.weekStart)===monday).forEach(w=>{
     const preview = (w.workDone||'').slice(0,70) + ((w.workDone||'').length>70 ? '…' : '');
     items.push({ type:'weekly', id:w.id, studentId:w.studentId, category:'Weekly Plan', color:'var(--stat-blue)',
       title: preview || 'Weekly plan logged' });
@@ -5490,10 +5611,9 @@ function viewOverview(){
       <div>
         ${(()=>{
           const weekStart = getMondayStr();
-          const weekEnd = shiftDate(weekStart, 6);
           const weekItems = thisWeekItems();
           return `
-            <h3 class="panel-title"><span class="dot" style="background:var(--stat-blue);"></span>This week — ${fmtDate(weekStart)} to ${fmtDate(weekEnd)}</h3>
+            <h3 class="panel-title"><span class="dot" style="background:var(--stat-blue);"></span>This week — ${weekRangeLabel_(weekStart)}</h3>
             <div class="entry-card compact-card">
               ${weekItems.length===0 ? `<div class="empty-state"><div class="em-title">Nothing on the board this week</div><div class="em-sub">${state.identity.role==='student' ? "Log this week's plan to see it here." : "Once scholars log this week's work, it'll show up here."}</div></div>` :
                 weekItems.map((it,idx)=>`
@@ -8411,6 +8531,7 @@ function weekDates(monday){
    Nothing here writes to an existing record unless a person edits that record
    and chooses a parent.                                                     */
 const LINK_PARENTS = [
+  { type:'weekly',      label:'Weekly Plan',        list:()=>state.weekly,           title:w=>'Week ' + weekRangeLabel_(w.weekStart) },
   { type:'paper',       label:'Paper',              list:()=>state.papers,           title:p=>p.title },
   { type:'proposal',    label:'Work Plan',          list:()=>state.proposals,        title:p=>p.title },
   { type:'thesis',      label:'Thesis Plan',        list:()=>state.thesisPlans,      title:p=>p.title || 'Thesis plan' },
@@ -8475,6 +8596,7 @@ function linkName_(linkedTo){
    a target date that has gone by means late, not finished, and an overdue item
    is exactly the kind of thing a meeting gets called about. */
 const LINK_PARENT_ACTIVE = {
+  weekly:      w => !!w.weekStart && w.weekStart >= shiftDate(todayStr(), -28),   // the last four weeks
   paper:       p => (p.stage || '') !== 'Published',
   proposal:    () => true,                              // the live plan, throughout
   thesis:      () => true,                              // likewise
@@ -8526,7 +8648,8 @@ function readLinkField_(){
 function linkedChildren_(type, id){
   const key = type + ':' + id;
   const out = {};
-  LINK_CHILDREN.forEach(c => { out[c.type] = c.mine().filter(r => r.linkedTo === key); });
+  // A meeting can be about several things; the first is in linkedTo, the rest in alsoLinkedTo.
+  LINK_CHILDREN.forEach(c => { out[c.type] = c.mine().filter(r => r.linkedTo === key || (c.type === 'meeting' && (r.alsoLinkedTo || []).includes(key))); });
   return out;
 }
 function linkedChildCount_(type, id){
@@ -8799,12 +8922,20 @@ function buildAgenda_(opts){
   // A batch's characterization can have a date it is needed by. Until every
   // planned technique has its results in, that date is a deadline like any
   // other, so it reaches the bell, Needs attention and the calendar.
+  // With dates per technique, one item per date: the techniques due that day.
   scopedList(state.fabricationItems).forEach(b => {
-    if(!b.characterizationDueDate) return;
+    if(!b.characterizationDueDate && !Object.keys(b.plannedDueDates || {}).length) return;
     const c = batchCoverage_(b);
-    if(c.total && c.covered === c.total) return;
-    const left = c.total ? `${c.total - c.covered} of ${c.total} techniques not in` : 'nothing planned yet';
-    push('sample', b.characterizationDueDate, 'Characterization needed: ' + fabricationLabel(b), [left, who(b.studentId)].filter(Boolean).join(' · '), 'batchcov', b.id, b.studentId, true);
+    if(!c.total){
+      if(b.characterizationDueDate) push('sample', b.characterizationDueDate, 'Characterization needed: ' + fabricationLabel(b), ['nothing planned yet', who(b.studentId)].filter(Boolean).join(' · '), 'batchcov', b.id, b.studentId, true);
+      return;
+    }
+    const byDate = {};
+    c.rows.filter(r => r.step < 2 && r.due).forEach(r => { (byDate[r.due] = byDate[r.due] || []).push(r.technique); });
+    Object.keys(byDate).forEach(d => {
+      const ts = byDate[d];
+      push('sample', d, 'Characterization needed: ' + fabricationLabel(b), [(ts.length > 3 ? ts.slice(0, 3).join(', ') + ` and ${ts.length - 3} more` : ts.join(', ')) + ' not in', who(b.studentId)].filter(Boolean).join(' · '), 'batchcov', b.id, b.studentId, true);
+    });
   });
   scopedList(state.thesisPlans).forEach(tp => {
     (tp.chapters || []).forEach(ch => {
@@ -9051,11 +9182,22 @@ function viewCalendar(){
 function alertsBellData_(){
   const t = todayStr();
   const items = buildAgenda_({ to: shiftDate(t, 400), includeOverdue:true, mine:true });
+  let pending = [];
+  try{ pending = bellPending_(); }catch(e){ pending = []; }
+  // Waiting for a decision and also overdue is one thing to do, not two.
+  const waiting = new Set(pending.filter(p => p.type && p.id).map(p => p.type + ':' + p.id));
+  const notWaiting = i => !waiting.has(i.type + ':' + i.id);
+  // The concrete rows say the same as the general "it's been a while" nudge, and more.
+  const kinds = new Set(pending.map(p => p.kind));
+  const nudges = ((typeof logNudges_ === 'function') ? logNudges_() : []).filter(n =>
+    !(n.key === 'weekly' && kinds.has('weekly')) && !(n.key === 'diary' && kinds.has('diary'))
+    && !(n.key === 'combined' && (kinds.has('weekly') || kinds.has('diary'))));
   return {
-    overdue: items.filter(i => i.overdue),
-    today:   items.filter(i => !i.overdue && i.date === t),
+    pending,
+    overdue: items.filter(i => i.overdue && notWaiting(i)),
+    today:   items.filter(i => !i.overdue && i.date === t && notWaiting(i)),
     soon:    items.filter(i => !i.overdue && i.date > t),
-    nudges:  (typeof logNudges_ === 'function') ? logNudges_() : []
+    nudges
   };
 }
 // The number on the bell counts what wants you now — overdue, today, and any
@@ -9212,7 +9354,7 @@ function paintAlertsBell_(){
   let n = 0;
   try{
     const a = alertsBellData_();
-    n = a.overdue.length + a.today.length + a.nudges.length;
+    n = a.pending.length + a.overdue.length + a.today.length + a.nudges.length;
   }catch(e){ n = 0; } // a count is never worth taking the top bar down for
   badge.textContent = n > 99 ? '99+' : String(n);
   badge.style.display = n ? 'block' : 'none';
@@ -9238,10 +9380,11 @@ function openAlertsDrawer(){
     soonHtml += agendaRowHtml_(i, false);
   });
   const nudgeRows = nudgeRowsHtml_(a.nudges);
-  const anything = a.overdue.length + a.today.length + a.nudges.length + a.soon.length;
+  const anything = a.pending.length + a.overdue.length + a.today.length + a.nudges.length + a.soon.length;
   const body = anything === 0
-    ? `<div class="entry-card compact-card"><div class="entry-meta">Nothing overdue, nothing due today, and nothing coming up inside the alert window.</div></div>`
-    : sec('Overdue', nudgeRows + a.overdue.map(i => agendaRowHtml_(i, true)).join(''),
+    ? `<div class="entry-card compact-card"><div class="entry-meta">Nothing waiting, nothing overdue, nothing due today, and nothing coming up inside the alert window.</div></div>`
+    : sec('Waiting on you', bellPendingRowsHtml_(a.pending), a.pending.length, true)
+      + sec('Overdue', nudgeRows + a.overdue.map(i => agendaRowHtml_(i, true)).join(''),
           a.overdue.length + a.nudges.length, true)
       + sec('Today', a.today.map(i => agendaRowHtml_(i, false)).join(''), a.today.length)
       + sec('Coming up', soonHtml + (a.soon.length > 30 ? `<div class="entry-meta" style="margin-top:8px;">… and ${a.soon.length - 30} more.</div>` : ''), a.soon.length);
@@ -9267,6 +9410,8 @@ function openAlertsDrawer(){
 }
 function viewAlerts(){
   const today = todayStr();
+  let pending = [];
+  try{ pending = bellPending_(); }catch(e){ pending = []; }
   const items = buildAgenda_({ to: shiftDate(today, 400), includeOverdue:true, mine:true });
   const overdue = items.filter(i => i.overdue);
   const todayItems = items.filter(i => !i.overdue && i.date === today);
@@ -9291,6 +9436,7 @@ function viewAlerts(){
       </div>
     </div>
     ${supervisorFilterBar()}
+    ${pending.length ? card('Waiting on you', pending.length, bellPendingRowsHtml_(pending), true) : ''}
     ${card('Overdue', overdue.length, agendaListHtml_(overdue, true, 'Nothing is overdue.'), true)}
     ${card('Today', todayItems.length, agendaListHtml_(todayItems, false, 'Nothing today.'))}
     ${card('Coming up', soon.length, soonHtml || '<div class="entry-meta">Nothing coming up within the alert window.</div>')}
@@ -9307,18 +9453,20 @@ function jumpToWeekOf(dateStr){
 }
 function weeklyPlannerPanel(){
   const dates = weekDates(state.plannerWeekStart);
-  const canAdd = state.identity.role==='student';
+  // A scholar plans their own week; staff can add to the week of the scholar
+  // chosen in the filter above (across everyone there is no one week to add to).
+  const canAdd = state.identity.role==='student' || (isSupervisorLike() && state.filterStudentId !== 'all');
   return `
     <div id="weeklyPlannerPanel" style="margin-top:8px;">
       <div class="cal-header">
         <button class="small-btn" onclick="shiftPlannerWeek(-1)">‹ Prev week</button>
-        <h3 class="panel-title" style="margin:0;"><span class="dot" style="background:var(--stat-blue);"></span>Weekly Planner — ${fmtDate(dates[0])} to ${fmtDate(dates[6])}</h3>
+        <h3 class="panel-title" style="margin:0;"><span class="dot" style="background:var(--stat-blue);"></span>Weekly Planner — ${weekRangeLabel_(dates[0])}</h3>
         <button class="small-btn" onclick="shiftPlannerWeek(1)">Next week ›</button>
       </div>
       <div class="planner-grid">
-        ${dates.map(dateStr=>plannerDayCard(dateStr, canAdd)).join('')}
+        ${dates.filter((d, i) => i < 6 || scopedList(state.plannerTasks).some(t => t.date === d)).map(dateStr=>plannerDayCard(dateStr, canAdd)).join('')}
       </div>
-      ${!canAdd ? `<div class="entry-meta">Only the student can add planner tasks for themselves — you're viewing in read-only mode.</div>` : ''}
+      ${!canAdd ? `<div class="entry-meta">${isSupervisorLike() ? 'Choose a scholar in the filter above to add tasks to their week.' : 'Only the scholar can add planner tasks for themselves — you\u2019re viewing in read-only mode.'}</div>` : ''}
     </div>
   `;
 }
@@ -9358,7 +9506,9 @@ function openAddPlannerTaskModal(dateStr){
 async function submitAddPlannerTask(dateStr){
   const text = document.getElementById('f_taskText').value.trim();
   if(!text){ alert('Please add a task.'); return; }
-  state.plannerTasks.push({ id: uid('task'), studentId: state.identity.id, date: dateStr, text, done:false });
+  const studentId = state.identity.role === 'student' ? state.identity.id : (state.filterStudentId !== 'all' ? state.filterStudentId : '');
+  if(!studentId){ alert('Choose a scholar in the filter above first.'); return; }
+  state.plannerTasks.push({ id: uid('task'), studentId, date: dateStr, text, done:false });
   await saveCollection('planner-tasks', state.plannerTasks);
   closeModal(); renderView();
 }
@@ -9392,7 +9542,7 @@ function viewProposal(){
         <div class="view-title">Work Plan (Proposal)</div>
         <div class="view-sub">Objectives, goals, and methodology for the research — reviewed by your supervisor.</div>
       </div>
-      ${state.identity.role==='student' ? `<button class="action-btn" onclick="openProposalModal()">+ Proposal / Work Plan</button>` : ''}
+      ${(state.identity.role==='student' || isSupervisorLike()) ? `<button class="action-btn" onclick="openProposalModal()">+ Proposal / Work Plan</button>` : ''}
     </div>
     ${supervisorFilterBar()}
     ${sectionPieAndFilter(fullList, 'status', state.filterProposalStatus, 'setFilterProposalStatus')}
@@ -9724,14 +9874,17 @@ function viewThesis(){
   if(state.filterThesisStatus && state.filterThesisStatus !== 'all'){
     list = list.filter(tp => tp.status === state.filterThesisStatus);
   }
-  const alreadyHasOne = state.identity.role==='student' && state.thesisPlans.some(tp=>tp.studentId===state.identity.id);
+  // One thesis plan per scholar. Staff looking at one scholar who already has
+  // one are not offered a second; across everyone, the form itself refuses.
+  const thesisOwner = state.identity.role==='student' ? state.identity.id : (state.filterStudentId !== 'all' ? state.filterStudentId : '');
+  const alreadyHasOne = !!thesisOwner && state.thesisPlans.some(tp=>tp.studentId===thesisOwner);
   return `
     <div class="view-header">
       <div>
         <div class="view-title">Thesis Plan</div>
         <div class="view-sub">Planned papers, chapters, and how it all maps to progress on the work plan.${alreadyHasOne ? ' Only one thesis plan is allowed per research scholar.' : ''}</div>
       </div>
-      ${(state.identity.role==='student' && !alreadyHasOne) ? `<button class="action-btn" onclick="openThesisModal()">+ Thesis Plan</button>` : ''}
+      ${((state.identity.role==='student' || isSupervisorLike()) && !alreadyHasOne) ? `<button class="action-btn" onclick="openThesisModal()">+ Thesis Plan</button>` : ''}
     </div>
     ${supervisorFilterBar()}
     ${sectionPieAndFilter(fullList, 'status', state.filterThesisStatus, 'setFilterThesisStatus')}
@@ -10031,7 +10184,7 @@ function viewRac(){
         <div class="view-title">RAC Reviews</div>
         <div class="view-sub">Research Advisory Committee comments and the action plan arising from them — mapped to progress.</div>
       </div>
-      ${state.identity.role==='student' ? `<button class="action-btn" onclick="openRacModal()">+ Log RAC review</button>` : ''}
+      ${(state.identity.role==='student' || isSupervisorLike()) ? `<button class="action-btn" onclick="openRacModal()">+ Log RAC review</button>` : ''}
     </div>
     ${supervisorFilterBar()}
     ${sectionPieAndFilter(fullList, 'status', state.filterRacStatus, 'setFilterRacStatus')}
@@ -10743,6 +10896,7 @@ function fabricationCard(it, i, total){
           ${overdue ? `<span class="stamp bad">Overdue</span>` : ''}
         </div>
       </div>
+      ${cvChainHtml_({ plan: plansForBatch_(it), run: runsForBatch_(it), analysis: analysesForBatch_(it), paper: papersForBatch_(it) }, 'batch', (() => { const c = batchCoverage_(it); return c.total ? `${c.covered}/${c.total}` : '\u2014'; })(), it.studentId)}
       ${labWorkCoverageStripHtml_(it)}
       <div class="entry-grid">
         <div class="entry-block"><span class="lbl">Started</span>${it.startDate ? fmtDate(it.startDate) : '—'}</div>
@@ -10791,6 +10945,8 @@ function fabricationCard(it, i, total){
         ` : ''}
         ${canReview_(it) ? `<button class="small-btn" onclick="openFabricationReviewBox('${it.id}')">Review</button>` : (isSupervisorLike() && it.assignedReviewerId ? `<span class="entry-meta">Assigned to ${escapeHtml(it.assignedReviewerName)} for review</span>` : '')}
         ${(isSupervisorLike() && settledForComment_(it.approvalStatus)) ? `<button class="small-btn" onclick="addAdditionalComment('fabrication','${it.id}')">+ Add comment</button>` : ''}
+        ${canActOnBatch_(it) ? `<button class="small-btn" onclick="addRunToBatch_('${it.id}')">+ Characterization run</button>` : ''}
+        ${canActOnBatch_(it) ? `<button class="small-btn" onclick="openPlanTechniquesModal('${it.id}')">Plan techniques</button>` : ''}
         ${canEdit ? `<button class="small-btn" onclick="openEditFabricationModal('${it.id}')">Edit</button>` : ''}
         ${isTrueSupervisor() ? `<button class="small-btn" onclick="openMoveToSectionModal('fabrication','${it.id}')">Move to another section</button>` : ''}
         ${isTrueSupervisor() ? `<button class="small-btn danger" onclick="deleteFabrication('${it.id}')">Delete</button>` : ''}
@@ -10804,7 +10960,16 @@ function fabricationFormFields(it){
   const studentIdForPapers = it.studentId || resolveCreateStudentId_();
   const myPapers = state.papers.filter(p=>p.studentId===studentIdForPapers);
   const linkedPaperIds = it.linkedPaperIds || (it.linkedPaperId ? [it.linkedPaperId] : []);
+  // The work plan comes first: a batch is made for a plan, and the plan's
+  // progress is read from its batches.
+  const myPlans = (state.proposals || []).filter(pr => pr.studentId === studentIdForPapers);
   return `
+    <div class="wf-lead">
+      <div class="wf-lead-q">Which work plan is this batch under?</div>
+      ${myPlans.length
+        ? chipSelectHtml_('f_fabProposals', '', myPlans.map(pr => ({ value: pr.id, label: pr.title })), it.linkedProposalIds || [])
+        : `<div class="entry-meta">${studentIdForPapers ? 'No work plan yet. The batch can be attached later from its work plan.' : 'Choose the scholar first to see their work plans.'}</div>`}
+    </div>
     <label class="field-label">Lab Work name</label>
     <input class="text-input" id="f_fabTitle" value="${escapeHtml(it.title||'')}" placeholder="e.g. Cathode electrode synthesis / Coin cell fabrication for Paper 2">
     <label class="field-label">Sample Code</label>
@@ -10817,28 +10982,16 @@ function fabricationFormFields(it){
       <option value="completed" ${it.stage==='completed'?'selected':''}>Completed</option>
       <option value="on_hold" ${it.stage==='on_hold'?'selected':''}>On Hold</option>
     </select>
-    ${(() => {
-      // Which work plan this batch serves. A work plan usually has several
-      // batches, and the plan's progress is read from them.
-      const myPlans = (state.proposals || []).filter(pr => pr.studentId === studentIdForPapers);
-      const onPlans = it.linkedProposalIds || [];
-      return myPlans.length ? `
-        <label class="field-label">Work plan(s) this batch belongs to (optional)</label>
-        <select class="text-input" id="f_fabProposals" multiple size="${Math.min(4, Math.max(2, myPlans.length))}">
-          ${myPlans.map(pr => `<option value="${pr.id}" ${onPlans.includes(pr.id)?'selected':''}>${escapeHtml(pr.title)}</option>`).join('')}
-        </select>` : '';
-    })()}
     <label class="field-label">Characterization this batch needs (optional)</label>
     <div class="view-sub" style="margin:-2px 0 6px;">Tick what you plan to run. Its progress then shows on the Characterization page, the work plan and the paper.</div>
     ${techniquePickerHtml_(it.plannedTechniques || [], it.id ? [...new Set(runsForBatch_(it).map(r => r.technique).filter(Boolean))] : [])}
     <label class="field-label">Characterization needed by (optional)</label>
     <input type="date" class="text-input" id="f_fabCharDue" value="${escapeHtml(it.characterizationDueDate || '')}">
+    <div class="view-sub" style="margin-top:4px;">For every technique without a date of its own.</div>
+    ${techDueFieldsHtml_(it.plannedTechniques || [], it.plannedDueDates || {})}
     ${myPapers.length>0 ? `
-      <label class="field-label">Link to paper(s) (optional)</label>
-      <select class="text-input" id="f_fabPaper" multiple size="${Math.min(5, Math.max(3, myPapers.length))}">
-        ${myPapers.map(p=>`<option value="${p.id}" ${linkedPaperIds.includes(p.id)?'selected':''}>${escapeHtml(p.title)} (${escapeHtml(p.stage)})</option>`).join('')}
-      </select>
-      <div class="view-sub" style="margin-top:4px;">Hold Ctrl (or ⌘ on Mac) to select more than one.</div>
+      <label class="field-label">Paper(s) this batch feeds (optional)</label>
+      ${chipSelectHtml_('f_fabPaper', '', myPapers.map(p => ({ value:p.id, label:p.title, sub:p.stage || '' })), linkedPaperIds)}
     ` : ''}
     <div class="two-col">
       <div><label class="field-label">Start date</label>
@@ -10854,9 +11007,15 @@ function fabricationFormFields(it){
     <textarea class="text-input" id="f_fabNotes" rows="3">${escapeHtml(it.notes||'')}</textarea>
   `;
 }
-function openFabricationModal(){
-  ownerRebuild_ = openFabricationModal;
-  showModal('Lab Work', ownerPickerFieldHtml_() + fabricationFormFields(), submitFabrication);
+// Opened from a work plan, the form already knows the scholar and the plan.
+function openFabricationModal(prefill){
+  prefill = prefill || null;
+  ownerRebuild_ = () => openFabricationModal(prefill);
+  const openOwner = document.getElementById('f_record_owner');
+  const owner = (openOwner && openOwner.value) || (prefill && prefill.studentId) || '';
+  const seed = prefill ? Object.assign({}, prefill, owner && owner !== prefill.studentId ? { studentId: owner, linkedProposalIds: [] } : {}) : (owner ? { studentId: owner } : undefined);
+  showModal('Lab Work', ownerPickerFieldHtml_() + fabricationFormFields(seed), submitFabrication);
+  if(prefill) applyFormPrefill_({ f_record_owner: owner || prefill.studentId });
 }
 async function submitFabrication(){
   const title = document.getElementById('f_fabTitle').value.trim();
@@ -10875,6 +11034,7 @@ async function submitFabrication(){
     plannedTechniques: readTechniquePicks_(),
     // Only written when given, so a batch without one looks exactly as before.
     ...(((document.getElementById('f_fabCharDue') || {}).value) ? { characterizationDueDate: document.getElementById('f_fabCharDue').value } : {}),
+    ...(Object.keys(readTechDues_()).length ? { plannedDueDates: readTechDues_() } : {}),
     startDate, targetDate: document.getElementById('f_fabTargetDate').value,
     link: document.getElementById('f_fabLink').value.trim(),
     notes: document.getElementById('f_fabNotes').value.trim(),
@@ -10911,6 +11071,7 @@ async function submitEditFabrication(id){
   if(document.querySelector('.techPick')) it.plannedTechniques = readTechniquePicks_();
   const charDueEl = document.getElementById('f_fabCharDue');
   if(charDueEl){ if(charDueEl.value) it.characterizationDueDate = charDueEl.value; else delete it.characterizationDueDate; }
+  if(document.getElementById('techDueList')){ const dues = readTechDues_(); if(Object.keys(dues).length) it.plannedDueDates = dues; else delete it.plannedDueDates; }
   it.startDate = startDate;
   const newFabTargetDate = document.getElementById('f_fabTargetDate').value;
   if(newFabTargetDate !== (it.targetDate || '')){
@@ -11372,18 +11533,29 @@ function diaryStreakHtml_(){
       <div class="streak-note">${done} of ${countable.length} days written in the last fortnight.${sundaysOff?' Sundays aside.':''}</div>
     </div>`;
 }
-function diaryEntryFields(entry, forDate){
+function diaryEntryFields(entry, forDate, owner){
   const value = entry ? entry.date : (forDate || todayStr());
+  const who = entry ? entry.studentId : (owner || '');
   return `
-    <label class="field-label">Date</label>
-    <input type="date" class="text-input" id="f_diaryDate" value="${escapeHtml(value)}" min="${shiftDate(todayStr(), -30)}" max="${todayStr()}">
-    <label class="field-label">What did you work on?</label>
-    <textarea class="text-input" id="f_diaryText" rows="5" placeholder="Quick notes — no need for full sentences.">${entry?escapeHtml(entry.entryText):''}</textarea>
+    ${diaryDayStripHtml_(who, value)}
+    <div class="wf-date-line">
+      <label for="f_diaryDate">Or another day in the last 30</label>
+      <input type="date" class="text-input" id="f_diaryDate" value="${escapeHtml(value)}" min="${shiftDate(todayStr(), -30)}" max="${todayStr()}" onchange="markDiaryDay_()">
+    </div>
+    <div class="wf-sec diary">
+      <label class="wf-sec-head" for="f_diaryText"><span class="wf-mark"></span><b>What did you work on?</b><span class="wf-hint">Quick notes are fine \u2014 no need for full sentences.</span></label>
+      <div class="wf-starts">${DIARY_STARTS.map(t => `<button type="button" class="wf-start" data-start="${t}" onclick="diaryStart_(this)">+ ${t}</button>`).join('')}</div>
+      <textarea class="text-input wf-area" id="f_diaryText" rows="6" placeholder="e.g. Synthesis: NMO-850 calcined, 6 h at 850 \u00b0C">${entry?escapeHtml(entry.entryText):''}</textarea>
+    </div>
   `;
 }
 // A date can be handed in, so a day named in the gap list opens ready to fill.
 function openAddDiaryEntryModal(forDate){
-  showModal('Add diary entry', ownerPickerFieldHtml_() + diaryEntryFields(null, forDate), submitAddDiaryEntry);
+  ownerRebuild_ = () => openAddDiaryEntryModal(forDate);
+  const openOwner = document.getElementById('f_record_owner');
+  const owner = openOwner ? openOwner.value
+    : (needsOwnerPick_() ? (state.filterStudentId !== 'all' ? state.filterStudentId : '') : resolveCreateStudentId_());
+  showModal('Add diary entry', ownerPickerFieldHtml_() + diaryEntryFields(null, forDate, owner), submitAddDiaryEntry);
 }
 async function submitAddDiaryEntry(){
   const date = document.getElementById('f_diaryDate').value;
@@ -11469,7 +11641,7 @@ function recentWeeklyPlansWidgetHtml(){
         items.map(w=>`
           <div class="feed-item compact">
             <div class="feed-idx mono">${fmtDate(w.weekStart)}</div>
-            <div class="feed-body"><span class="task-link" onclick="goToItem('weekly','${w.id}','${w.studentId}')">Week of ${fmtDate(w.weekStart)}</span> <span class="feed-date">${escapeHtml(weeklyStatusLabel_(w.status))}${isSupervisorLike() ? ' · '+escapeHtml(studentName(w.studentId)) : ''}</span></div>
+            <div class="feed-body"><span class="task-link" onclick="goToItem('weekly','${w.id}','${w.studentId}')">Week ${weekRangeLabel_(w.weekStart)}</span> <span class="feed-date">${escapeHtml(weeklyStatusLabel_(w.status))}${isSupervisorLike() ? ' · '+escapeHtml(studentName(w.studentId)) : ''}</span></div>
           </div>`).join('')}
     </div>
   `;
@@ -11536,7 +11708,8 @@ function viewWeekly(){
         <div class="view-title">Weekly Plan</div>
         <div class="view-sub">${isSupervisorLike() ? 'Review weekly logs and leave feedback.' : "Log what you did this week and what's next."}</div>
       </div>
-      ${state.identity.role==='student' ? `<button class="action-btn" onclick="openWeeklyModal()">+ Log this week</button>` : ''}
+      ${state.identity.role==='student' ? `<button class="action-btn" onclick="openWeeklyModal()">+ Log this week</button>`
+        : (isSupervisorLike() ? `<button class="action-btn" onclick="openWeeklyModal()">+ Log a week</button>` : '')}
     </div>
     ${supervisorFilterBar()}
     ${sectionPieAndFilter(fullList, 'status', state.filterWeeklyStatus, 'setFilterWeeklyStatus')}
@@ -11577,7 +11750,7 @@ function weeklyCard(w, i, total){
       <div class="log-body">
         <div class="week-head">
           <div>
-            <div class="week-span">Week ending ${fmtDate(shiftDate(w.weekStart,6))}</div>
+            <div class="week-span">${weekRangeLabel_(w.weekStart)}</div>
             ${!(state.identity.role==='student' && w.studentId===state.identity.id)
               ? `<div class="log-who">${escapeHtml(studentName(w.studentId))}</div>` : ''}
           </div>
@@ -11645,42 +11818,57 @@ function emptyState(title, sub){
 }
 
 function openWeeklyModal(){
+  // Staff log a week for a scholar the same way a scholar logs their own;
+  // the lists below are always that scholar's.
+  ownerRebuild_ = openWeeklyModal;
   const monday = getMondayStr();
-  const mine = state.weekly.filter(w=>w.studentId===state.identity.id).sort((a,b)=>(b.weekStart||'').localeCompare(a.weekStart||''));
-  const previous = mine.find(w=>w.weekStart < monday) || mine[0];
-  const myPapers = state.papers.filter(p=>p.studentId===state.identity.id);
-  const myApprovedProposals = state.proposals.filter(p=>p.studentId===state.identity.id && p.status==='approved');
-  const myFabItems = state.fabricationItems.filter(it=>it.studentId===state.identity.id);
+  const openOwner = document.getElementById('f_record_owner');
+  const owner = openOwner ? openOwner.value
+    : (needsOwnerPick_() ? (state.filterStudentId !== 'all' ? state.filterStudentId : '') : resolveCreateStudentId_());
+  const mine = state.weekly.filter(w=>w.studentId===owner).sort((a,b)=>(b.weekStart||'').localeCompare(a.weekStart||''));
+  const previous = mine.find(w => weekMondayOf_(w.weekStart) < monday);
+  const myPapers = state.papers.filter(p=>p.studentId===owner);
+  const myApprovedProposals = state.proposals.filter(p=>p.studentId===owner && p.status==='approved');
+  const myFabItems = state.fabricationItems.filter(it=>it.studentId===owner);
   showModal('Weekly Plan', `
-    ${previous && previous.planNext ? `<div class="comment-box" style="margin-bottom:14px;"><span class="lbl">You planned last time (week of ${fmtDate(previous.weekStart)})</span><div class="comment-existing">${nl2br(previous.planNext)}</div></div>` : ''}
-    <label class="field-label">Week starting</label>
-    <input type="date" id="f_weekStart" class="text-input" value="${monday}">
-    <label class="field-label">What did you do this week?</label>
-    <textarea id="f_workDone" class="text-input" rows="4" placeholder="e.g. Completed synthesis of batch 3, ran initial XRD scans..."></textarea>
-    <label class="field-label">Plan for next week</label>
-    <textarea id="f_planNext" class="text-input" rows="4" placeholder="e.g. Submit samples for SEM, start drafting methods section..."></textarea>
-    <label class="field-label">Challenges / blockers (optional)</label>
-    <textarea id="f_challenges" class="text-input" rows="3" placeholder="Anything blocking progress?"></textarea>
-    ${myPapers.length>0 ? `
-      <label class="field-label">Which paper(s) does this week's work relate to? (optional)</label>
-      <select class="text-input" id="f_weeklyPapers" multiple size="${Math.min(5, Math.max(3, myPapers.length))}">
-        ${myPapers.map(p=>`<option value="${p.id}">${escapeHtml(p.title)}</option>`).join('')}
-      </select>
-      <div class="view-sub" style="margin-top:4px;">Hold Ctrl (or ⌘ on Mac) to select more than one.</div>
-    ` : ''}
-    ${myApprovedProposals.length>0 ? `
-      <label class="field-label">Which work plan does this week contribute to? (optional)</label>
-      <select class="text-input" id="f_weeklyProposals" multiple size="${Math.min(4, Math.max(2, myApprovedProposals.length))}">
-        ${myApprovedProposals.map(p=>`<option value="${p.id}">${escapeHtml(p.title)}</option>`).join('')}
-      </select>
-    ` : ''}
-    ${myFabItems.length>0 ? `
-      <label class="field-label">Which sample code(s) does this week involve? (optional)</label>
-      <select class="text-input" id="f_weeklyFab" multiple size="${Math.min(4, Math.max(2, myFabItems.length))}">
-        ${myFabItems.map(it=>`<option value="${it.id}">${escapeHtml(fabricationLabel(it))}</option>`).join('')}
-      </select>
-    ` : ''}
+    ${ownerPickerFieldHtml_()}
+    ${weekPickerHtml_('f_weekStart', monday, true)}
+    ${weeklyWritingHtml_('f_', previous, {})}
+    ${weeklyLinksHtml_('f_weekly', myApprovedProposals, myFabItems, myPapers, {})}
   `, submitWeekly);
+}
+// The three things a week is written as, each with its own marker and hint.
+function weeklyWritingHtml_(pre, previous, w){
+  const ids = pre === 'f_' ? { done:'f_workDone', next:'f_planNext', block:'f_challenges' }
+                           : { done:'f_editWorkDone', next:'f_editPlanNext', block:'f_editChallenges' };
+  return `
+    ${previous && previous.planNext ? `
+      <div class="wf-quote">
+        <div class="wf-quote-l">What you planned last time <span>written for ${escapeHtml(weekRangeLabel_(previous.weekStart))}</span></div>
+        <div class="wf-quote-t">${nl2br(previous.planNext)}</div>
+      </div>` : ''}
+    <div class="wf-sec done">
+      <label class="wf-sec-head" for="${ids.done}"><span class="wf-mark"></span><b>Done this week</b><span class="wf-hint">What moved forward \u2014 batches made, runs submitted, results, writing.</span></label>
+      <textarea id="${ids.done}" class="text-input wf-area" rows="4" placeholder="e.g. Completed synthesis of batch 3, ran initial XRD scans\u2026">${escapeHtml(w.workDone || '')}</textarea>
+    </div>
+    <div class="wf-sec next">
+      <label class="wf-sec-head" for="${ids.next}"><span class="wf-mark"></span><b>Plan for next week</b><span class="wf-hint">The few things you mean to finish.</span></label>
+      <textarea id="${ids.next}" class="text-input wf-area" rows="4" placeholder="e.g. Submit samples for SEM, start drafting the methods section\u2026">${escapeHtml(w.planNext || '')}</textarea>
+    </div>
+    <div class="wf-sec block">
+      <label class="wf-sec-head" for="${ids.block}"><span class="wf-mark"></span><b>Blockers</b><span class="wf-hint">Optional \u2014 anything holding the work up.</span></label>
+      <textarea id="${ids.block}" class="text-input wf-area" rows="2" placeholder="Instrument booking, materials, data\u2026">${escapeHtml(w.challenges || '')}</textarea>
+    </div>`;
+}
+// What the week connects to, as chips; only approved work plans, as before.
+function weeklyLinksHtml_(idBase, plans, fabs, papers, sel){
+  const sets = [
+    chipSelectHtml_(idBase + 'Proposals', 'Work plans', plans.map(p => ({ value:p.id, label:p.title })), sel.proposals || []),
+    chipSelectHtml_(idBase + 'Fab', 'Batches', fabs.map(it => ({ value:it.id, label:it.itemName || it.title || '', sub: it.itemName && it.title ? it.title : '' })), sel.fab || []),
+    chipSelectHtml_(idBase + 'Papers', 'Papers', papers.map(p => ({ value:p.id, label:p.title, sub:p.stage || '' })), sel.papers || [])
+  ].join('');
+  if(!sets.trim()) return '';
+  return `<div class="wf-links"><div class="wf-links-head">Connect this week to your work <span>optional</span></div>${sets}</div>`;
 }
 function getMondayStr(){
   const d = new Date();
@@ -11690,14 +11878,17 @@ function getMondayStr(){
   return localDateStr(monday);
 }
 async function submitWeekly(){
-  const weekStart = document.getElementById('f_weekStart').value;
+  const rawWeek = document.getElementById('f_weekStart').value;
+  const weekStart = rawWeek ? weekMondayOf_(rawWeek) : '';
+  const studentId = resolveCreateStudentId_();
+  if(!studentId){ alert('Choose whose week this is.'); return; }
   const workDone = document.getElementById('f_workDone').value.trim();
   const planNext = document.getElementById('f_planNext').value.trim();
   const challenges = document.getElementById('f_challenges').value.trim();
   if(!weekStart || !workDone){ alert('Please add the week and what you worked on.'); return; }
-  const existing = state.weekly.find(w => w.studentId===state.identity.id && w.weekStart===weekStart);
+  const existing = state.weekly.find(w => w.studentId===studentId && weekMondayOf_(w.weekStart)===weekStart);
   if(existing){
-    alert(`You've already logged a plan for the week of ${fmtDate(weekStart)}. Edit that entry instead of creating a new one — closing this so you can find it.`);
+    alert(`A plan for ${weekRangeLabel_(weekStart)} is already logged${studentId === state.identity.id ? '' : ' for ' + studentName(studentId)}. Edit that entry instead of creating a new one — closing this so you can find it.`);
     closeModal();
     return;
   }
@@ -11707,13 +11898,16 @@ async function submitWeekly(){
   const linkedProposalIds = proposalsSelect ? Array.from(proposalsSelect.selectedOptions).map(el=>el.value) : [];
   const fabSelect = document.getElementById('f_weeklyFab');
   const linkedFabricationIds = fabSelect ? Array.from(fabSelect.selectedOptions).map(el=>el.value) : [];
-  state.weekly.push({
-    id: uid('wk'), studentId: state.identity.id, weekStart, workDone, planNext, challenges, linkedPaperIds, linkedProposalIds, linkedFabricationIds,
+  const entry = {
+    id: uid('wk'), studentId, weekStart, workDone, planNext, challenges, linkedPaperIds, linkedProposalIds, linkedFabricationIds,
     status: newItemStatus_('weekly'), supervisorComment:''
-  });
+  };
+  state.weekly.push(entry);
   await saveCollection('weekly-reports', state.weekly);
-  if(approvalRequired_('weekly')){
-    apiNotify('weeklySubmitted', { studentId: state.identity.id, weekStart, workDone });
+  if(studentId === state.identity.id){
+    if(approvalRequired_('weekly')) apiNotify('weeklySubmitted', { studentId, weekStart, workDone });
+  } else if(isSupervisorLike()){
+    logStaffCreate_(entry, `Week ${weekRangeLabel_(weekStart)}`, 'weekly');
   }
   closeModal(); renderView();
 }
@@ -11751,7 +11945,7 @@ async function reviewWeekly(id, decision){
 async function deleteWeekly(id){
   const w = state.weekly.find(x=>x.id===id);
   if(!w) return;
-  const ok = await deleteEntryWithReason('weekly', state.weekly, 'weekly-reports', id, `Week of ${fmtDate(w.weekStart)}`, w.studentId);
+  const ok = await deleteEntryWithReason('weekly', state.weekly, 'weekly-reports', id, `Week ${weekRangeLabel_(w.weekStart)}`, w.studentId);
   if(ok) renderView();
 }
 function openEditWeeklyModal(id){
@@ -11764,34 +11958,9 @@ function openEditWeeklyModal(id){
   const myFabItems = state.fabricationItems.filter(it=>it.studentId===w.studentId);
   const linkedFab = w.linkedFabricationIds || [];
   showModal('Weekly Plan', `
-    <label class="field-label">Week starting</label>
-    <input type="date" id="f_editWeekStart" class="text-input" value="${w.weekStart}">
-    <label class="field-label">What did you do this week?</label>
-    <textarea id="f_editWorkDone" class="text-input" rows="4">${escapeHtml(w.workDone)}</textarea>
-    <label class="field-label">Plan for next week</label>
-    <textarea id="f_editPlanNext" class="text-input" rows="4">${escapeHtml(w.planNext)}</textarea>
-    <label class="field-label">Challenges / blockers (optional)</label>
-    <textarea id="f_editChallenges" class="text-input" rows="3">${escapeHtml(w.challenges||'')}</textarea>
-    ${myPapers.length>0 ? `
-      <label class="field-label">Which paper(s) does this week's work relate to? (optional)</label>
-      <select class="text-input" id="f_editWeeklyPapers" multiple size="${Math.min(5, Math.max(3, myPapers.length))}">
-        ${myPapers.map(p=>`<option value="${p.id}" ${linked.includes(p.id)?'selected':''}>${escapeHtml(p.title)}</option>`).join('')}
-      </select>
-      <div class="view-sub" style="margin-top:4px;">Hold Ctrl (or ⌘ on Mac) to select more than one.</div>
-    ` : ''}
-    ${myApprovedProposals.length>0 ? `
-      <label class="field-label">Which work plan does this week contribute to? (optional)</label>
-      <select class="text-input" id="f_editWeeklyProposals" multiple size="${Math.min(4, Math.max(2, myApprovedProposals.length))}">
-        ${myApprovedProposals.map(p=>`<option value="${p.id}" ${linkedProposals.includes(p.id)?'selected':''}>${escapeHtml(p.title)}</option>`).join('')}
-      </select>
-    ` : ''}
-    ${myFabItems.length>0 ? `
-      <label class="field-label">Which sample code(s) does this week involve? (optional)</label>
-      <select class="text-input" id="f_editWeeklyFab" multiple size="${Math.min(4, Math.max(2, myFabItems.length))}">
-        ${myFabItems.map(it=>`<option value="${it.id}" ${linkedFab.includes(it.id)?'selected':''}>${escapeHtml(fabricationLabel(it))}</option>`).join('')}
-      </select>
-    ` : ''}
-    ${!isSupervisorLike() ? `<div class="view-sub" style="margin-top:8px;">Saving will send this back for review.</div>` : ''}
+    ${weekPickerHtml_('f_editWeekStart', w.weekStart, false)}
+    ${weeklyWritingHtml_('f_edit', null, w)}
+    ${weeklyLinksHtml_('f_editWeekly', myApprovedProposals, myFabItems, myPapers, { proposals: linkedProposals, fab: linkedFab, papers: linked })}
   `, ()=>submitEditWeekly(id));
 }
 async function submitEditWeekly(id){
@@ -11809,9 +11978,9 @@ async function submitEditWeekly(id){
   const planNext = document.getElementById('f_editPlanNext').value.trim();
   const challenges = document.getElementById('f_editChallenges').value.trim();
   if(!weekStart || !workDone){ alert('Please add the week and what you worked on.'); return; }
-  const duplicate = state.weekly.find(x => x.id!==id && x.studentId===w.studentId && x.weekStart===weekStart);
+  const duplicate = state.weekly.find(x => x.id!==id && x.studentId===w.studentId && weekMondayOf_(x.weekStart)===weekMondayOf_(weekStart));
   if(duplicate){
-    alert(`A plan for the week of ${fmtDate(weekStart)} already exists for this research scholar. Choose a different week, or edit that existing entry instead.`);
+    alert(`A plan for ${weekRangeLabel_(weekStart)} already exists for this research scholar. Choose a different week, or edit that existing entry instead.`);
     return;
   }
   w.weekStart = weekStart;
@@ -11829,7 +11998,7 @@ async function submitEditWeekly(id){
     await saveCollection('weekly-reports', state.weekly);
     apiNotify('weeklySubmitted', { studentId: w.studentId, weekStart, workDone });
   } else {
-    logStaffEdit_(w, `Week of ${fmtDate(w.weekStart)}`, 'weekly');
+    logStaffEdit_(w, `Week ${weekRangeLabel_(w.weekStart)}`, 'weekly');
     await saveCollection('weekly-reports', state.weekly);
   }
   closeModal(); renderView();
@@ -11892,11 +12061,14 @@ function batchCoverage_(batch){
   // A batch can say when its characterization is needed by. After that date
   // anything without results is late, whether or not it was ever submitted —
   // which is the one case a run's own expected date could never catch.
-  const due = batch.characterizationDueDate;
-  if(due && due < todayStr()){
-    const late = daysBetween_(due, todayStr()) || 0;
-    rows.forEach(r => { if(r.step < 2 && late > r.overdueDays){ r.overdueDays = late; r.lateReason = 'needed'; } });
-  }
+  // Each technique can carry its own date; the batch's date covers the rest.
+  rows.forEach(r => {
+    r.due = techDueOf_(batch, r.technique);
+    if(r.step < 2 && r.due && r.due < todayStr()){
+      const late = daysBetween_(r.due, todayStr()) || 0;
+      if(late > r.overdueDays){ r.overdueDays = late; r.lateReason = 'needed'; }
+    }
+  });
   const lanes = [...TECHNIQUE_LANES.map(l => l.key), 'other'].map(k => {
     const rs = rows.filter(r => r.lane === k);
     return { key: k, def: laneDef_(k), rows: rs, total: rs.length,
@@ -12030,7 +12202,7 @@ function cvChipHtml_(batch, row, canAct){
   const colour = late ? 'var(--danger)' : laneDef_(row.lane).colour;
   const label = escapeHtml(row.technique) + (late ? ` \u00b7 ${row.overdueDays}d` : '');
   const started = row.step === 2 && row.analyses.length > 0;
-  const tip = `${row.technique}: ${started ? 'results in \u2014 analysis under way' : COVERAGE_STEP_LABEL[row.step]}${canAct ? ' \u2014 select to ' + (started ? 'open the analysis' : COVERAGE_NEXT_STEP[row.step]) : ''}`;
+  const tip = `${row.technique}: ${started ? 'results in \u2014 analysis under way' : COVERAGE_STEP_LABEL[row.step]}${row.due && row.step < 2 ? ' \u2014 needed by ' + fmtDate(row.due) : ''}${canAct ? ' \u2014 select to ' + (started ? 'open the analysis' : COVERAGE_NEXT_STEP[row.step]) : ''}`;
   return canAct
     ? `<button type="button" class="cv-chip s${row.step}${late ? ' late' : ''}" style="--c:${colour}" data-fab="${batch.id}" data-tech="${escapeHtml(row.technique)}" onclick="coverageChipAct_(this)" title="${escapeHtml(tip)}"><span>${label}</span></button>`
     : `<span class="cv-chip s${row.step}${late ? ' late' : ''}" style="--c:${colour}" title="${escapeHtml(tip)}"><span>${label}</span></span>`;
@@ -12169,7 +12341,10 @@ function planCoverageHtml_(pr){
   const batches = batchesForPlan_(pr.id);
   const mine = (state.fabricationItems || []).filter(f => f.studentId === pr.studentId);
   const papers = papersForPlan_(pr);
-  if(!batches.length && !mine.length && !papers.length) return '';
+  const canStart = canActOnBatch_(pr);
+  if(!batches.length && !mine.length && !papers.length){
+    return canStart ? `<div class="cv-block"><div class="entry-actions"><button class="small-btn" onclick="addBatchToPlan_('${pr.id}')">+ Add a batch</button><span class="view-sub" style="margin:0;">Lab Work batches made under this plan, and their characterization, show here.</span></div></div>` : '';
+  }
   const covs = batches.map(batchCoverage_);
   const pool = pooledCoverage_(covs);
   const rd = planReadiness_(covs, pool);
@@ -12187,8 +12362,8 @@ function planCoverageHtml_(pr){
       <div class="cv-ready ${rd.tone}">${rd.html}</div>
       ${covs.length ? cvLaneKeyHtml_() + covs.map(cvBatchRowHtml_).join('') : ''}
       ${orphans.length
-        ? `<div class="cv-orphan"><span><b>${orphans.length} batch${orphans.length > 1 ? 'es' : ''}</b> of ${escapeHtml(studentName(pr.studentId))}\u2019s ${orphans.length > 1 ? 'are' : 'is'} not attached to any work plan, so ${orphans.length > 1 ? 'they are' : 'it is'} not counted anywhere.</span>${canAct ? `<button class="small-btn" onclick="openAttachBatchesToPlan('${pr.id}')">Attach batches</button>` : ''}</div>`
-        : (canAct && mine.length ? `<div class="entry-actions" style="margin-top:8px;"><button class="small-btn" onclick="openAttachBatchesToPlan('${pr.id}')">Attach or detach batches</button></div>` : '')}
+        ? `<div class="cv-orphan"><span><b>${orphans.length} batch${orphans.length > 1 ? 'es' : ''}</b> of ${escapeHtml(studentName(pr.studentId))}\u2019s ${orphans.length > 1 ? 'are' : 'is'} not attached to any work plan, so ${orphans.length > 1 ? 'they are' : 'it is'} not counted anywhere.</span>${canAct ? `<button class="small-btn" onclick="openAttachBatchesToPlan('${pr.id}')">Attach batches</button><button class="small-btn" onclick="addBatchToPlan_('${pr.id}')">+ Add a batch</button>` : ''}</div>`
+        : (canAct && mine.length ? `<div class="entry-actions" style="margin-top:8px;"><button class="small-btn" onclick="addBatchToPlan_('${pr.id}')">+ Add a batch</button><button class="small-btn" onclick="openAttachBatchesToPlan('${pr.id}')">Attach or detach batches</button></div>` : '')}
       ${papers.length ? `
         <div class="cv-sec" style="margin-top:14px;">Papers from this plan</div>
         ${papers.map(p => {
@@ -12327,7 +12502,8 @@ function openPlanTechniquesModal(fabId){
     ${techniquePickerHtml_(b.plannedTechniques || [], fixed)}
     <label class="field-label">Characterization needed by (optional)</label>
     <input type="date" class="text-input" id="f_charDue" value="${escapeHtml(b.characterizationDueDate || '')}">
-    <div class="view-sub" style="margin-top:4px;">After this date, anything without results shows as late here, on the Dashboard and in the calendar.</div>
+    <div class="view-sub" style="margin-top:4px;">The date for every technique that has no date of its own. After it, anything without results shows as late here, on the Dashboard and in the calendar.</div>
+    ${techDueFieldsHtml_([...new Set([...(b.plannedTechniques || []), ...fixed])], b.plannedDueDates || {})}
   `, () => submitPlanTechniques(fabId));
 }
 // Planning is bookkeeping, not the reviewed content of the batch, so it does
@@ -12340,9 +12516,12 @@ async function submitPlanTechniques(fabId){
   const due = dueEl ? dueEl.value : (b.characterizationDueDate || '');
   const samePicks = JSON.stringify((b.plannedTechniques || []).slice().sort()) === JSON.stringify(picks.slice().sort());
   const sameDue = (b.characterizationDueDate || '') === due;
-  if(!samePicks || !sameDue){
+  const dues = readTechDues_();
+  const sameDues = JSON.stringify(sortedEntries_(b.plannedDueDates || {})) === JSON.stringify(sortedEntries_(dues));
+  if(!samePicks || !sameDue || !sameDues){
     b.plannedTechniques = picks;
     if(due) b.characterizationDueDate = due; else delete b.characterizationDueDate;
+    if(Object.keys(dues).length) b.plannedDueDates = dues; else delete b.plannedDueDates;
     b.lastUpdate = todayStr();
     await saveCollection('fabrication-items', state.fabricationItems);
   }
@@ -12836,6 +13015,405 @@ async function submitPaperFolder(paperId){
   closeModal(); renderView();
 }
 
+/* ======================= THE WEEK, MONDAY TO SATURDAY =======================
+   A week in this group runs Monday to Saturday, so every weekly plan says so
+   in full: "Mon 14 – Sat 19 Dec 2026". Stored weeks keep their Monday as
+   before; only how they are written changes. */
+// The Monday of the working week a date belongs to. A Sunday is the eve of
+// the coming week, so it belongs to the Monday after it — a plan written with
+// a Sunday start date (the old form allowed any date) means the week ahead.
+function weekMondayOf_(dateStr){
+  if(!dateStr) return '';
+  return new Date(dateStr + 'T00:00:00').getDay() === 0 ? shiftDate(dateStr, 1) : mondayOf(dateStr);
+}
+function weekRangeLabel_(weekStart, long){
+  if(!weekStart) return '';
+  const monday = weekMondayOf_(weekStart);
+  if(!monday) return '';
+  const a = new Date(monday + 'T00:00:00');
+  const b = new Date(shiftDate(monday, 5) + 'T00:00:00');
+  if(isNaN(a) || isNaN(b)) return '';
+  const wd = long ? 'long' : 'short';
+  const day = (d, withMonth, withYear) => d.toLocaleDateString('en-GB', Object.assign({ weekday: wd, day:'numeric' },
+    withMonth ? { month:'short' } : {}, withYear ? { year:'numeric' } : {}));
+  const sameMonth = a.getMonth() === b.getMonth() && a.getFullYear() === b.getFullYear();
+  const sameYear = a.getFullYear() === b.getFullYear();
+  return `${day(a, !sameMonth, !sameYear)} \u2013 ${day(b, true, true)}`.replace(/,/g, '');
+}
+// Whatever day is picked, the week is the one that day falls in.
+function snapWeekField_(el){
+  if(!el || !el.value) return;
+  el.value = weekMondayOf_(el.value);
+  refreshWeekLabels_(el);
+}
+
+/* ======================= WHAT A MEETING IS FOR =======================
+   A meeting with a scholar is usually about their week: the plan, the
+   results that came in, the analysis under way. The meeting form lists that
+   scholar's live work — weekly plans first — to tick what will be discussed.
+   The first ticked item stays in `linkedTo`, as every meeting has always
+   stored it, so the panels on those records keep working; any more go in
+   `alsoLinkedTo`, and both are read wherever a meeting's links are shown. */
+const MEETING_WORK_KINDS = ['weekly', 'analysis', 'sample', 'fabrication', 'paper', 'proposal', 'thesis', 'rac', 'conference', 'course', 'financial'];
+function meetingKeys_(m){
+  return [m.linkedTo, ...(m.alsoLinkedTo || [])].filter(Boolean);
+}
+function meetingWorkPickerHtml_(studentIds, selected){
+  selected = selected || [];
+  if(!studentIds.length) return `<div class="entry-meta">Choose who the meeting is for to pick their work.</div>`;
+  const groups = MEETING_WORK_KINDS.map(type => {
+    const def = linkParentDef_(type);
+    if(!def) return '';
+    const rows = def.list()
+      .filter(r => studentIds.includes(r.studentId))
+      .filter(r => linkParentActive_(type, r) || selected.includes(type + ':' + r.id))
+      .sort((x, y) => String(y.weekStart || y.lastUpdate || y.date || '').localeCompare(String(x.weekStart || x.lastUpdate || x.date || '')))
+      .slice(0, type === 'weekly' ? 4 : 12);
+    if(!rows.length) return '';
+    return `
+      <div class="mw-group">
+        <div class="mw-head">${escapeHtml(def.label)}</div>
+        ${rows.map(r => {
+          const key = type + ':' + r.id;
+          const who = studentIds.length > 1 ? ` <span class="mw-who">${escapeHtml(studentName(r.studentId))}</span>` : '';
+          return `<label class="mw-row"><input type="checkbox" class="meetWorkPick" id="mw_${escapeHtml(key.replace(/[^a-zA-Z0-9_]/g, '_'))}" value="${escapeHtml(key)}" ${selected.includes(key) ? 'checked' : ''}><span>${escapeHtml((def.title(r) || '').slice(0, 90))}${meetingWorkStatus_(type, r)}${who}</span></label>`;
+        }).join('')}
+      </div>`;
+  }).join('');
+  return groups || `<div class="entry-meta">No live work to pick for ${studentIds.length > 1 ? 'these people' : 'this scholar'} yet.</div>`;
+}
+function meetingWorkStatus_(type, r){
+  let s = '';
+  if(type === 'analysis') s = (ANALYSIS_STATUSES[r.status] || {}).label || '';
+  else if(type === 'sample') s = r.resultsReceivedDate ? 'results in' : 'waiting for results';
+  else if(type === 'paper') s = r.stage || '';
+  else if(type === 'weekly') s = weeklyStatusLabel_(r.status);
+  return s ? ` <span class="mw-st">${escapeHtml(s)}</span>` : '';
+}
+function meetingWhoIds_(){
+  const whoEl = document.querySelector('input[name="meetWho"]:checked');
+  if(!whoEl) return [resolveCreateStudentId_()].filter(Boolean);
+  if(whoEl.value === 'all') return [];
+  return Array.from(document.querySelectorAll('.f_meetWho:checked')).map(el => el.value);
+}
+// The list follows who the meeting is for, keeping anything already ticked.
+function refreshMeetWork_(){
+  const box = document.getElementById('meetWorkPicker');
+  if(!box) return;
+  const keep = readMeetWork_();
+  box.innerHTML = meetingWorkPickerHtml_(meetingWhoIds_(), keep);
+}
+function readMeetWork_(){
+  return Array.from(document.querySelectorAll('.meetWorkPick:checked')).map(el => el.value);
+}
+function applyMeetWork_(m, keys){
+  m.linkedTo = keys[0] || '';
+  if(keys.length > 1) m.alsoLinkedTo = keys.slice(1); else delete m.alsoLinkedTo;
+}
+function meetingWorkHtml_(m){
+  const keys = meetingKeys_(m);
+  if(!keys.length) return '';
+  return `
+    <div class="entry-block connected-to mw-card" style="margin-top:10px;">
+      <span class="lbl">For discussion</span>
+      ${keys.map(k => {
+        const t = linkTarget_(k);
+        if(!t) return '';
+        if(!t.rec) return `<div class="mw-line gone">${escapeHtml(t.def.label)} \u2014 deleted since</div>`;
+        return `<div class="mw-line"><span class="mw-kind">${escapeHtml(t.def.label)}</span><span class="task-link" onclick="goToItem('${t.type}','${t.id}','${t.rec.studentId || m.studentId || ''}')">${escapeHtml((t.def.title(t.rec) || '').slice(0, 90))}</span>${meetingWorkStatus_(t.type, t.rec)}</div>`;
+      }).join('')}
+    </div>`;
+}
+
+/* ======================= WHAT IS WAITING, IN THE BELL =======================
+   The bell already counted dated work that is overdue or due today. It now
+   counts the undated work that waits on someone as well:
+     staff     — every item waiting for their review, and meetings to confirm;
+     scholars  — anything sent back with changes, days in the work diary with
+                 nothing written, and this week's plan if it is not written;
+     everyone  — the characterization rows from Needs attention.
+   A dated item already listed as overdue or today is not counted twice. */
+function bellPending_(){
+  const rows = [];
+  const me = state.identity || {};
+  if(isSupervisorLike()){
+    pendingQueue().forEach(it => rows.push({ kind: it.type === 'meeting' ? 'confirm' : 'review', type: it.type, id: it.id, sid: it.studentId,
+      when: it.type === 'meeting' ? 'Confirm' : 'Review', title: it.title || '', detail: `${it.category} \u00b7 ${studentName(it.studentId)}` }));
+  } else if(me.role === 'student'){
+    const self = state.students.find(s => s.id === me.id);
+    if(self && !self.frozen){
+      changesRequestedQueue().forEach(it => rows.push({ kind:'changes', type: it.type, id: it.id, sid: it.studentId,
+        when:'Fix', title: it.title || '', detail: `${it.category} \u00b7 changes requested` }));
+      const monday = getMondayStr();
+      if(!state.weekly.some(w => w.studentId === me.id && weekMondayOf_(w.weekStart) === monday)){
+        rows.push({ kind:'weekly', when:'Plan', title:'This week\u2019s plan is not written yet', detail: weekRangeLabel_(monday) });
+      }
+      const gaps = diaryGapDays_();
+      if(gaps.length){
+        rows.push({ kind:'diary', when: String(gaps.length), title:`${gaps.length} day${gaps.length === 1 ? '' : 's'} in your work diary with nothing written`,
+          detail: gaps.slice(0, 5).map(d => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' })).join(', ') + (gaps.length > 5 ? ` and ${gaps.length - 5} more` : '') });
+      }
+    }
+  }
+  let cov = [];
+  try{ cov = coverageAttention_(); }catch(e){ cov = []; }
+  cov.forEach(r => rows.push({ kind:'coverage', ckind: r.kind, id: r.id, sid: r.sid, when: r.when, title: r.title, detail: r.detail }));
+  return rows;
+}
+function bellPendingRowsHtml_(rows){
+  return rows.map(r => `
+    <div class="ag-row overdue" data-k="${r.kind}" data-ck="${escapeHtml(r.ckind || '')}" data-type="${escapeHtml(r.type || '')}" data-id="${escapeHtml(r.id || '')}" data-sid="${escapeHtml(r.sid || '')}" onclick="bellPendingGo_(this)">
+      <div class="ag-when">${escapeHtml(r.when || '')}</div>
+      <div class="ag-bd"><div class="ag-title">${escapeHtml(r.title)}</div><div class="ag-detail">${escapeHtml(r.detail || '')}</div></div>
+      <div class="ag-cat" style="color:var(--warning);">${({ review:'Review', confirm:'Meeting', changes:'Changes', weekly:'Weekly Plan', diary:'Work Diary', coverage:'Characterization' })[r.kind] || ''}</div>
+    </div>`).join('');
+}
+function bellPendingGo_(el){
+  const d = el.dataset;
+  closeAlertsDrawer();
+  if(d.k === 'weekly'){ goView('weekly'); setTimeout(openWeeklyModal, 120); return; }
+  if(d.k === 'diary'){ goView('workDiary'); return; }
+  if(d.k === 'coverage'){
+    if(d.ck === 'paper') return goToItem('paper', d.id, d.sid);
+    if(d.ck === 'batch') return openBatchCoverage_(d.id, d.sid);
+    return openSectionFor_('samples', d.sid, 'batches');
+  }
+  goToItem(d.type, d.id, d.sid);
+}
+
+/* ======================= AN ANALYSIS STARTS FROM RESULTS =======================
+   The analysis form opens with the scholar's characterization runs that
+   have results in, grouped by batch — what there is to analyse. Runs still
+   waiting are folded away beneath. Ticking a run selects its batch and the
+   papers that batch feeds, and suggests a title if none is written; all of
+   that can still be changed by hand. */
+function analysisRunPickerHtml_(studentId, linked){
+  linked = linked || [];
+  const mine = (state.samples || []).filter(s => s.studentId === studentId);
+  if(!mine.length) return '';
+  const ready = mine.filter(s => s.resultsReceivedDate || linked.includes(s.id))
+    .sort((a, b) => (b.resultsReceivedDate || '').localeCompare(a.resultsReceivedDate || ''));
+  const waiting = mine.filter(s => !s.resultsReceivedDate && !linked.includes(s.id));
+  const groups = [];
+  ready.forEach(s => {
+    const b = batchesOfRun_(s)[0];
+    const key = b ? b.id : '';
+    let g = groups.find(x => x.key === key);
+    if(!g){ g = { key, label: b ? (b.itemName || b.title || '') : 'Not linked to a batch', runs: [] }; groups.push(g); }
+    g.runs.push(s);
+  });
+  groups.sort((a, b) => (a.key === '') - (b.key === ''));
+  const short = d => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day:'numeric', month:'short' });
+  const row = s => `
+    <label class="cv-rp"><input type="checkbox" class="anRunPick" id="anRun_${escapeHtml(s.id)}" value="${escapeHtml(s.id)}" ${linked.includes(s.id) ? 'checked' : ''} onchange="analysisRunsChanged_()">
+      <span><b>${escapeHtml(s.technique || '')}</b> \u00b7 ${escapeHtml(s.sampleName || '')} <span class="cv-rp-meta">${s.resultsReceivedDate ? 'results ' + short(s.resultsReceivedDate) : 'waiting for results'}</span></span></label>`;
+  return `
+    <label class="field-label">Which characterization results does this analyse?</label>
+    <div class="cv-runpick">
+      ${groups.length ? groups.map(g => `<div class="cv-rp-group">${escapeHtml(g.label)}</div>${g.runs.map(row).join('')}`).join('')
+        : '<div class="entry-meta">No results are in yet. Mark results received on a characterization run, and it appears here.</div>'}
+      ${waiting.length ? `<details class="cv-rp-wait"><summary>Still waiting for results (${waiting.length})</summary>${waiting.map(row).join('')}</details>` : ''}
+    </div>`;
+}
+function readAnalysisRuns_(){
+  return [...document.querySelectorAll('.anRunPick')].filter(b => b.checked).map(b => b.value);
+}
+function analysisRunsChanged_(){
+  const runs = readAnalysisRuns_().map(id => (state.samples || []).find(s => s.id === id)).filter(Boolean);
+  const batches = uniqById_(runs.flatMap(batchesOfRun_));
+  const papers = [...new Set(batches.flatMap(paperIdsOfBatch_))];
+  const pick = (id, vals) => {
+    const el = document.getElementById(id);
+    if(el) [...el.options].forEach(o => { if(vals.includes(o.value)) o.selected = true; });
+  };
+  pick('f_anFab', batches.map(b => b.id));
+  pick('f_anPapers', papers);
+  const t = document.getElementById('f_anTitle');
+  if(t && !t.value.trim() && runs.length){
+    const techs = [...new Set(runs.map(r => r.technique).filter(Boolean))];
+    const where = batches.map(b => b.itemName || b.title).filter(Boolean).join(', ') || runs[0].sampleName || '';
+    t.value = techs.join(', ') + (where ? ' \u2014 ' + where : '');
+  }
+}
+
+/* ======================= A DATE FOR EACH TECHNIQUE =======================
+   The batch's needed-by date is the default. Each ticked technique can have
+   its own date as well — XRD this week, cycling next month — kept on the
+   batch as { technique: date }, and written only when one is given. */
+let techDueBase_ = {};
+function sortedEntries_(o){ return Object.keys(o).sort().map(k => [k, o[k]]); }
+function techDueOf_(batch, technique){
+  return ((batch.plannedDueDates || {})[technique]) || batch.characterizationDueDate || '';
+}
+function techDueFieldsHtml_(planned, dueMap){
+  techDueBase_ = Object.assign({}, dueMap || {});
+  return `<div id="techDueList" class="cv-duelist">${techDueRowsHtml_(planned, techDueBase_)}</div>`;
+}
+function techDueRowsHtml_(techs, dueMap){
+  if(!techs.length) return '';
+  return `<div class="cv-due-head">Each technique\u2019s own date, if it differs (optional)</div>`
+    + techs.map((t, i) => `<label class="cv-due-row"><span>${escapeHtml(t)}</span><input type="date" class="text-input techDue" id="td_${i}" data-tech="${escapeHtml(t)}" value="${escapeHtml(dueMap[t] || '')}"></label>`).join('');
+}
+// Redrawn as techniques are ticked, keeping every date already typed.
+function refreshTechDue_(){
+  const box = document.getElementById('techDueList');
+  if(!box) return;
+  [...document.querySelectorAll('.techDue')].forEach(el => {
+    if(el.value) techDueBase_[el.dataset.tech] = el.value; else delete techDueBase_[el.dataset.tech];
+  });
+  box.innerHTML = techDueRowsHtml_(readTechniquePicks_(), techDueBase_);
+}
+function readTechDues_(){
+  const picked = readTechniquePicks_();
+  const out = {};
+  [...document.querySelectorAll('.techDue')].forEach(el => {
+    if(el.value && picked.includes(el.dataset.tech)) out[el.dataset.tech] = el.value;
+  });
+  return out;
+}
+
+/* ======================= FORM PIECES: CHIPS, THE WEEK, THE DIARY DAYS =======================
+   Tap-to-select chips stand in for the multi-select lists that needed
+   Ctrl-click. Each set sits over a hidden <select multiple> with the same id
+   the form always had, so saving, drafts and rebuilding for another scholar
+   read exactly what they read before; the chips only change how it is chosen. */
+function chipSelectHtml_(id, label, options, selected){
+  selected = selected || [];
+  if(!options.length) return '';
+  return `
+    <div class="wf-chipset">
+      <div class="wf-chipset-l">${escapeHtml(label)}</div>
+      <select id="${id}" multiple hidden>${options.map(o => `<option value="${escapeHtml(o.value)}" ${selected.includes(o.value) ? 'selected' : ''}>${escapeHtml(o.label)}</option>`).join('')}</select>
+      <div class="wf-chips">${options.map(o => {
+        const on = selected.includes(o.value);
+        return `<button type="button" class="wf-chip${on ? ' on' : ''}" aria-pressed="${on}" data-for="${id}" data-v="${escapeHtml(o.value)}" onclick="toggleChip_(this)">${escapeHtml(o.label)}${o.sub ? `<small>${escapeHtml(o.sub)}</small>` : ''}</button>`;
+      }).join('')}</div>
+    </div>`;
+}
+function sampleBatchPicked_(){
+  const sel = document.getElementById('f_sampleFab'), name = document.getElementById('f_sampleName');
+  if(!sel || !name || name.value.trim()) return;
+  const b = (state.fabricationItems || []).find(f => f.id === ([...sel.selectedOptions][0] || {}).value);
+  if(b && b.itemName) name.value = b.itemName;
+}
+function toggleChip_(el){
+  const sel = document.getElementById(el.dataset.for);
+  const o = sel && [...sel.options].find(x => x.value === el.dataset.v);
+  if(!o) return;
+  o.selected = !o.selected;
+  el.classList.toggle('on', o.selected);
+  el.setAttribute('aria-pressed', String(o.selected));
+  sel.dispatchEvent(new Event('change'));
+  if(el.dataset.for === 'f_sampleFab') sampleBatchPicked_();
+}
+// After anything sets the hidden lists directly — a prefill, a restored
+// draft, a rebuild for another scholar — the chips are brought into line.
+function syncChips_(){
+  document.querySelectorAll('.wf-chip').forEach(c => {
+    const sel = document.getElementById(c.dataset.for);
+    const o = sel && [...sel.options].find(x => x.value === c.dataset.v);
+    if(!o) return;
+    c.classList.toggle('on', o.selected);
+    c.setAttribute('aria-pressed', String(o.selected));
+  });
+}
+
+// The week at the top of the weekly form: its range, ‹ › to move a week,
+// any day picked to jump, and six day tiles Monday to Saturday.
+function weekPickerHtml_(inputId, value, snapNow){
+  const monday = weekMondayOf_(value) || getMondayStr();
+  return `
+    <div class="wf-week" id="${inputId}_box">
+      <div class="wf-week-top">
+        <button type="button" class="wf-step" aria-label="Previous week" onclick="stepWeekField_('${inputId}', -1)">\u2039</button>
+        <div class="wf-week-range" id="${inputId}_span">${weekRangeLabel_(monday)}</div>
+        <button type="button" class="wf-step" aria-label="Next week" onclick="stepWeekField_('${inputId}', 1)">\u203a</button>
+        <label class="wf-week-jump" title="Pick any day in the week"><span>Change</span>
+          <input type="date" id="${inputId}" value="${escapeHtml(snapNow ? monday : value)}" onchange="snapWeekField_(this)"></label>
+      </div>
+      <div class="wf-days" id="${inputId}_days">${weekDaysHtml_(monday)}</div>
+    </div>`;
+}
+function weekDaysHtml_(monday){
+  const today = todayStr();
+  return [0,1,2,3,4,5].map(i => {
+    const d = shiftDate(monday, i);
+    const dt = new Date(d + 'T00:00:00');
+    return `<div class="wf-day${d === today ? ' today' : ''}${d < today ? ' past' : ''}"><span>${dt.toLocaleDateString('en-GB', { weekday:'short' })}</span><b>${dt.getDate()}</b></div>`;
+  }).join('');
+}
+function stepWeekField_(inputId, n){
+  const el = document.getElementById(inputId);
+  if(!el) return;
+  el.value = shiftDate(weekMondayOf_(el.value) || getMondayStr(), 7 * n);
+  snapWeekField_(el);
+}
+
+// The last seven days at the top of the diary form, each marked written or
+// not, so the gap to fill is the first thing seen. Sunday is a rest day: it
+// is only marked if something was written.
+function diaryDayStripHtml_(studentId, chosen){
+  const written = new Set((state.workDiary || []).filter(e => e.studentId === studentId).map(e => e.date));
+  const today = todayStr();
+  return `<div class="wf-dayrow" role="group" aria-label="Pick a day">${[6,5,4,3,2,1,0].map(back => {
+    const d = shiftDate(today, -back);
+    const dt = new Date(d + 'T00:00:00');
+    const sunday = dt.getDay() === 0;
+    const mark = written.has(d) ? 'done' : (sunday || !studentId ? '' : 'gap');
+    return `<button type="button" class="wf-dtile ${mark}${d === chosen ? ' on' : ''}" data-date="${d}" onclick="pickDiaryDay_(this)" aria-pressed="${d === chosen}" title="${written.has(d) ? 'Already written \u2014 you can add another note' : (sunday ? 'Sunday' : 'Nothing written yet')}">
+      <span>${d === today ? 'Today' : dt.toLocaleDateString('en-GB', { weekday:'short' })}</span><b>${dt.getDate()}</b><i></i></button>`;
+  }).join('')}</div>`;
+}
+function pickDiaryDay_(el){
+  const f = document.getElementById('f_diaryDate');
+  if(f) f.value = el.dataset.date;
+  markDiaryDay_();
+}
+function markDiaryDay_(){
+  const f = document.getElementById('f_diaryDate');
+  document.querySelectorAll('.wf-dtile').forEach(t => {
+    const on = !!f && t.dataset.date === f.value;
+    t.classList.toggle('on', on);
+    t.setAttribute('aria-pressed', String(on));
+  });
+}
+// A quick start adds a labelled line and puts the cursor after it.
+function diaryStart_(el){
+  const ta = document.getElementById('f_diaryText');
+  if(!ta) return;
+  const head = el.dataset.start + ': ';
+  ta.value = ta.value.replace(/\s*$/, '') + (ta.value.trim() ? '\n' : '') + head;
+  ta.focus();
+  ta.setSelectionRange(ta.value.length, ta.value.length);
+}
+const DIARY_STARTS = ['Synthesis', 'Characterization', 'Analysis', 'Reading', 'Writing', 'Meeting'];
+
+/* ======================= WORK PLAN → LAB WORK → CHARACTERIZATION =======================
+   A batch is started from its work plan, and a run from its batch, so each
+   form opens already knowing where the new record belongs. */
+function addBatchToPlan_(planId){
+  const pr = (state.proposals || []).find(x => x.id === planId);
+  if(!pr || !canActOnBatch_(pr)) return;
+  openFabricationModal({ studentId: pr.studentId, linkedProposalIds: [pr.id] });
+}
+function addRunToBatch_(fabId){
+  const b = (state.fabricationItems || []).find(x => x.id === fabId);
+  if(!b || !canActOnBatch_(b)) return;
+  openSampleModal({ studentId: b.studentId, fabId: b.id, sampleName: b.itemName || '' });
+}
+function refreshWeekLabels_(el){
+  const monday = weekMondayOf_(el.value);
+  const span = document.getElementById(el.id + '_span');
+  if(span) span.textContent = weekRangeLabel_(monday);
+  const days = document.getElementById(el.id + '_days');
+  if(days) days.innerHTML = weekDaysHtml_(monday);
+}
+function syncFormDecor_(){
+  syncChips_();
+  markDiaryDay_();
+  document.querySelectorAll('.wf-week input[type="date"]').forEach(el => { if(el.value) refreshWeekLabels_(el); });
+}
+
 function viewSamples(){
   const tab = samplesTab_();
   const fullList = scopedList(state.samples);
@@ -12962,6 +13540,12 @@ function openSampleModal(prefill){
   const myFabItems = state.fabricationItems.filter(it=>it.studentId===studentIdForLinks);
   showModal('Characterization', `
     ${ownerPickerFieldHtml_()}
+    <div class="wf-lead">
+      <div class="wf-lead-q">Which batch is this from?</div>
+      ${myFabItems.length
+        ? chipSelectHtml_('f_sampleFab', '', myFabItems.map(it => ({ value: it.id, label: it.itemName || it.title || '', sub: it.itemName && it.title ? it.title : '' })), [])
+        : `<div class="entry-meta">${studentIdForLinks ? 'No Lab Work batch yet. Add the batch first so this run counts towards it.' : 'Choose the scholar first to see their batches.'}</div>`}
+    </div>
     <label class="field-label">Sample name / ID</label>
     <input class="text-input" id="f_sampleName" placeholder="e.g. Batch-3-Annealed">
     <div class="two-col">
@@ -12980,13 +13564,6 @@ function openSampleModal(prefill){
         <input type="date" class="text-input" id="f_expectedDate">
       </div>
     </div>
-    ${myFabItems.length>0 ? `
-      <label class="field-label">Sample code(s) being characterized (optional)</label>
-      <select class="text-input" id="f_sampleFab" multiple size="${Math.min(5, Math.max(3, myFabItems.length))}">
-        ${myFabItems.map(it=>`<option value="${it.id}">${escapeHtml(fabricationLabel(it))}</option>`).join('')}
-      </select>
-      <div class="view-sub" style="margin-top:4px;">Hold Ctrl (or ⌘ on Mac) to select more than one.</div>
-    ` : ''}
     <label class="field-label">Notes (optional)</label>
     <textarea class="text-input" id="f_sampleNotes" rows="3" placeholder="Any special conditions or instructions"></textarea>
   `, submitSample);
@@ -13010,6 +13587,7 @@ function applyFormPrefill_(values){
       el.value = v;
     }
   });
+  syncFormDecor_();
 }
 async function submitSample(){
   const sampleName = document.getElementById('f_sampleName').value.trim();
@@ -13313,16 +13891,11 @@ function analysisFormFields(a){
   const linkedFab = a.linkedFabricationIds || [];
   const linkedPapers = a.linkedPaperIds || [];
   return `
+    ${analysisRunPickerHtml_(studentId, linkedSamples)}
     <label class="field-label">Title</label>
     <input class="text-input" id="f_anTitle" value="${escapeHtml(a.title||'')}" placeholder="e.g. XRD Rietveld refinement for batch 3">
     <label class="field-label">Target date (optional)</label>
     <input type="date" class="text-input" id="f_anTargetDate" value="${a.targetDate||''}">
-    ${mySamples.length>0 ? `
-      <label class="field-label">Characterization run(s) this analyzes (optional)</label>
-      <select class="text-input" id="f_anSamples" multiple size="${Math.min(4, Math.max(2, mySamples.length))}">
-        ${mySamples.map(s=>`<option value="${s.id}" ${linkedSamples.includes(s.id)?'selected':''}>${escapeHtml(s.sampleName)} — ${escapeHtml(s.technique)}</option>`).join('')}
-      </select>
-    ` : ''}
     ${myFab.length>0 ? `
       <label class="field-label">Sample code(s) involved (optional)</label>
       <select class="text-input" id="f_anFab" multiple size="${Math.min(4, Math.max(2, myFab.length))}">
@@ -13371,14 +13944,13 @@ async function submitAnalysis(){
   if(!title){ alert('Please add a title.'); return; }
   const studentId = resolveCreateStudentId_();
   if(!studentId){ alert('Add a research scholar first.'); return; }
-  const samplesSelect = document.getElementById('f_anSamples');
   const fabSelect = document.getElementById('f_anFab');
   const papersSelect = document.getElementById('f_anPapers');
   const thesisSelect = document.getElementById('f_anThesis');
   const newAnalysis = {
     id: uid('an'), studentId, title,
     targetDate: document.getElementById('f_anTargetDate').value,
-    linkedSampleIds: samplesSelect ? Array.from(samplesSelect.selectedOptions).map(el=>el.value) : [],
+    linkedSampleIds: readAnalysisRuns_(),
     linkedFabricationIds: fabSelect ? Array.from(fabSelect.selectedOptions).map(el=>el.value) : [],
     linkedPaperIds: papersSelect ? Array.from(papersSelect.selectedOptions).map(el=>el.value) : [],
     linkedThesisId: thesisSelect ? (thesisSelect.value || null) : null,
@@ -13405,7 +13977,6 @@ async function submitEditAnalysis(id){
   const a = state.resultsAnalysis.find(x=>x.id===id);
   const title = document.getElementById('f_anTitle').value.trim();
   if(!title){ alert('Please add a title.'); return; }
-  const samplesSelect = document.getElementById('f_anSamples');
   const fabSelect = document.getElementById('f_anFab');
   const papersSelect = document.getElementById('f_anPapers');
   const thesisSelect = document.getElementById('f_anThesis');
@@ -13416,7 +13987,7 @@ async function submitEditAnalysis(id){
     a.targetDateHistory.push({ from: a.targetDate || null, to: newAnTargetDate, changedBy: state.identity.name, changedAt: todayStr(), label: targetDateChangeLabel(a.targetDateHistory.length) });
   }
   a.targetDate = newAnTargetDate;
-  a.linkedSampleIds = samplesSelect ? Array.from(samplesSelect.selectedOptions).map(el=>el.value) : (a.linkedSampleIds||[]);
+  a.linkedSampleIds = document.querySelector('.anRunPick') ? readAnalysisRuns_() : (a.linkedSampleIds||[]);
   a.linkedFabricationIds = fabSelect ? Array.from(fabSelect.selectedOptions).map(el=>el.value) : (a.linkedFabricationIds||[]);
   a.linkedPaperIds = papersSelect ? Array.from(papersSelect.selectedOptions).map(el=>el.value) : (a.linkedPaperIds||[]);
   a.linkedThesisId = thesisSelect ? (thesisSelect.value || null) : a.linkedThesisId;
@@ -13704,7 +14275,7 @@ function openConsolidatedWeeklyModal(paperId){
   }
 
   const bodyText = linked.map(w =>
-    `Week of ${fmtDate(w.weekStart)}\n${w.workDone}`
+    `Week ${weekRangeLabel_(w.weekStart)}\n${w.workDone}`
   ).join('\n\n');
 
   showModal(`Consolidated updates — ${p.title}`, `
@@ -13712,7 +14283,7 @@ function openConsolidatedWeeklyModal(paperId){
     <div style="display:flex; flex-direction:column; gap:10px;">
       ${linked.map(w=>`
         <div style="border:1px solid var(--border); border-radius:7px; padding:11px 14px;">
-          <div style="font-weight:600; font-size:13px; margin-bottom:4px;">Week of ${fmtDate(w.weekStart)}</div>
+          <div style="font-weight:600; font-size:13px; margin-bottom:4px;">Week ${weekRangeLabel_(w.weekStart)}</div>
           <div style="font-size:13.5px; line-height:1.55; color:var(--ink);">${nl2br(w.workDone)}</div>
         </div>
       `).join('')}
@@ -14324,6 +14895,7 @@ function meetingCard(m, i, total){
         <span class="stamp ${st.cls}">${st.label}</span>
       </div>
       ${m.agenda ? `<div class="entry-block"><span class="lbl">Agenda / discussion points</span>${nl2br(m.agenda)}</div>` : ''}
+      ${meetingWorkHtml_(m)}
       ${m.outcomeNotes ? `<div class="comment-box"><span class="lbl">${m.status==='cancelled'?'Reason':'Outcome summary'}</span><div class="comment-existing">${nl2br(m.outcomeNotes)}</div></div>` : ''}
       ${(m.status!=='proposed') ? `
         <div class="entry-block" style="margin-top:10px;">
@@ -14391,15 +14963,15 @@ function openMeetingModal(){
     ${canPickOthers && everyone.length>0 ? `
       <label class="field-label">Who is this meeting for?</label>
       <div style="display:flex; flex-direction:column; gap:7px; margin-bottom:6px;">
-        <label class="rem-mode"><input type="radio" name="meetWho" value="all" checked onchange="toggleMeetWhoPicker_()">
+        <label class="rem-mode"><input type="radio" name="meetWho" value="all" checked onchange="toggleMeetWhoPicker_(); refreshMeetWork_()">
           <span><b>Everyone</b> — all ${everyone.length} active member${everyone.length===1?'':'s'} of the group. Each one gets the invitation and sees it on their own calendar.</span></label>
-        <label class="rem-mode"><input type="radio" name="meetWho" value="some" onchange="toggleMeetWhoPicker_()">
+        <label class="rem-mode"><input type="radio" name="meetWho" value="some" onchange="toggleMeetWhoPicker_(); refreshMeetWork_()">
           <span><b>Selected people</b> — choose who should be in it.</span></label>
       </div>
       <div id="meetWhoPicker" style="display:none; flex-direction:column; gap:6px; max-height:190px; overflow-y:auto; border:1px solid var(--border-strong); border-radius:7px; padding:10px 12px; margin-bottom:6px;">
         ${everyone.map(x=>`
           <label style="display:flex; align-items:center; gap:8px; font-size:13.5px; font-weight:400; text-transform:none; letter-spacing:0; cursor:pointer;">
-            <input type="checkbox" class="f_meetWho" value="${x.id}"> ${escapeHtml(x.name)}${x.studentType==='project'?' (Project Student)':''}
+            <input type="checkbox" class="f_meetWho" value="${x.id}" onchange="refreshMeetWork_()"> ${escapeHtml(x.name)}${x.studentType==='project'?' (Project Student)':''}
           </label>`).join('')}
       </div>
     ` : ''}
@@ -14419,7 +14991,8 @@ function openMeetingModal(){
     </div>
     <label class="field-label">Agenda / discussion points (optional)</label>
     <textarea class="text-input" id="f_meetAgenda" rows="4" placeholder="What do you want to cover or discuss?"></textarea>
-    ${linkPickerHtml_('', 'What is this meeting about? (optional)')}
+    <label class="field-label">What will you discuss? (optional)</label>
+    <div class="mw-box" id="meetWorkPicker">${meetingWorkPickerHtml_(canPickOthers ? [] : [state.identity.id], [])}</div>
   `, submitMeeting);
 }
 function toggleMeetWhoPicker_(){
@@ -14453,7 +15026,7 @@ async function submitMeeting(){
   const invitedStudentIds = attendees.filter(id => id !== studentId);
   const caller = reviewerIdentity(null);
   state.meetings.push({
-    id: uid('mtg'), studentId, invitedStudentIds, type, title, plannedDate, startTime, endTime, agenda, linkedTo: readLinkField_(), outcomeNotes:'', minutes:[],
+    id: uid('mtg'), studentId, invitedStudentIds, type, title, plannedDate, startTime, endTime, agenda, linkedTo: readMeetWork_()[0] || '', ...(readMeetWork_().length > 1 ? { alsoLinkedTo: readMeetWork_().slice(1) } : {}), outcomeNotes:'', minutes:[],
     status: isSupervisorLike() ? 'confirmed' : 'proposed',
     // Who called it. Invitees need to know this, and until now nothing recorded it.
     calledByName: state.identity.name, calledByRole: caller.roleLabel, calledById: state.identity.id || '',
@@ -14530,7 +15103,9 @@ function openEditMeetingModal(id){
     <input class="text-input" id="f_editMeetTitle" value="${escapeHtml(m.title)}">
     <label class="field-label">Agenda / discussion points (optional)</label>
     <textarea class="text-input" id="f_editMeetAgenda" rows="4">${escapeHtml(m.agenda||'')}</textarea>
-    <div class="view-sub" style="margin-top:8px;">This only fixes the wording — it doesn't change the date, time, or who's invited.</div>
+    <label class="field-label">What will you discuss? (optional)</label>
+    <div class="mw-box" id="meetWorkPicker">${meetingWorkPickerHtml_([m.studentId, ...(m.invitedStudentIds || [])].filter(Boolean), meetingKeys_(m))}</div>
+    <div class="view-sub" style="margin-top:8px;">This doesn't change the date, time, or who's invited.</div>
   `, ()=>submitEditMeetingDetails(id));
 }
 async function submitEditMeetingDetails(id){
@@ -14541,6 +15116,7 @@ async function submitEditMeetingDetails(id){
   m.type = document.getElementById('f_editMeetType').value;
   m.title = title;
   m.agenda = document.getElementById('f_editMeetAgenda').value.trim();
+  if(document.getElementById('meetWorkPicker')) applyMeetWork_(m, readMeetWork_());
   m.lastUpdate = todayStr();
   await saveCollection('meetings', state.meetings);
   logStaffEdit_(m, title, 'meeting');
@@ -14901,7 +15477,7 @@ const REPORT_SECTIONS = {
 // single generic table and CSV export can both work from.
 function normalizeReportRow(sectionKey, item){
   switch(sectionKey){
-    case 'weekly': return { title:`Week of ${fmtDate(item.weekStart)}`, status:item.status, date:item.weekStart, detail:item.workDone||'' };
+    case 'weekly': return { title:`Week ${weekRangeLabel_(item.weekStart)}`, status:item.status, date:item.weekStart, detail:item.workDone||'' };
     case 'fabrication': return { title:fabricationLabel(item), status:item.approvalStatus, date:item.startDate||item.lastUpdate||'', detail:(FABRICATION_STAGES[item.stage]||{}).label||'' };
     case 'samples': return { title:item.sampleName, status:item.approvalStatus, date:item.submittedDate, detail:item.technique||'' };
     case 'resultsAnalysis': return { title:item.title, status:item.approvalStatus, date:item.targetDate||item.lastUpdate||'', detail:(ANALYSIS_STATUSES[item.status]||{}).label||'' };
@@ -15208,7 +15784,7 @@ function renderPaperReportHtml(data){
         <h3 class="report-section-title">Consolidated Weekly Updates</h3>
         ${data.weekly.length===0 ? `<p class="report-empty">No weekly plans have been linked to this paper yet.</p>` : data.weekly.map(w=>`
           <div class="report-entry">
-            <div class="report-entry-head"><b>Week of ${fmtDate(w.weekStart)}</b></div>
+            <div class="report-entry-head"><b>Week ${weekRangeLabel_(w.weekStart)}</b></div>
             <p>${nl2br(w.workDone) || '—'}</p>
           </div>
         `).join('')}
@@ -15261,7 +15837,7 @@ function renderStudentReportSection(s){
 
       ${reportSectionBlock_('Weekly Plan Log', s.weekly.length, s.weekly.map(w=>`
         <div class="report-entry">
-          <div class="report-entry-head"><b>Week of ${fmtDate(w.weekStart)}</b><span>${weeklyStatusLabel[w.status]||w.status}</span></div>
+          <div class="report-entry-head"><b>Week ${weekRangeLabel_(w.weekStart)}</b><span>${weeklyStatusLabel[w.status]||w.status}</span></div>
           <p><b>Work done:</b> ${nl2br(w.workDone) || '—'}</p>
           <p><b>Plan for next week:</b> ${nl2br(w.planNext) || '—'}</p>
           ${w.challenges ? `<p><b>Challenges:</b> ${nl2br(w.challenges)}</p>` : ''}
@@ -15403,7 +15979,7 @@ function downloadReportText(){
     out += `\n-- Weekly Plan Log --\n`;
     if(s.weekly.length===0) out += `(none logged for this period)\n`;
     s.weekly.forEach(w=>{
-      out += `[Week of ${fmtDate(w.weekStart)}] Status: ${w.status}\nWork done: ${w.workDone}\nPlan for next week: ${w.planNext}\n`;
+      out += `[Week ${weekRangeLabel_(w.weekStart)}] Status: ${w.status}\nWork done: ${w.workDone}\nPlan for next week: ${w.planNext}\n`;
       if(w.challenges) out += `Challenges: ${w.challenges}\n`;
       if(w.supervisorComment) out += `Supervisor feedback: ${w.supervisorComment}\n`;
       out += `\n`;
@@ -15486,7 +16062,7 @@ function downloadPaperReportText(data){
 
   out += `\n-- Consolidated Weekly Updates --\n`;
   if(data.weekly.length===0) out += `(no weekly plans linked to this paper yet)\n`;
-  data.weekly.forEach(w=>{ out += `[Week of ${fmtDate(w.weekStart)}]\n${w.workDone}\n\n`; });
+  data.weekly.forEach(w=>{ out += `[Week ${weekRangeLabel_(w.weekStart)}]\n${w.workDone}\n\n`; });
 
   out += `\n-- Lab Work Linked to This Paper --\n`;
   if(data.fabrication.length===0) out += `(none linked)\n`;
@@ -15552,7 +16128,7 @@ function downloadReportCsv(){
     rows = [];
     const p = data.paper;
     if(p) rows.push(['Paper', p.title, p.stage, p.lastUpdate?fmtDate(p.lastUpdate):'', p.targetJournal||'']);
-    data.weekly.forEach(w => rows.push(['Weekly Plan', `Week of ${fmtDate(w.weekStart)}`, w.status, fmtDate(w.weekStart), (w.workDone||'').slice(0,300)]));
+    data.weekly.forEach(w => rows.push(['Weekly Plan', `Week ${weekRangeLabel_(w.weekStart)}`, w.status, fmtDate(w.weekStart), (w.workDone||'').slice(0,300)]));
     data.fabrication.forEach(it => rows.push(['Lab Work', fabricationLabel(it), it.approvalStatus, it.startDate?fmtDate(it.startDate):'', (FABRICATION_STAGES[it.stage]||{}).label||'']));
     (data.analysis||[]).forEach(a => rows.push(['Results Analysis', a.title, a.approvalStatus, a.targetDate?fmtDate(a.targetDate):'', (ANALYSIS_STATUSES[a.status]||{}).label||'']));
     data.thesisLinks.forEach(t => rows.push(['Thesis Chapter', `${t.thesisTitle} — ${t.chapterTitle}`, t.status, '', '']));
@@ -15563,7 +16139,7 @@ function downloadReportCsv(){
     rows = [];
     data.students.forEach(s => {
       s.instructions.forEach(ins => rows.push([s.name, 'Instruction', `Logged ${fmtDate(ins.date)}`, ins.done?'Done':'Open', ins.date?fmtDate(ins.date):'', (ins.text||'').slice(0,300)]));
-      s.weekly.forEach(w => rows.push([s.name, 'Weekly Plan', `Week of ${fmtDate(w.weekStart)}`, w.status, fmtDate(w.weekStart), (w.workDone||'').slice(0,300)]));
+      s.weekly.forEach(w => rows.push([s.name, 'Weekly Plan', `Week ${weekRangeLabel_(w.weekStart)}`, w.status, fmtDate(w.weekStart), (w.workDone||'').slice(0,300)]));
       s.samples.forEach(sm => rows.push([s.name, 'Characterization', sm.sampleName, sm.approvalStatus, sm.submittedDate?fmtDate(sm.submittedDate):'', sm.technique||'']));
       s.papers.forEach(p => rows.push([s.name, 'Paper Pipeline', p.title, p.stage, p.lastUpdate?fmtDate(p.lastUpdate):'', p.targetJournal||'']));
       s.meetings.forEach(m => rows.push([s.name, 'Meeting', m.title, m.status, m.plannedDate?fmtDate(m.plannedDate):'', m.type||'']));
@@ -15690,6 +16266,7 @@ function restoreDraftInto_(key){
       if(el.type==='checkbox' || el.type==='radio'){ if(el.checked !== val){ el.checked = val; restored = true; } }
       else if(el.value !== val){ el.value = val; restored = true; }
     });
+    if(restored) syncFormDecor_();
     const status = document.getElementById('draftStatus');
     if(status && restored) status.textContent = 'Unsaved draft restored';
   }catch(e){ /* malformed draft — just start fresh */ }
