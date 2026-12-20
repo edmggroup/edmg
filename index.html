@@ -9,7 +9,7 @@
      decide whether to offer "Update now". Bump it on every deployment; if it's
      ever left unchanged, no banner appears and the app simply updates silently
      on the next open, exactly as it did before this existed. -->
-<meta name="app-build" content="2026-12-20-1">
+<meta name="app-build" content="2026-12-20-3">
 <!-- The version people see. This and app-build above are the only two
      places either value is written; everything on screen reads them. -->
 <meta name="app-version" content="1.12">
@@ -501,7 +501,7 @@
 
   .cv-two{ display:flex; flex-direction:column; gap:7px; margin-bottom:2px; }
   .cv-line{ display:flex; align-items:center; gap:10px; }
-  .cv-lbl{ flex:0 0 52px; font-size:11.5px; color:var(--ink-faint); }
+  .cv-lbl{ flex:0 0 86px; font-size:11.5px; color:var(--ink-faint); }
   .cv-line .cv-track{ width:216px; }
   .cv-steps{ display:flex; gap:3px; width:216px; flex-shrink:0; }
   .cv-steps i{ flex:1; height:7px; border-radius:2px; background:var(--neutral-wash); }
@@ -521,6 +521,88 @@
     background:var(--bg); cursor:pointer; }
   .cv-strip:hover{ background:var(--navy-wash); }
   .cv-strip > .lbl{ font-size:12.5px; font-weight:600; color:var(--ink-soft); flex-shrink:0; }
+
+  /* The chain: work plan → batches → runs → analyses → paper, on every card
+     that sits in it. Each step is lit in its own section's colour once it
+     has something; the card's own step is shaded; a lit step opens. */
+  .cv-chain{ display:flex; margin:0 0 12px; border:1px solid var(--border); border-radius:10px; background:var(--surface); }
+  .cv-link{ position:relative; flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:1px; appearance:none; margin:0;
+    font:inherit; text-align:left; color:var(--ink); background:none; border:none; border-top:3px solid var(--border);
+    padding:7px 10px 8px 14px; }
+  .cv-link:first-child{ border-top-left-radius:9px; border-bottom-left-radius:9px; padding-left:11px; }
+  .cv-link:last-child{ border-top-right-radius:9px; border-bottom-right-radius:9px; }
+  .cv-link.on, .cv-link.here{ border-top-color:var(--c); }
+  .cv-link.here{ background:var(--bg); }
+  /* the arrow between steps */
+  .cv-link + .cv-link::before{ content:''; position:absolute; left:-5px; top:calc(50% - 6px); width:9px; height:9px; z-index:1;
+    border-top:1px solid var(--border-strong); border-right:1px solid var(--border-strong); background:var(--surface); transform:rotate(45deg); }
+  .cv-link.here + .cv-link::before{ background:var(--bg); }
+  button.cv-link{ cursor:pointer; }
+  button.cv-link:hover{ background:var(--navy-wash); }
+  button.cv-link:focus-visible{ outline:2px solid var(--navy); outline-offset:-2px; }
+  .cv-link-n{ font-size:15px; font-weight:650; line-height:1.25; font-variant-numeric:tabular-nums; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cv-link.here .cv-link-n{ font-size:13.5px; }
+  .cv-link-l{ font-size:11.5px; color:var(--ink-faint); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .cv-link.off .cv-link-n{ color:var(--ink-faint); font-weight:500; }
+  .cv-link .cv-sm{ display:none; }
+
+  .cv-sec{ display:block; font-size:13px; font-weight:600; color:var(--ink); }
+  .cv-late{ color:var(--danger); font-weight:600; }
+  .cv-aside{ display:inline-block; margin-left:6px; padding:0 6px; border-radius:4px; background:var(--warning-wash); color:var(--ink-soft); font-size:11px; }
+  .cv-target{ font-size:12.5px; color:var(--ink-soft); margin:-4px 0 10px; padding-left:14px; }
+  .cv-target b{ color:var(--ink); }
+  .cv-target.late{ color:var(--danger); }
+  .cv-target.late b{ color:var(--danger); }
+
+  .cv-pair{ flex:1; min-width:0; display:grid; grid-template-columns:auto 1fr; align-items:center; gap:5px 8px; font-size:11px; color:var(--ink-faint); }
+  .cv-pair .cv-track, .cv-pair .cv-steps{ width:auto; }
+  .cv-steps.sm i{ height:6px; }
+
+  /* what a paper could draw on but does not yet */
+  .cv-offer{ margin-top:10px; padding:8px 12px 4px; border:1px dashed var(--border-strong); border-radius:8px; }
+  .cv-offer-head{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:12px; color:var(--ink-faint); padding-bottom:2px; }
+  .cv-ev.ghost{ cursor:default; }
+  .cv-ev.ghost .cv-what{ color:var(--ink-soft); }
+  .cv-ev.ghost:hover .cv-what{ text-decoration:none; }
+  .cv-ev.ghost .cv-track{ opacity:.6; }
+
+  /* links: a raw-results file, a figure, a working folder */
+  .cv-links{ display:flex; flex-wrap:wrap; gap:5px; margin-top:5px; }
+  .cv-linkchip{ display:inline-flex; align-items:center; gap:3px; padding:3px 8px; border-radius:5px; font-size:11.5px; line-height:1.3;
+    color:var(--navy); background:var(--navy-wash); text-decoration:none; white-space:nowrap; }
+  a.cv-linkchip:hover{ text-decoration:underline; }
+  a.cv-linkchip:focus-visible{ outline:2px solid var(--navy); outline-offset:1px; }
+  .cv-linkchip.plain{ color:var(--ink-soft); background:var(--neutral-wash); white-space:normal; }
+  .cv-files{ display:flex; align-items:center; flex-wrap:wrap; gap:8px; margin-top:4px; }
+  .cv-files .cv-links{ margin-top:0; }
+
+  /* the analysis: its result, where it is used, what it came from */
+  .cv-key-result{ display:block; margin-top:4px; font-size:12.5px; color:var(--ink); }
+  .cv-key-result::before{ content:''; display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--stat-rose); margin-right:6px; vertical-align:1px; }
+  .cv-key-result.big{ font-size:14px; font-weight:600; margin:2px 0 4px; }
+  .cv-placements{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .cv-fromrun{ margin-top:12px; padding:10px 12px; border-radius:8px; background:var(--bg); }
+  .cv-runrow{ padding:8px 0 4px; }
+  .cv-runrow + .cv-runrow{ border-top:1px solid var(--border); }
+  .cv-runhead{ display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 10px; font-size:13px; }
+  .cv-runmeta{ font-size:12px; color:var(--ink-faint); }
+  .cv-runmeta.wait{ color:var(--warning); }
+  .cv-runnotes{ margin-top:6px; font-size:12.5px; color:var(--ink-soft); line-height:1.5; }
+
+  /* the paper's analysis rows */
+  .cv-ev.cv-an{ cursor:default; align-items:flex-start; }
+  .cv-ev.cv-an:hover .cv-what{ text-decoration:none; }
+  .cv-ev.cv-an .cv-kind{ padding-top:2px; }
+  .cv-an-side{ display:flex; flex-direction:column; align-items:flex-end; gap:6px; flex-shrink:0; }
+  .cv-placed-wrap{ display:inline-flex; align-items:center; gap:2px; }
+  .cv-placed{ display:inline-block; padding:3px 8px; border-radius:5px; font-size:11.5px; color:var(--success); background:var(--success-wash); white-space:nowrap; }
+  .cv-placed.can{ cursor:pointer; }
+  .cv-placed.can:hover{ text-decoration:underline; }
+  .cv-x{ appearance:none; border:none; background:none; font:inherit; font-size:15px; line-height:1; color:var(--ink-faint); cursor:pointer; padding:2px 5px; border-radius:4px; }
+  .cv-x:hover{ color:var(--danger); background:var(--danger-wash); }
+  .cv-x:focus-visible{ outline:2px solid var(--navy); }
+  .cv-place-btn{ padding:5px 9px !important; font-size:11.5px !important; }
+  .cv-lbl{ white-space:nowrap; }
 
   /* the technique picker */
   .cv-picker{ display:flex; flex-direction:column; gap:6px; margin-bottom:6px; }
@@ -555,10 +637,25 @@
     .cv-mini{ flex:1 1 100%; order:3; }
     .cv-bscore{ text-align:left; min-width:0; }
     .cv-line .cv-track, .cv-steps{ flex:1; width:auto; }
-    .cv-ev{ flex-wrap:wrap; }
-    .cv-what{ flex:1 1 60%; }
+    .cv-ev{ gap:8px; }
+    .cv-kind{ flex:0 0 70px; }
+    .cv-what{ flex:1 1 0; }
+    .cv-ev .cv-track{ width:56px; }
+    .cv-ev.ghost .cv-track{ display:none; }
+    .cv-ev.cv-an{ flex-wrap:wrap; }
+    .cv-ev.cv-an .cv-what{ flex:1 1 calc(100% - 80px); }
+    .cv-an-side{ flex:1 1 100%; flex-direction:row; justify-content:flex-start; flex-wrap:wrap; padding-left:78px; }
+    .cv-lbl{ flex:0 0 76px; }
     .cv-strip{ flex-wrap:wrap; }
     .cv-strip .cv-mini{ flex:1 1 100%; order:3; }
+    .cv-link{ padding:6px 6px 7px 11px; }
+    .cv-link:first-child{ padding-left:8px; }
+    .cv-link-n{ font-size:14px; }
+    .cv-link.here .cv-link-n{ font-size:12px; }
+    .cv-link-l{ font-size:10.5px; }
+    .cv-link .cv-lg{ display:none; }
+    .cv-link .cv-sm{ display:inline; }
+    .cv-pair{ flex:1 1 100%; order:3; }
   }
   .two-col-panels{ display:grid; grid-template-columns:1.3fr 1fr; gap:18px; align-items:start; }
   .compact-card{ padding:10px 20px; margin-bottom:0; }
@@ -3309,6 +3406,8 @@ const ITEM_TYPE_VIEW = {
   instruction:'instructions', proposal:'proposal', thesis:'thesis', rac:'rac',
   financial:'financial', course:'learning', weekly:'weekly', sample:'samples',
   paper:'papers', conference:'conferences', meeting:'meetings', fabrication:'fabrication', event:'events', analysis:'resultsAnalysis',
+  // A batch's characterization, opened at its lanes rather than its Lab Work card.
+  batchcov:'samples',
   patent:'patents', plagiarism:'plagiarism', award:'awards', collaborator:'collaborators', leave:'leave', consumable:'consumables',
   // A programme milestone is a date recorded against a person, so it opens
   // the Members page rather than a record of its own.
@@ -3342,6 +3441,7 @@ function goToItem(type, id, studentId){
   if(studentId && isSupervisorLike()){
     state.filterStudentId = studentId;
   }
+  if(type === 'batchcov'){ openBatchCoverage_(id, studentId); return; }
   // A single run's card lives on the runs tab, not in the batch lanes.
   if(type === 'sample'){ state.samplesTab = 'runs'; state.filterSampleStatus = 'all'; }
   // A planner task sits on one day of one week. Without moving the planner to
@@ -5312,9 +5412,11 @@ function dashQuickAddHtml_(){
 function needsAttentionHtml_(){
   const items = buildAgenda_({ to: todayStr(), includeOverdue:true }).filter(i => i.overdue);
   const nudges = (typeof logNudges_ === 'function') ? logNudges_() : [];
-  const total = items.length + nudges.length;
+  let cov = [];
+  try{ cov = coverageAttention_(); }catch(e){ cov = []; }  // never take the dashboard down for this
+  const total = items.length + nudges.length + cov.length;
   if(total === 0) return '';
-  const nudgeRows = nudgeRowsHtml_(nudges);
+  const nudgeRows = nudgeRowsHtml_(nudges) + coverageAttentionRowsHtml_(cov);
   return `
     <h3 class="panel-title"><span class="dot" style="background:var(--danger);"></span>Needs attention <span style="opacity:.6; font-weight:500;">${total}</span></h3>
     <div class="entry-card compact-card needs-attention" style="margin-bottom:18px;">
@@ -8694,6 +8796,16 @@ function buildAgenda_(opts){
     if(s.resultsReceivedDate) return;
     push('sample', s.expectedDate, 'Results expected: ' + (s.sampleName || ''), [s.technique, s.facility, who(s.studentId)].filter(Boolean).join(' · '), 'sample', s.id, s.studentId, true);
   });
+  // A batch's characterization can have a date it is needed by. Until every
+  // planned technique has its results in, that date is a deadline like any
+  // other, so it reaches the bell, Needs attention and the calendar.
+  scopedList(state.fabricationItems).forEach(b => {
+    if(!b.characterizationDueDate) return;
+    const c = batchCoverage_(b);
+    if(c.total && c.covered === c.total) return;
+    const left = c.total ? `${c.total - c.covered} of ${c.total} techniques not in` : 'nothing planned yet';
+    push('sample', b.characterizationDueDate, 'Characterization needed: ' + fabricationLabel(b), [left, who(b.studentId)].filter(Boolean).join(' · '), 'batchcov', b.id, b.studentId, true);
+  });
   scopedList(state.thesisPlans).forEach(tp => {
     (tp.chapters || []).forEach(ch => {
       if(ch.status === 'done') return;
@@ -9348,17 +9460,6 @@ function proposalCard(pr, i, total){
         <span class="stamp ${st.cls}">${st.label}</span>
       </div>
       <div class="entry-block"><span class="lbl">Objective</span>${nl2br(pr.objective) || '—'}</div>
-      ${(pr.linkedPaperIds && pr.linkedPaperIds.length>0) ? `
-        <div class="entry-block" style="margin-top:8px;">
-          <span class="lbl">Linked to paper(s)</span>
-          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:4px;">
-            ${pr.linkedPaperIds.map(pid=>{
-              const p = state.papers.find(x=>x.id===pid);
-              return p ? `<span class="task-link stamp neutral" onclick="goToItem('paper','${p.id}','${pr.studentId}')">${escapeHtml(p.title)}</span>` : '';
-            }).join('')}
-          </div>
-        </div>
-      ` : ''}
       ${planCoverageHtml_(pr)}
       <div class="entry-block" style="margin-top:10px;">
         <span class="lbl">Goals / milestones</span>
@@ -10730,6 +10831,8 @@ function fabricationFormFields(it){
     <label class="field-label">Characterization this batch needs (optional)</label>
     <div class="view-sub" style="margin:-2px 0 6px;">Tick what you plan to run. Its progress then shows on the Characterization page, the work plan and the paper.</div>
     ${techniquePickerHtml_(it.plannedTechniques || [], it.id ? [...new Set(runsForBatch_(it).map(r => r.technique).filter(Boolean))] : [])}
+    <label class="field-label">Characterization needed by (optional)</label>
+    <input type="date" class="text-input" id="f_fabCharDue" value="${escapeHtml(it.characterizationDueDate || '')}">
     ${myPapers.length>0 ? `
       <label class="field-label">Link to paper(s) (optional)</label>
       <select class="text-input" id="f_fabPaper" multiple size="${Math.min(5, Math.max(3, myPapers.length))}">
@@ -10770,6 +10873,8 @@ async function submitFabrication(){
     linkedProposalIds: (() => { const sel = document.getElementById('f_fabProposals');
       return sel ? Array.from(sel.selectedOptions).map(el => el.value) : []; })(),
     plannedTechniques: readTechniquePicks_(),
+    // Only written when given, so a batch without one looks exactly as before.
+    ...(((document.getElementById('f_fabCharDue') || {}).value) ? { characterizationDueDate: document.getElementById('f_fabCharDue').value } : {}),
     startDate, targetDate: document.getElementById('f_fabTargetDate').value,
     link: document.getElementById('f_fabLink').value.trim(),
     notes: document.getElementById('f_fabNotes').value.trim(),
@@ -10804,6 +10909,8 @@ async function submitEditFabrication(id){
   const plansSelect = document.getElementById('f_fabProposals');
   it.linkedProposalIds = plansSelect ? Array.from(plansSelect.selectedOptions).map(el => el.value) : (it.linkedProposalIds || []);
   if(document.querySelector('.techPick')) it.plannedTechniques = readTechniquePicks_();
+  const charDueEl = document.getElementById('f_fabCharDue');
+  if(charDueEl){ if(charDueEl.value) it.characterizationDueDate = charDueEl.value; else delete it.characterizationDueDate; }
   it.startDate = startDate;
   const newFabTargetDate = document.getElementById('f_fabTargetDate').value;
   if(newFabTargetDate !== (it.targetDate || '')){
@@ -11774,7 +11881,7 @@ function techniqueProgress_(technique, runs){
       overdueDays = Math.max(overdueDays, daysBetween_(s.expectedDate, todayStr()) || 0);
     });
   }
-  return { step, runs: mine, analyses, overdueDays };
+  return { step, runs: mine, analyses, overdueDays, lateReason: overdueDays ? 'expected' : '' };
 }
 function batchCoverage_(batch){
   const runs = runsForBatch_(batch);
@@ -11782,6 +11889,14 @@ function batchCoverage_(batch){
   // the records you already have show up without being re-entered.
   const techniques = [...new Set([...(batch.plannedTechniques || []), ...runs.map(r => r.technique).filter(Boolean)])];
   const rows = techniques.map(t => Object.assign({ technique: t, lane: laneOfTechnique_(t) }, techniqueProgress_(t, runs)));
+  // A batch can say when its characterization is needed by. After that date
+  // anything without results is late, whether or not it was ever submitted —
+  // which is the one case a run's own expected date could never catch.
+  const due = batch.characterizationDueDate;
+  if(due && due < todayStr()){
+    const late = daysBetween_(due, todayStr()) || 0;
+    rows.forEach(r => { if(r.step < 2 && late > r.overdueDays){ r.overdueDays = late; r.lateReason = 'needed'; } });
+  }
   const lanes = [...TECHNIQUE_LANES.map(l => l.key), 'other'].map(k => {
     const rs = rows.filter(r => r.lane === k);
     return { key: k, def: laneDef_(k), rows: rs, total: rs.length,
@@ -11838,7 +11953,11 @@ function joinWords_(arr){
 }
 function capFirst_(s){ return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; }
 function lateSentence_(o, withBatch){
-  return `${escapeHtml(o.technique)}${withBatch && o.batch ? ' on ' + escapeHtml(o.batch.itemName || o.batch.title || '') : ''} has been waiting ${o.overdueDays} day${o.overdueDays === 1 ? '' : 's'} past its expected date.`;
+  const on = withBatch && o.batch ? ' on ' + escapeHtml(o.batch.itemName || o.batch.title || '') : '';
+  const d = `${o.overdueDays} day${o.overdueDays === 1 ? '' : 's'}`;
+  return o.lateReason === 'needed'
+    ? `${escapeHtml(o.technique)}${on} was needed ${d} ago and is not in yet.`
+    : `${escapeHtml(o.technique)}${on} has been waiting ${d} past its expected date.`;
 }
 function batchReadiness_(cov){
   if(!cov.total) return { tone: 'neutral', html: 'Nothing planned yet — choose the techniques this batch needs.' };
@@ -11934,10 +12053,11 @@ function coverageBatchCardHtml_(cov){
       <div class="cv-head">
         <div style="min-width:0;">
           <div class="cv-name">${escapeHtml(b.itemName || b.title || '')}${(b.title && b.itemName) ? ` <span class="cv-name-sub">\u00b7 ${escapeHtml(b.title)}</span>` : ''}</div>
-          <div class="cv-sub">${escapeHtml(studentName(b.studentId))}${plans.length ? ' \u00b7 ' + plans.map(p => `<span class="task-link" onclick="goToItem('proposal','${p.id}','${b.studentId}')">${escapeHtml(p.title)}</span>`).join(', ') : ''} \u00b7 ${cov.total} technique${cov.total === 1 ? '' : 's'} planned</div>
+          <div class="cv-sub">${escapeHtml(studentName(b.studentId))} \u00b7 ${cov.total} technique${cov.total === 1 ? '' : 's'} planned${b.characterizationDueDate ? ` \u00b7 <span class="${(b.characterizationDueDate < todayStr() && cov.covered < cov.total) ? 'cv-late' : ''}">needed by ${fmtDate(b.characterizationDueDate)}</span>` : ''}</div>
         </div>
         ${cov.total ? `<div class="cv-cover">${cvBarHtml_(cov.covered, cov.analysed, cov.total, 'var(--stat-cyan)')}<span class="cv-num">${cov.covered} / ${cov.total}</span></div>` : ''}
       </div>
+      ${cvChainHtml_({ plan: plans, run: cov.runs, analysis: analysesForBatch_(b), paper: papersForBatch_(b) }, 'batch', cov.total ? `${cov.covered}/${cov.total}` : '\u2014', b.studentId)}
       <div class="cv-ready ${rd.tone}">${rd.html}</div>
       ${cov.lanes.filter(l => l.total > 0).map(l => `
         <div class="cv-lane">
@@ -12048,62 +12168,116 @@ function cvLaneKeyHtml_(){
 function planCoverageHtml_(pr){
   const batches = batchesForPlan_(pr.id);
   const mine = (state.fabricationItems || []).filter(f => f.studentId === pr.studentId);
-  if(!batches.length && !mine.length) return '';
+  const papers = papersForPlan_(pr);
+  if(!batches.length && !mine.length && !papers.length) return '';
   const covs = batches.map(batchCoverage_);
   const pool = pooledCoverage_(covs);
   const rd = planReadiness_(covs, pool);
   const orphans = mine.filter(f => !(f.linkedProposalIds || []).length);
   const canAct = canActOnBatch_(pr);
+  const runs = uniqById_(covs.flatMap(c => c.runs));
+  const analyses = uniqById_(batches.flatMap(analysesForBatch_));
   return `
     <div class="cv-block">
+      ${cvChainHtml_({ batch: batches, run: runs, analysis: analyses, paper: papers }, 'plan', pool.total ? pool.pct + '%' : '\u2014', pr.studentId)}
       <div class="cv-head">
-        <span class="lbl" style="margin:0;">Batches under this plan</span>
+        <span class="cv-sec">Batches under this plan</span>
         ${pool.total ? `<div class="cv-cover">${cvBarHtml_(pool.covered, pool.analysed, pool.total, 'var(--stat-indigo)')}<span class="cv-num">${pool.pct}%</span></div>` : ''}
       </div>
       <div class="cv-ready ${rd.tone}">${rd.html}</div>
       ${covs.length ? cvLaneKeyHtml_() + covs.map(cvBatchRowHtml_).join('') : ''}
       ${orphans.length
         ? `<div class="cv-orphan"><span><b>${orphans.length} batch${orphans.length > 1 ? 'es' : ''}</b> of ${escapeHtml(studentName(pr.studentId))}\u2019s ${orphans.length > 1 ? 'are' : 'is'} not attached to any work plan, so ${orphans.length > 1 ? 'they are' : 'it is'} not counted anywhere.</span>${canAct ? `<button class="small-btn" onclick="openAttachBatchesToPlan('${pr.id}')">Attach batches</button>` : ''}</div>`
-        : (canAct ? `<div class="entry-actions" style="margin-top:8px;"><button class="small-btn" onclick="openAttachBatchesToPlan('${pr.id}')">Attach or detach batches</button></div>` : '')}
+        : (canAct && mine.length ? `<div class="entry-actions" style="margin-top:8px;"><button class="small-btn" onclick="openAttachBatchesToPlan('${pr.id}')">Attach or detach batches</button></div>` : '')}
+      ${papers.length ? `
+        <div class="cv-sec" style="margin-top:14px;">Papers from this plan</div>
+        ${papers.map(p => {
+          const pc = pooledCoverage_(batchesForPaper_(p.id).map(batchCoverage_));
+          const bad = paperReadiness_(p, batchesForPaper_(p.id).map(batchCoverage_), pc, analysesForPaper_(p.id)).tone === 'bad';
+          return `
+          <div class="cv-brow cv-prow" onclick="goToItem('paper','${p.id}','${p.studentId}')" title="Open this paper">
+            <div class="cv-bid"><b>${escapeHtml(p.title || '')}</b><span>${escapeHtml(p.stage || '')}${p.targetDate && p.stage !== 'Published' ? ' \u00b7 target ' + fmtDate(p.targetDate) : ''}</span></div>
+            <div class="cv-pair"><span>Writing</span>${cvStepsHtml_(p.stage, true)}<span>Data</span>${cvBarHtml_(pc.covered, pc.analysed, pc.total, bad ? 'var(--danger)' : 'var(--stat-purple)')}</div>
+            <div class="cv-bscore">${pc.total ? `<b>${pc.pct}%</b> data` : 'no data linked'}</div>
+          </div>`;
+        }).join('')}` : ''}
     </div>`;
 }
-
 /* ----- the paper: its data, its writing, and what both came from ----- */
 function paperCoverageHtml_(p, canEdit){
   const batches = batchesForPaper_(p.id);
   const covs = batches.map(batchCoverage_);
   const pool = pooledCoverage_(covs);
   const analyses = analysesForPaper_(p.id);
+  const plans = workPlansForPaper_(p.id);
   const rd = paperReadiness_(p, covs, pool, analyses);
-  const idx = Math.max(0, PAPER_STAGES.indexOf(p.stage));
   const dataColour = rd.tone === 'bad' ? 'var(--danger)' : 'var(--stat-purple)';
+  const runs = uniqById_(covs.flatMap(c => c.runs));
+  const sugB = suggestedBatchesForPaper_(p);
+  const sugA = suggestedAnalysesForPaper_(p);
+  const planIds = plans.map(x => x.id);
+  // How much of the analysed work has found its place in the manuscript.
+  const placed = analyses.filter(a => placementOf_(a, p.id) !== null).length;
+  const unplaced = (p.stage !== 'Published' && PAPER_STAGES.indexOf(p.stage) >= 1)
+    ? analyses.filter(a => a.status === 'completed' && placementOf_(a, p.id) === null).length : 0;
+  // The target date read against the data: the question a target date raises.
+  let target = '';
+  if(p.targetDate && p.stage !== 'Published' && pool.total){
+    const left = pool.total - pool.covered;
+    const days = daysBetween_(todayStr(), p.targetDate);
+    const what = left ? `<b>${left} technique${left === 1 ? '' : 's'}</b> still to come in` : 'all of its planned data in';
+    if(days !== null) target = days >= 0
+      ? `<div class="cv-target">Target ${fmtDate(p.targetDate)} \u2014 in ${days} day${days === 1 ? '' : 's'}, with ${what}.</div>`
+      : `<div class="cv-target ${left ? 'late' : ''}">Target ${fmtDate(p.targetDate)} passed ${-days} day${days === -1 ? '' : 's'} ago, with ${what}.</div>`;
+  }
   return `
     <div class="cv-block">
+      ${cvChainHtml_({ plan: plans, batch: batches, run: runs, analysis: analyses }, 'paper', p.stage || '', p.studentId)}
       <div class="cv-two">
         <div class="cv-line"><span class="cv-lbl">Data</span>${cvBarHtml_(pool.covered, pool.analysed, pool.total, dataColour)}<span class="cv-num">${pool.total ? pool.pct + '%' : '\u2014'}</span></div>
-        <div class="cv-line"><span class="cv-lbl">Writing</span><div class="cv-steps" title="${escapeHtml(p.stage)} \u2014 stage ${idx + 1} of ${PAPER_STAGES.length}">${PAPER_STAGES.map((s, i) => `<i class="${i < idx ? 'done' : i === idx ? 'now' : ''}"></i>`).join('')}</div><span class="cv-num">${escapeHtml(p.stage)}</span></div>
+        <div class="cv-line"><span class="cv-lbl">Writing</span>${cvStepsHtml_(p.stage, false)}<span class="cv-num">${escapeHtml(p.stage || '')}</span></div>
+        ${analyses.length ? `<div class="cv-line"><span class="cv-lbl">In manuscript</span>${cvBarHtml_(placed, placed, analyses.length, 'var(--stat-rose)')}<span class="cv-num">${placed} of ${analyses.length}</span></div>` : ''}
       </div>
       <div class="cv-ready ${rd.tone}">${rd.html}</div>
-      ${covs.map(c => `
-        <div class="cv-ev" onclick="openBatchCoverage_('${c.batch.id}','${c.batch.studentId}')" title="Open this batch's characterization">
-          <div class="cv-kind"><span class="cv-dot" style="background:var(--stat-cyan)"></span>Batch</div>
-          <div class="cv-what">${escapeHtml(c.batch.itemName || c.batch.title || '')}<small>${escapeHtml(c.batch.itemName ? (c.batch.title || '') : '')}${c.overdue.length ? ` \u2014 ${escapeHtml(c.overdue[0].technique)} ${c.overdue[0].overdueDays} days late` : ''}</small></div>
-          ${cvBarHtml_(c.covered, c.analysed, c.total, (c.total && c.pct < 40) ? 'var(--danger)' : 'var(--stat-cyan)')}
-          <div class="cv-pc">${c.total ? c.pct + '%' : '\u2014'}</div>
-        </div>`).join('')}
-      ${analyses.map(a => {
-        const st = ANALYSIS_STATUSES[a.status] || ANALYSIS_STATUSES.not_started;
+      ${target}
+      ${unplaced ? `<div class="cv-target">${unplaced} completed analys${unplaced === 1 ? 'is is' : 'es are'} not in the manuscript yet.</div>` : ''}
+      ${covs.map(c => {
+        const outside = planIds.length && !(c.batch.linkedProposalIds || []).some(id => planIds.includes(id));
         return `
-        <div class="cv-ev" onclick="goToItem('analysis','${a.id}','${a.studentId}')">
-          <div class="cv-kind"><span class="cv-dot" style="background:var(--stat-rose)"></span>Analysis</div>
-          <div class="cv-what">${escapeHtml(a.title || '')}</div>
-          <span class="stamp ${st.cls}">${escapeHtml(st.label)}</span>
+        <div class="cv-ev" onclick="openBatchCoverage_('${c.batch.id}','${c.batch.studentId}')" title="Open this batch's characterization">
+          <div class="cv-kind"><span class="cv-dot" style="background:var(--stat-teal)"></span>Batch</div>
+          <div class="cv-what">${escapeHtml(c.batch.itemName || c.batch.title || '')}<small>${escapeHtml(c.batch.itemName ? (c.batch.title || '') : '')}${c.overdue.length ? ` \u2014 ${escapeHtml(c.overdue[0].technique)} ${c.overdue[0].overdueDays} days late` : ''}${outside ? `<span class="cv-aside">not under this paper\u2019s work plan</span>` : ''}</small></div>
+          ${cvBarHtml_(c.covered, c.analysed, c.total, (c.total && c.pct < 40) ? 'var(--danger)' : 'var(--stat-teal)')}
+          <div class="cv-pc">${c.total ? c.pct + '%' : '\u2014'}</div>
         </div>`;
       }).join('')}
+      ${analyses.map(a => paperAnalysisRowHtml_(p, a, canEdit)).join('')}
+      ${(sugB.length || sugA.length) ? `
+        <div class="cv-offer">
+          <div class="cv-offer-head"><span>Not linked yet${sugB.length && !sugA.length ? ' \u2014 from its work plan' : ''}</span>${(canEdit && sugB.length > 1) ? `<button class="small-btn" data-ids="${sugB.map(b => b.id).join(',')}" onclick="guardedClick(this, ()=>linkBatchesToPaper_('${p.id}', this.dataset.ids.split(',')))">Link all ${sugB.length} batches</button>` : ''}</div>
+          ${sugB.map(b => {
+            const c = batchCoverage_(b);
+            return `
+            <div class="cv-ev ghost">
+              <div class="cv-kind"><span class="cv-dot" style="background:var(--stat-teal)"></span>Batch</div>
+              <div class="cv-what">${escapeHtml(b.itemName || b.title || '')}<small>under ${escapeHtml(plansForBatch_(b).filter(x => planIds.includes(x.id)).map(x => x.title).join(', '))}</small></div>
+              ${cvBarHtml_(c.covered, c.analysed, c.total, 'var(--stat-teal)')}
+              ${canEdit && canActOnBatch_(b) ? `<button class="small-btn" onclick="guardedClick(this, ()=>linkBatchesToPaper_('${p.id}',['${b.id}']))">Link</button>` : `<div class="cv-pc">${c.total ? c.pct + '%' : '\u2014'}</div>`}
+            </div>`;
+          }).join('')}
+          ${sugA.map(a => {
+            const st = ANALYSIS_STATUSES[a.status] || ANALYSIS_STATUSES.not_started;
+            return `
+            <div class="cv-ev ghost">
+              <div class="cv-kind"><span class="cv-dot" style="background:var(--stat-rose)"></span>Analysis</div>
+              <div class="cv-what">${escapeHtml(a.title || '')}<small>from one of its batches \u00b7 ${escapeHtml(st.label)}</small></div>
+              ${canEdit && canActOnBatch_(a) ? `<button class="small-btn" onclick="guardedClick(this, ()=>linkAnalysisToPaper_('${p.id}','${a.id}'))">Link</button>` : ''}
+            </div>`;
+          }).join('')}
+        </div>` : ''}
       <div class="cv-orphan quiet"><span>Counts <b>${covs.length} batch${covs.length === 1 ? '' : 'es'}</b> and <b>${analyses.length} analys${analyses.length === 1 ? 'is' : 'es'}</b> linked to this paper. Anything not linked is left out, not guessed at.</span>${canEdit ? `<button class="small-btn" onclick="openAttachBatchesToPaper('${p.id}')">Link batches</button>` : ''}</div>
     </div>`;
 }
-
 /* ----- the Lab Work card's own line ----- */
 function labWorkCoverageStripHtml_(it){
   const c = batchCoverage_(it);
@@ -12151,6 +12325,9 @@ function openPlanTechniquesModal(fabId){
   showModal(`Techniques for ${b.itemName || b.title || 'this batch'}`, `
     <div class="view-sub" style="margin-bottom:10px;">Tick what this batch needs. Anything it has already been run with stays ticked \u2014 it counts either way.</div>
     ${techniquePickerHtml_(b.plannedTechniques || [], fixed)}
+    <label class="field-label">Characterization needed by (optional)</label>
+    <input type="date" class="text-input" id="f_charDue" value="${escapeHtml(b.characterizationDueDate || '')}">
+    <div class="view-sub" style="margin-top:4px;">After this date, anything without results shows as late here, on the Dashboard and in the calendar.</div>
   `, () => submitPlanTechniques(fabId));
 }
 // Planning is bookkeeping, not the reviewed content of the batch, so it does
@@ -12159,9 +12336,13 @@ async function submitPlanTechniques(fabId){
   const b = (state.fabricationItems || []).find(x => x.id === fabId);
   if(!b || !canActOnBatch_(b)){ closeModal(); return; }
   const picks = readTechniquePicks_();
-  const before = JSON.stringify((b.plannedTechniques || []).slice().sort());
-  if(before !== JSON.stringify(picks.slice().sort())){
+  const dueEl = document.getElementById('f_charDue');
+  const due = dueEl ? dueEl.value : (b.characterizationDueDate || '');
+  const samePicks = JSON.stringify((b.plannedTechniques || []).slice().sort()) === JSON.stringify(picks.slice().sort());
+  const sameDue = (b.characterizationDueDate || '') === due;
+  if(!samePicks || !sameDue){
     b.plannedTechniques = picks;
+    if(due) b.characterizationDueDate = due; else delete b.characterizationDueDate;
     b.lastUpdate = todayStr();
     await saveCollection('fabrication-items', state.fabricationItems);
   }
@@ -12251,6 +12432,410 @@ function openLinkRunModal(runId){
     'No batches to link to', `${studentName(s.studentId)} has no Lab Work batches yet. Add one with its sample code first.`);
 }
 
+/* ======================= THE CHAIN, FROM ANY CARD =======================
+   Work plan → batches → runs → analyses → paper. Every link already lives on
+   one record or another; these read it from whichever end you are standing
+   at, so a work plan, a batch and a paper each show the whole chain they sit
+   in. Like the coverage above, none of this is stored. */
+function uniqById_(list){
+  const seen = {};
+  return list.filter(x => x && !seen[x.id] && (seen[x.id] = true));
+}
+// An analysis belongs to a batch if it names the batch, or names a run of it.
+function analysesForBatch_(b){
+  if(!b || !b.id) return [];
+  const runIds = runsForBatch_(b).map(r => r.id);
+  return (state.resultsAnalysis || []).filter(a =>
+    (a.linkedFabricationIds || []).includes(b.id) || (a.linkedSampleIds || []).some(id => runIds.includes(id)));
+}
+function papersForPlan_(pr){
+  return (pr.linkedPaperIds || []).map(id => (state.papers || []).find(p => p.id === id)).filter(Boolean);
+}
+function papersForBatch_(b){
+  return paperIdsOfBatch_(b).map(id => (state.papers || []).find(p => p.id === id)).filter(Boolean);
+}
+function plansForBatch_(b){
+  return (b.linkedProposalIds || []).map(id => (state.proposals || []).find(p => p.id === id)).filter(Boolean);
+}
+/* What a paper could draw on but does not yet. Offered, never counted: one
+   work plan often produces two papers from different batches, so a batch
+   under the plan is not automatically evidence for this paper. */
+function suggestedBatchesForPaper_(p){
+  const linked = batchesForPaper_(p.id).map(b => b.id);
+  return uniqById_(workPlansForPaper_(p.id).flatMap(pr => batchesForPlan_(pr.id)))
+    .filter(b => b.studentId === p.studentId && !linked.includes(b.id));
+}
+function suggestedAnalysesForPaper_(p){
+  const linked = analysesForPaper_(p.id).map(a => a.id);
+  return uniqById_(batchesForPaper_(p.id).flatMap(analysesForBatch_))
+    .filter(a => a.studentId === p.studentId && !linked.includes(a.id));
+}
+
+const CHAIN_STEPS = {
+  plan:     { one:'Work plan', many:'Work plans', short:['Plan','Plans'],         here:'This plan',  colour:'var(--stat-indigo)', view:'proposal',        type:'proposal' },
+  batch:    { one:'Batch',     many:'Batches',    short:['Batch','Batches'],      here:'This batch', colour:'var(--stat-teal)',   view:'samples',         type:'batch' },
+  run:      { one:'Run',       many:'Runs',       short:['Run','Runs'],           here:'This run',   colour:'var(--stat-cyan)',   view:'samples',         type:'sample' },
+  analysis: { one:'Analysis',  many:'Analyses',   short:['Analysis','Analyses'],  here:'This analysis', colour:'var(--stat-rose)', view:'resultsAnalysis', type:'analysis' },
+  paper:    { one:'Paper',     many:'Papers',     short:['Paper','Papers'],       here:'This paper', colour:'var(--stat-purple)', view:'papers',          type:'paper' }
+};
+/* The strip drawn on each card: five steps left to right, each lit in its
+   section's colour once something is there, the card's own step shaded.
+   A step with one record opens it; with several, opens that page. */
+function cvChainHtml_(parts, here, hereValue, studentId){
+  return `<div class="cv-chain" aria-label="Linked records">${Object.keys(CHAIN_STEPS).map(k => {
+    const d = CHAIN_STEPS[k];
+    if(k === here){
+      return `<div class="cv-link here" style="--c:${d.colour}"><span class="cv-link-n">${escapeHtml(hereValue)}</span><span class="cv-link-l"><span class="cv-lg">${d.here}</span><span class="cv-sm">${d.short[0]}</span></span></div>`;
+    }
+    const list = parts[k] || [];
+    const n = list.length;
+    // Phones get the short word; the long one would only be cut off.
+    const body = `<span class="cv-link-n">${n}</span><span class="cv-link-l"><span class="cv-lg">${n === 1 ? d.one : d.many}</span><span class="cv-sm">${d.short[n === 1 ? 0 : 1]}</span></span>`;
+    return (n && canSeeView_(d.view))
+      ? `<button type="button" class="cv-link on" style="--c:${d.colour}" data-kind="${k}" data-ids="${list.map(x => x.id).join(',')}" data-sid="${escapeHtml(studentId || '')}" onclick="chainGo_(this)" title="Open ${n === 1 ? 'this ' + d.one.toLowerCase() : 'these ' + d.many.toLowerCase()}">${body}</button>`
+      : `<div class="cv-link ${n ? 'on' : 'off'}" style="--c:${d.colour}">${body}</div>`;
+  }).join('')}</div>`;
+}
+function chainGo_(el){
+  const k = el.dataset.kind, sid = el.dataset.sid || '';
+  const ids = (el.dataset.ids || '').split(',').filter(Boolean);
+  const d = CHAIN_STEPS[k];
+  if(!d || !ids.length) return;
+  if(k === 'batch') return ids.length === 1 ? openBatchCoverage_(ids[0], sid) : openSectionFor_('samples', sid, 'batches');
+  if(ids.length === 1) return goToItem(d.type, ids[0], sid);
+  openSectionFor_(d.view, sid, k === 'run' ? 'runs' : null);
+}
+function openSectionFor_(view, sid, tab){
+  if(!canSeeView_(view)) return;
+  if(typeof closeAlertsDrawer === 'function') closeAlertsDrawer();
+  state.view = view;
+  if(sid && isSupervisorLike()) state.filterStudentId = sid;
+  if(view === 'samples'){ state.samplesTab = tab || 'batches'; state.filterSampleStatus = 'all'; }
+  const g = navGroupOfView_(view);
+  if(g) openNavGroup = g;
+  renderSidebar(); renderView();
+  window.scrollTo(0, 0);
+}
+function cvStepsHtml_(stage, small){
+  const idx = Math.max(0, PAPER_STAGES.indexOf(stage));
+  return `<div class="cv-steps${small ? ' sm' : ''}" title="${escapeHtml(stage || '')} \u2014 stage ${idx + 1} of ${PAPER_STAGES.length}">${PAPER_STAGES.map((s, i) => `<i class="${i < idx ? 'done' : i === idx ? 'now' : ''}"></i>`).join('')}</div>`;
+}
+
+/* ----- linking what is offered, one tap ----- */
+async function linkBatchesToPaper_(paperId, ids){
+  return runOnce_('linkBatchesToPaper::' + paperId, async () => {
+    const p = (state.papers || []).find(x => x.id === paperId);
+    if(!p){ renderView(); return; }
+    let n = 0;
+    ids.forEach(id => {
+      const b = (state.fabricationItems || []).find(x => x.id === id);
+      if(!b || !canActOnBatch_(b) || paperIdsOfBatch_(b).includes(paperId)) return;
+      b.linkedPaperIds = [...paperIdsOfBatch_(b), paperId];
+      delete b.linkedPaperId;
+      b.lastUpdate = todayStr();
+      n++;
+    });
+    if(n) await saveCollection('fabrication-items', state.fabricationItems);
+    renderView();
+  });
+}
+async function linkAnalysisToPaper_(paperId, analysisId){
+  return runOnce_('linkAnalysisToPaper::' + paperId + '::' + analysisId, async () => {
+    const a = (state.resultsAnalysis || []).find(x => x.id === analysisId);
+    if(!a || !canActOnBatch_(a) || (a.linkedPaperIds || []).includes(paperId)){ renderView(); return; }
+    a.linkedPaperIds = [...(a.linkedPaperIds || []), paperId];
+    a.lastUpdate = todayStr();
+    await saveCollection('results-analysis', state.resultsAnalysis);
+    renderView();
+  });
+}
+
+/* ----- the dashboard's share -----
+   Dated work (a batch's needed-by date) goes through the agenda like every
+   other deadline, so it reaches the bell and the calendar too. These two have
+   no date, so they sit in Needs attention only, as one row each:
+   a paper whose writing has run ahead of its data, and recent batches that
+   nobody has planned characterization for. Batches started more than 120
+   days ago are taken as already characterized before this existed, so old
+   records do not flood the page; one started under a week ago is given the
+   week to plan. */
+function coverageAttention_(){
+  const rows = [];
+  const who = sid => (isSupervisorLike() && sid) ? ' \u00b7 ' + studentName(sid) : '';
+  scopedList(state.papers).forEach(p => {
+    if(p.stage === 'Published') return;
+    const covs = batchesForPaper_(p.id).map(batchCoverage_);
+    const pool = pooledCoverage_(covs);
+    const rd = paperReadiness_(p, covs, pool, analysesForPaper_(p.id));
+    if(rd.tone !== 'bad') return;
+    rows.push({ kind:'paper', id:p.id, sid:p.studentId, when:`${pool.pct}%`,
+      title:'Writing ahead of the data: ' + (p.title || ''),
+      detail:`${p.stage} with ${pool.pct}% of its planned characterization in${who(p.studentId)}` });
+  });
+  const today = todayStr();
+  const idle = scopedList(state.fabricationItems).filter(b => {
+    if(b.stage === 'on_hold' || !b.startDate) return false;
+    const age = daysBetween_(b.startDate, today);
+    if(age === null || age < 7 || age > 120) return false;
+    return !(b.plannedTechniques || []).length && !runsForBatch_(b).length;
+  });
+  if(idle.length){
+    const one = idle.length === 1;
+    const sids = [...new Set(idle.map(b => b.studentId))];
+    rows.push({
+      kind: one ? 'batch' : 'batches', id: one ? idle[0].id : '', sid: one ? idle[0].studentId : (sids.length === 1 ? sids[0] : ''),
+      when: String(idle.length),
+      title: one ? `${fabricationLabel(idle[0])} has no characterization planned` : `${idle.length} batches have no characterization planned`,
+      detail: idle.slice(0, 3).map(b => b.itemName || b.title || '').join(', ') + (idle.length > 3 ? ` and ${idle.length - 3} more` : '') + (sids.length === 1 ? who(sids[0]) : '')
+    });
+  }
+  return rows;
+}
+function coverageAttentionGo_(el){
+  const { kind, id, sid } = el.dataset;
+  if(kind === 'paper') return goToItem('paper', id, sid);
+  if(kind === 'batch') return openBatchCoverage_(id, sid);
+  openSectionFor_('samples', sid, 'batches');
+}
+function coverageAttentionRowsHtml_(rows){
+  return rows.map(r => `
+    <div class="ag-row overdue" data-kind="${r.kind}" data-id="${escapeHtml(r.id || '')}" data-sid="${escapeHtml(r.sid || '')}" onclick="coverageAttentionGo_(this)">
+      <div class="ag-when">${escapeHtml(r.when)}</div>
+      <div class="ag-bd"><div class="ag-title">${escapeHtml(r.title)}</div><div class="ag-detail">${escapeHtml(r.detail)}</div></div>
+      <div class="ag-cat" style="color:var(--stat-cyan);">Characterization</div>
+    </div>`).join('');
+}
+
+/* ======================= FROM RESULTS TO THE PAPER =======================
+   Once a run's results are in, the same details travel with them: the
+   analysis shows the run it came from — technique, batch, date, raw results,
+   notes — read live from the run, so a corrected link changes everywhere at
+   once; and the paper shows each analysis with its key result, its links and
+   where it sits in the manuscript. */
+
+// A link someone typed, made safe to open. Web addresses only; one typed
+// without its https:// gets it. Anything else is shown as text, never as a
+// link, so an old entry is still visible but cannot run anything.
+function safeHref_(u){
+  u = String(u || '').trim();
+  if(!u) return '';
+  if(/^https?:\/\//i.test(u)) return u;
+  if(/^[a-z0-9-]+(\.[a-z0-9-]+)+(\/|$)/i.test(u)) return 'https://' + u;
+  return '';
+}
+function linkChipsHtml_(links){
+  const shown = links.filter(l => l && String(l.url || '').trim());
+  if(!shown.length) return '';
+  return `<span class="cv-links">${shown.map(l => {
+    const href = safeHref_(l.url);
+    return href
+      ? `<a class="cv-linkchip" href="${escapeHtml(href)}" target="_blank" rel="noopener" onclick="event.stopPropagation()" title="${escapeHtml(href)}">${escapeHtml(l.label)} \u2197</a>`
+      : `<span class="cv-linkchip plain" title="${escapeHtml(l.url)}">${escapeHtml(l.label)}: ${escapeHtml(String(l.url).slice(0, 40))}</span>`;
+  }).join('')}</span>`;
+}
+function batchesOfRun_(s){
+  return (s.linkedFabricationIds || []).map(id => (state.fabricationItems || []).find(f => f.id === id)).filter(Boolean);
+}
+function runsOfAnalysis_(a){
+  return (a.linkedSampleIds || []).map(id => (state.samples || []).find(s => s.id === id)).filter(Boolean);
+}
+function batchesOfAnalysis_(a){
+  return uniqById_([
+    ...(a.linkedFabricationIds || []).map(id => (state.fabricationItems || []).find(f => f.id === id)),
+    ...runsOfAnalysis_(a).flatMap(batchesOfRun_)
+  ].filter(Boolean));
+}
+// The analysis form, filled in from one run: its scholar, a title from the
+// technique and batch, the run, its batches and the papers they feed.
+function analysisPrefillForRun_(s){
+  const batches = batchesOfRun_(s);
+  const where = batches.map(b => b.itemName || b.title).filter(Boolean).join(', ') || s.sampleName || '';
+  return {
+    studentId: s.studentId,
+    title: `${s.technique || 'Analysis'}${where ? ' \u2014 ' + where : ''}`,
+    linkedSampleIds: [s.id],
+    linkedFabricationIds: batches.map(b => b.id),
+    linkedPaperIds: [...new Set(batches.flatMap(paperIdsOfBatch_))]
+  };
+}
+// One analysis per run is the usual case, so a run that already has one
+// opens it rather than starting a second.
+function startAnalysisForRun_(runId){
+  const s = (state.samples || []).find(x => x.id === runId);
+  if(!s || !canActOnBatch_(s)) return;
+  const existing = analysesForRun_(runId);
+  if(existing.length){
+    const a = existing.find(x => x.status !== 'completed') || existing[0];
+    return goToItem('analysis', a.id, s.studentId);
+  }
+  openAnalysisModal(analysisPrefillForRun_(s));
+}
+function runAnalysisLineHtml_(s){
+  const list = analysesForRun_(s.id);
+  if(!list.length) return '';
+  return `<div class="entry-meta" style="margin-top:8px;">Analysis: ${list.map(a => {
+    const st = ANALYSIS_STATUSES[a.status] || ANALYSIS_STATUSES.not_started;
+    return `<span class="task-link" onclick="goToItem('analysis','${a.id}','${a.studentId}')">${escapeHtml(a.title || '')}</span> <span class="stamp ${st.cls}" style="padding:1px 6px; font-size:10.5px;">${escapeHtml(st.label)}</span>`;
+  }).join(', ')}</div>`;
+}
+
+/* ----- the analysis card's share ----- */
+function analysisFromRunsHtml_(a){
+  const runs = runsOfAnalysis_(a);
+  if(!runs.length) return '';
+  return `
+    <div class="cv-fromrun">
+      <span class="cv-sec">From the run${runs.length > 1 ? 's' : ''}</span>
+      ${runs.map(r => {
+        const batches = batchesOfRun_(r);
+        const when = r.resultsReceivedDate ? `Results received ${fmtDate(r.resultsReceivedDate)}`
+          : (r.expectedDate ? `Waiting for results, expected ${fmtDate(r.expectedDate)}` : 'Waiting for results');
+        return `
+        <div class="cv-runrow">
+          <div class="cv-runhead">
+            <span class="task-link" onclick="goToItem('sample','${r.id}','${r.studentId}')"><b>${escapeHtml(r.technique || '')}</b> \u00b7 ${escapeHtml(r.sampleName || '')}</span>
+            ${batches.length ? `<span class="cv-runmeta">${escapeHtml(batches.map(b => b.itemName || b.title).join(', '))}</span>` : ''}
+          </div>
+          <div class="cv-runmeta ${r.resultsReceivedDate ? '' : 'wait'}">${when}${r.facility ? ' \u00b7 ' + escapeHtml(r.facility) : ''}</div>
+          ${linkChipsHtml_([{ label: 'Raw results', url: r.dataLink }])}
+          ${r.notes ? `<div class="cv-runnotes">${nl2br(r.notes)}</div>` : ''}
+        </div>`;
+      }).join('')}
+    </div>`;
+}
+function analysisPlacementsHtml_(a){
+  const m = a.inManuscript || {};
+  const rows = Object.keys(m).map(pid => {
+    const p = (state.papers || []).find(x => x.id === pid);
+    return p ? `<span class="cv-placed">In <span class="task-link" onclick="goToItem('paper','${p.id}','${p.studentId}')">${escapeHtml(p.title || '')}</span>${m[pid] ? ' as ' + escapeHtml(m[pid]) : ''}</span>` : '';
+  }).filter(Boolean);
+  return rows.length ? `<div class="cv-placements">${rows.join('')}</div>` : '';
+}
+function analysisSummaryHtml_(a, stLabel){
+  const runs = runsOfAnalysis_(a);
+  const batches = batchesOfAnalysis_(a);
+  const papers = (a.linkedPaperIds || []).map(id => (state.papers || []).find(p => p.id === id)).filter(Boolean);
+  const plans = uniqById_(batches.flatMap(plansForBatch_));
+  return `
+    <div class="cv-block" style="border-top:none; padding-top:0;">
+      ${cvChainHtml_({ plan: plans, batch: batches, run: runs, paper: papers }, 'analysis', stLabel, a.studentId)}
+      ${a.keyResult ? `<div class="cv-key-result big">${escapeHtml(a.keyResult)}</div>` : ''}
+      ${linkChipsHtml_([{ label: 'Working folder', url: a.folderLink }, { label: 'Figure / processed result', url: a.figureLink }])}
+      ${analysisPlacementsHtml_(a)}
+      ${analysisFromRunsHtml_(a)}
+    </div>`;
+}
+
+/* ----- where an analysis sits in a manuscript -----
+   Kept on the analysis, one entry per paper — { paperId: 'Fig. 3' } — with
+   an empty label meaning "in, number not given yet". Placing a result is
+   bookkeeping for the writing, so it does not send anything for review. */
+function placementOf_(a, paperId){
+  const m = a.inManuscript || {};
+  return Object.prototype.hasOwnProperty.call(m, paperId) ? m[paperId] : null;
+}
+function openPlacementModal_(paperId, analysisId){
+  const a = (state.resultsAnalysis || []).find(x => x.id === analysisId);
+  const p = (state.papers || []).find(x => x.id === paperId);
+  if(!a || !p || !canActOnBatch_(a)){ renderView(); return; }
+  const cur = placementOf_(a, paperId);
+  showModal('Where is it in the manuscript?', `
+    <div class="view-sub" style="margin-bottom:8px;"><b>${escapeHtml(a.title || '')}</b> in <b>${escapeHtml(p.title || '')}</b></div>
+    <label class="field-label">Figure or table (optional)</label>
+    <input class="text-input" id="f_msLabel" value="${escapeHtml(cur || '')}" placeholder="e.g. Fig. 3, Table 2, Fig. S4">
+  `, () => savePlacement_(paperId, analysisId), false, null, null, cur === null ? 'Mark as in the manuscript' : 'Save');
+}
+async function savePlacement_(paperId, analysisId){
+  const a = (state.resultsAnalysis || []).find(x => x.id === analysisId);
+  if(!a || !canActOnBatch_(a)){ closeModal(); return; }
+  const label = (document.getElementById('f_msLabel') || {}).value || '';
+  const cur = placementOf_(a, paperId);
+  if(cur !== label.trim()){
+    a.inManuscript = Object.assign({}, a.inManuscript || {}, { [paperId]: label.trim() });
+    a.lastUpdate = todayStr();
+    await saveCollection('results-analysis', state.resultsAnalysis);
+  }
+  closeModal(); renderView();
+}
+async function removePlacement_(paperId, analysisId){
+  const a = (state.resultsAnalysis || []).find(x => x.id === analysisId);
+  if(!a || !canActOnBatch_(a) || placementOf_(a, paperId) === null){ renderView(); return; }
+  const m = Object.assign({}, a.inManuscript);
+  delete m[paperId];
+  if(Object.keys(m).length) a.inManuscript = m; else delete a.inManuscript;
+  a.lastUpdate = todayStr();
+  await saveCollection('results-analysis', state.resultsAnalysis);
+  renderView();
+}
+function paperAnalysisRowHtml_(p, a, canEdit){
+  const st = ANALYSIS_STATUSES[a.status] || ANALYSIS_STATUSES.not_started;
+  const runs = runsOfAnalysis_(a);
+  const techs = [...new Set(runs.map(r => r.technique).filter(Boolean))];
+  const batches = batchesOfAnalysis_(a);
+  const place = placementOf_(a, p.id);
+  const canAct = canEdit && canActOnBatch_(a);
+  const meta = [techs.join(', '), batches.map(b => b.itemName || b.title).filter(Boolean).join(', ')].filter(Boolean).join(' \u00b7 ');
+  return `
+    <div class="cv-ev cv-an">
+      <div class="cv-kind"><span class="cv-dot" style="background:var(--stat-rose)"></span>Analysis</div>
+      <div class="cv-what">
+        <span class="task-link" onclick="goToItem('analysis','${a.id}','${a.studentId}')">${escapeHtml(a.title || '')}</span>
+        ${meta ? `<small>${escapeHtml(meta)}</small>` : ''}
+        ${a.keyResult ? `<span class="cv-key-result">${escapeHtml(a.keyResult)}</span>` : ''}
+        ${linkChipsHtml_([
+          ...runs.map(r => ({ label: runs.length > 1 ? 'Raw ' + (r.technique || r.sampleName || '') : 'Raw results', url: r.dataLink })),
+          { label: 'Figure', url: a.figureLink },
+          { label: 'Folder', url: a.folderLink }
+        ])}
+      </div>
+      <div class="cv-an-side">
+        <span class="stamp ${st.cls}">${escapeHtml(st.label)}</span>
+        ${place !== null
+          ? `<span class="cv-placed-wrap"><span class="cv-placed ${canAct ? 'can' : ''}" ${canAct ? `onclick="openPlacementModal_('${p.id}','${a.id}')" title="Change where it sits"` : ''}>In manuscript${place ? ' \u00b7 ' + escapeHtml(place) : ''}</span>${canAct ? `<button type="button" class="cv-x" aria-label="Take it out of the manuscript" title="Take it out of the manuscript" onclick="guardedClick(this, ()=>removePlacement_('${p.id}','${a.id}'))">\u00d7</button>` : ''}</span>`
+          : (canAct ? `<button class="small-btn cv-place-btn" onclick="openPlacementModal_('${p.id}','${a.id}')">+ In manuscript</button>` : '')}
+      </div>
+    </div>`;
+}
+
+/* ----- the paper's own files ----- */
+function canEditPaper_(p){
+  const isOwner = state.identity.role === 'student' && p.studentId === state.identity.id;
+  return isSupervisorLike() || (isOwner && p.stage !== 'Published');
+}
+function paperFilesHtml_(p, canEdit){
+  const chips = linkChipsHtml_([{ label: 'Draft', url: p.manuscriptLink }, { label: 'Working folder', url: p.folderLink }]);
+  if(!chips && !canEdit) return '';
+  return `
+    <div class="entry-block" style="margin-top:8px;">
+      <span class="lbl">Files</span>
+      <div class="cv-files">${chips || '<span class="entry-meta">No draft or working folder linked yet.</span>'}${canEdit ? `<button class="small-btn" onclick="openPaperFolderModal('${p.id}')">${p.folderLink ? 'Change working folder' : 'Add working folder'}</button>` : ''}</div>
+    </div>`;
+}
+// The working folder is where the figures and data for the paper are kept.
+// Pointing at it is not a change to the paper, so it saves straight away
+// rather than waiting as a proposed detail change.
+function openPaperFolderModal(paperId){
+  const p = (state.papers || []).find(x => x.id === paperId);
+  if(!p || !canEditPaper_(p)){ renderView(); return; }
+  showModal('Working folder', `
+    <div class="view-sub" style="margin-bottom:8px;">The folder that holds this paper\u2019s figures, data and drafts.</div>
+    <label class="field-label">Folder link</label>
+    <input class="text-input" id="f_paperFolderEdit" value="${escapeHtml(p.folderLink || '')}" placeholder="Google Drive / OneDrive folder link">
+  `, () => submitPaperFolder(paperId));
+}
+async function submitPaperFolder(paperId){
+  const p = (state.papers || []).find(x => x.id === paperId);
+  if(!p || !canEditPaper_(p)){ closeModal(); return; }
+  const v = ((document.getElementById('f_paperFolderEdit') || {}).value || '').trim();
+  if(v && !safeHref_(v)){ alert('That does not look like a web link. Paste the folder\u2019s address, starting with https://'); return; }
+  if(v !== (p.folderLink || '')){
+    if(v) p.folderLink = v; else delete p.folderLink;
+    p.lastUpdate = todayStr();
+    await saveCollection('papers', state.papers);
+  }
+  closeModal(); renderView();
+}
+
 function viewSamples(){
   const tab = samplesTab_();
   const fullList = scopedList(state.samples);
@@ -12335,9 +12920,10 @@ function sampleCard(s, i, total){
         <div class="entry-block"><span class="lbl">Submitted</span>${fmtDate(s.submittedDate)}</div>
         <div class="entry-block"><span class="lbl">Expected by</span>${s.expectedDate ? fmtDate(s.expectedDate) : '—'}</div>
         <div class="entry-block"><span class="lbl">Results received</span>${s.resultsReceivedDate ? fmtDate(s.resultsReceivedDate) : '—'}</div>
-        ${s.dataLink ? `<div class="entry-block"><span class="lbl">Data</span><a href="${escapeHtml(s.dataLink)}" target="_blank" rel="noopener">Open data file ↗</a></div>` : ''}
+        ${s.dataLink ? `<div class="entry-block"><span class="lbl">Raw results</span>${linkChipsHtml_([{ label:'Open raw results', url:s.dataLink }])}</div>` : ''}
         ${s.notes ? `<div class="entry-block" style="grid-column:1/-1;"><span class="lbl">Notes</span>${nl2br(s.notes)}</div>` : ''}
       </div>
+      ${runAnalysisLineHtml_(s)}
       ${s.supervisorNote ? `<div class="comment-box"><span class="lbl">${s.reviewedByName ? `Note from ${escapeHtml(s.reviewedByName)} (${escapeHtml(s.reviewedByRole)}) on ${escapeHtml(s.reviewedAt||'')}` : 'Supervisor note'}</span><div class="comment-existing">${nl2br(s.supervisorNote)}</div></div>` : ''}
       ${reviewHistoryHtml(s)}
       ${editHistoryHtml(s)}
@@ -12355,6 +12941,7 @@ function sampleCard(s, i, total){
         ${canEditSubmission ? `<button class="small-btn" onclick="openEditSampleModal('${s.id}')">Edit submission</button>` : ''}
         ${canMarkResults && !s.resultsReceivedDate ? `<button class="small-btn" onclick="openReceiveModal('${s.id}')">Mark results received</button>` : ''}
         ${canMarkResults && s.resultsReceivedDate ? `<button class="small-btn" onclick="openReceiveModal('${s.id}')">${s.dataLink ? 'Edit data entry' : 'Add data entry'}</button>` : ''}
+        ${s.resultsReceivedDate && canActOnBatch_(s) ? `<button class="small-btn" onclick="startAnalysisForRun_('${s.id}')">${analysesForRun_(s.id).length ? 'Open analysis' : 'Start analysis'}</button>` : ''}
         ${canReview_(s) ? `<button class="small-btn" onclick="openSampleReviewBox('${s.id}')">Review</button>` : (isSupervisorLike() && s.assignedReviewerId ? `<span class="entry-meta">Assigned to ${escapeHtml(s.assignedReviewerName)} for review</span>` : '')}
         ${(isSupervisorLike() && settledForComment_(s.approvalStatus)) ? `<button class="small-btn" onclick="addAdditionalComment('sample','${s.id}')">+ Add comment</button>` : ''}
         ${canDelete ? `<button class="small-btn" onclick="openMoveToSectionModal('sample','${s.id}')">Move to another section</button>` : ''}
@@ -12455,10 +13042,13 @@ function openReceiveModal(id){
   showModal(s.resultsReceivedDate ? 'Edit data entry' : 'Mark results received', `
     <label class="field-label">Date results received</label>
     <input type="date" class="text-input" id="f_resultsDate" value="${s.resultsReceivedDate || todayStr()}">
-    <label class="field-label">Data file link (optional)</label>
-    <input class="text-input" id="f_dataLink" placeholder="Google Drive / Sheets link to raw data, plots, etc." value="${escapeHtml(s.dataLink || '')}">
+    <label class="field-label">Raw results link \u2014 file or folder (optional)</label>
+    <input class="text-input" id="f_dataLink" placeholder="Google Drive / OneDrive file or folder with the raw data" value="${escapeHtml(s.dataLink || '')}">
     <label class="field-label">Notes (optional)</label>
     <textarea class="text-input" id="f_resultsNotes" rows="4" placeholder="Summary of results, key values (capacity, efficiency, etc.), follow-up needed...">${escapeHtml(s.notes || '')}</textarea>
+    ${(!s.resultsReceivedDate && canActOnBatch_(s) && !analysesForRun_(s.id).length) ? `
+      <label class="cv-opt" style="margin-top:12px;"><input type="checkbox" id="f_startAnalysis" checked> Start its analysis after saving</label>
+      <div class="view-sub" style="margin-top:2px;">Opens a Results Analysis already filled in with this run, its batch and its papers.</div>` : ''}
   `, ()=>submitReceive(id));
 }
 async function submitReceive(id){
@@ -12473,8 +13063,10 @@ async function submitReceive(id){
   s.resultsReceivedDate = date;
   s.dataLink = dataLink;
   s.notes = notes;
+  const thenAnalyse = !!(document.getElementById('f_startAnalysis') || {}).checked;
   await saveCollection('samples', state.samples);
   closeModal(); renderView();
+  if(thenAnalyse && !analysesForRun_(s.id).length) openAnalysisModal(analysisPrefillForRun_(s));
 }
 function openSampleReviewBox(id){
   const s = state.samples.find(x=>x.id===id);
@@ -12636,6 +13228,7 @@ function analysisCard(a, i, total){
         <div class="entry-block"><span class="lbl">Target date</span>${a.targetDate ? fmtDate(a.targetDate) : 'not set'}</div>
         ${a.notes ? `<div class="entry-block" style="grid-column:1/-1;"><span class="lbl">Analysis notes</span>${nl2br(a.notes)}</div>` : ''}
       </div>
+      ${analysisSummaryHtml_(a, stt.label)}
       ${(a.targetDateHistory && a.targetDateHistory.length>0) ? `
         <div class="entry-block" style="margin-top:8px;">
           <span class="lbl">Target date history</span>
@@ -12645,14 +13238,6 @@ function analysisCard(a, i, total){
         </div>
       ` : ''}
       ${statusHistoryHtml(a)}
-      ${linkedSamples.length>0 ? `
-        <div class="entry-block" style="margin-top:8px;">
-          <span class="lbl">Characterization run(s)</span>
-          <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:4px;">
-            ${linkedSamples.map(s=>`<span class="task-link stamp neutral" onclick="goToItem('sample','${s.id}','${a.studentId}')">${escapeHtml(s.sampleName)}</span>`).join('')}
-          </div>
-        </div>
-      ` : ''}
       ${linkedFab.length>0 ? `
         <div class="entry-block" style="margin-top:8px;">
           <span class="lbl">Sample code(s)</span>
@@ -12709,6 +13294,14 @@ async function setAnalysisStatus(id, status){
   renderView();
 });
 }
+function analysisExtrasFromForm_(){
+  const v = id => ((document.getElementById(id) || {}).value || '').trim();
+  const out = {};
+  if(v('f_anKey')) out.keyResult = v('f_anKey');
+  if(v('f_anFolder')) out.folderLink = v('f_anFolder');
+  if(v('f_anFigure')) out.figureLink = v('f_anFigure');
+  return out;
+}
 function analysisFormFields(a){
   a = a || {};
   const studentId = a.studentId || resolveCreateStudentId_();
@@ -12752,6 +13345,12 @@ function analysisFormFields(a){
     <div class="view-sub" style="margin-top:4px;">Hold Ctrl (or ⌘ on Mac) to select more than one in a list.</div>
     <label class="field-label">Analysis notes (optional)</label>
     <textarea class="text-input" id="f_anNotes" rows="4" placeholder="Interpretation, key observations, conclusions so far">${escapeHtml(a.notes||'')}</textarea>
+    <label class="field-label">Key result, in one line (optional)</label>
+    <input class="text-input" id="f_anKey" value="${escapeHtml(a.keyResult||'')}" placeholder="e.g. 112 mAh g\u207b\u00b9 at 0.1C, 94% retained after 100 cycles">
+    <label class="field-label">Working folder link (optional)</label>
+    <input class="text-input" id="f_anFolder" value="${escapeHtml(a.folderLink||'')}" placeholder="Drive / OneDrive folder with the processing files">
+    <label class="field-label">Figure / processed result link (optional)</label>
+    <input class="text-input" id="f_anFigure" value="${escapeHtml(a.figureLink||'')}" placeholder="Plot, Origin file or slide">
   `;
 }
 function openAnalysisModal(prefill){
@@ -12784,6 +13383,8 @@ async function submitAnalysis(){
     linkedPaperIds: papersSelect ? Array.from(papersSelect.selectedOptions).map(el=>el.value) : [],
     linkedThesisId: thesisSelect ? (thesisSelect.value || null) : null,
     notes: document.getElementById('f_anNotes').value.trim(),
+    // written only when given, so an analysis without them looks as before
+    ...analysisExtrasFromForm_(),
     status: 'not_started',
     approvalStatus: newItemStatus_('analysis'), supervisorNote:'', lastUpdate: todayStr()
   };
@@ -12820,6 +13421,8 @@ async function submitEditAnalysis(id){
   a.linkedPaperIds = papersSelect ? Array.from(papersSelect.selectedOptions).map(el=>el.value) : (a.linkedPaperIds||[]);
   a.linkedThesisId = thesisSelect ? (thesisSelect.value || null) : a.linkedThesisId;
   a.notes = document.getElementById('f_anNotes').value.trim();
+  const extras = analysisExtrasFromForm_();
+  ['keyResult', 'folderLink', 'figureLink'].forEach(k => { if(extras[k]) a[k] = extras[k]; else delete a[k]; });
   a.lastUpdate = todayStr();
   if(state.identity.id === a.studentId){
     a.approvalStatus = newItemStatus_('analysis');
@@ -12964,7 +13567,7 @@ function paperCard(p, i, total){
         </div>
       ` : ''}
       ${p.notes ? `<div class="entry-block"><span class="lbl">Notes</span>${nl2br(p.notes)}</div>` : ''}
-      ${p.manuscriptLink ? `<div class="entry-block" style="margin-top:8px;"><span class="lbl">Manuscript / draft</span><a href="${escapeHtml(p.manuscriptLink)}" target="_blank" rel="noopener">Open draft ↗</a></div>` : ''}
+      ${paperFilesHtml_(p, canEdit)}
       ${paperCoverageHtml_(p, canEdit)}
       ${(p.detailsHistory && p.detailsHistory.length>0) ? `
         <div class="entry-block" style="margin-top:8px;">
@@ -13130,6 +13733,14 @@ function copyConsolidatedText(btn){
   }).catch(()=>{ alert('Could not copy automatically — please select and copy the text manually.'); });
 }
 function openPaperModal(){
+  ownerRebuild_ = openPaperModal;
+  // The lists are the chosen scholar's; picking another scholar redraws them.
+  // Until a scholar is chosen there is nobody's list to show.
+  const openOwner = document.getElementById('f_record_owner');
+  const owner = openOwner ? openOwner.value
+    : (needsOwnerPick_() ? (state.filterStudentId !== 'all' ? state.filterStudentId : '') : resolveCreateStudentId_());
+  const plans = (state.proposals || []).filter(x => x.studentId === owner);
+  const batches = (state.fabricationItems || []).filter(x => x.studentId === owner);
   showModal('Paper Pipeline', `
     ${ownerPickerFieldHtml_()}
     <label class="field-label">Working title</label>
@@ -13140,8 +13751,21 @@ function openPaperModal(){
     <input type="date" class="text-input" id="f_paperTargetDate">
     <label class="field-label">Drive / Manuscript / Draft link (optional)</label>
     <input class="text-input" id="f_manuscriptLink" placeholder="One Drive / Google Docs / Overleaf link for the paper being written">
+    <label class="field-label">Working folder link (optional)</label>
+    <input class="text-input" id="f_paperFolder" placeholder="The folder with this paper\u2019s figures, data and drafts">
     <label class="field-label">Notes (optional)</label>
     <textarea class="text-input" id="f_paperNotes" rows="3" placeholder="Co-authors, key figures needed, etc."></textarea>
+    ${plans.length ? `
+      <label class="field-label">Which work plan does it come from? (optional)</label>
+      <select class="text-input" id="f_paperPlans" multiple size="${Math.min(4, Math.max(2, plans.length))}">
+        ${plans.map(x => `<option value="${x.id}">${escapeHtml(x.title)}</option>`).join('')}
+      </select>` : ''}
+    ${batches.length ? `
+      <label class="field-label">Which batches does it use? (optional)</label>
+      <select class="text-input" id="f_paperBatches" multiple size="${Math.min(5, Math.max(2, batches.length))}">
+        ${batches.map(x => `<option value="${x.id}">${escapeHtml(fabricationLabel(x))}</option>`).join('')}
+      </select>
+      <div class="view-sub" style="margin-top:4px;">Hold Ctrl (or \u2318 on Mac) to choose more than one. Both can be added later from the paper.</div>` : ''}
   `, submitPaper);
 }
 async function submitPaper(){
@@ -13155,10 +13779,21 @@ async function submitPaper(){
   if(!studentId){ alert('Add a research scholar first.'); return; }
   const newPaper = {
     id: uid('pap'), studentId, title, targetJournal, targetDate, manuscriptLink, referenceLinks: [], stage: 'Planning', pendingStage: null,
+    ...((((document.getElementById('f_paperFolder') || {}).value || '').trim()) ? { folderLink: document.getElementById('f_paperFolder').value.trim() } : {}),
     notes, supervisorNote:'', lastUpdate: todayStr()
   };
+  // The links are kept where they always are — on the work plan and on each
+  // batch — so they are read before the paper is saved and written after.
+  const pick = id => { const el = document.getElementById(id); return el ? [...el.selectedOptions].map(o => o.value) : []; };
+  const planIds = pick('f_paperPlans'), batchIds = pick('f_paperBatches');
   state.papers.push(newPaper);
   await saveCollection('papers', state.papers);
+  const plans = (state.proposals || []).filter(x => planIds.includes(x.id) && x.studentId === studentId);
+  plans.forEach(x => { x.linkedPaperIds = [...(x.linkedPaperIds || []), newPaper.id]; x.lastUpdate = todayStr(); });
+  if(plans.length) await saveCollection('proposals', state.proposals);
+  const batches = (state.fabricationItems || []).filter(x => batchIds.includes(x.id) && x.studentId === studentId);
+  batches.forEach(x => { x.linkedPaperIds = [...paperIdsOfBatch_(x), newPaper.id]; delete x.linkedPaperId; x.lastUpdate = todayStr(); });
+  if(batches.length) await saveCollection('fabrication-items', state.fabricationItems);
   if(isSupervisorLike()){
     logStaffCreate_(newPaper, title, 'paper');
   }
