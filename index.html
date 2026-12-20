@@ -9,7 +9,7 @@
      decide whether to offer "Update now". Bump it on every deployment; if it's
      ever left unchanged, no banner appears and the app simply updates silently
      on the next open, exactly as it did before this existed. -->
-<meta name="app-build" content="2026-12-20-4">
+<meta name="app-build" content="2026-12-20-5">
 <!-- The version people see. This and app-build above are the only two
      places either value is written; everything on screen reads them. -->
 <meta name="app-version" content="1.12">
@@ -155,7 +155,7 @@
   }
   .role-btn small{ display:block; font-weight:400; font-size:12px; color:var(--ink-faint); margin-top:3px; }
   .role-btn.active{ border-color:var(--navy); background:var(--navy-wash); color:var(--navy-dark); box-shadow:inset 0 0 0 1px var(--navy); }
-  .field-label{ font-size:12px; font-weight:600; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.04em; margin:16px 0 6px; display:block; }
+  .field-label{ font-size:13px; font-weight:600; color:var(--ink); margin:16px 0 6px; display:block; }
   .text-input, select.text-input, textarea.text-input{
     width:100%; padding:14px 16px; border:1px solid var(--border-strong); border-radius:7px; font-size:16px; color:var(--ink); background:var(--surface);
     transition:border-color .12s, box-shadow .12s; line-height:1.55;
@@ -1324,6 +1324,70 @@
   .modal-body{ padding:20px 24px 24px; }
   .modal-foot{ display:flex; justify-content:flex-end; gap:10px; margin-top:20px; }
   .two-col{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  /* Wider forms, one look across the work chain */
+  .modal-box.wide{ max-width:960px; }
+  .modal-box.wide .modal-body{ padding:22px 32px 0; }
+  .modal-box .modal-body:has(> .modal-foot){ padding-bottom:0; }
+  .modal-foot{ position:sticky; bottom:-40px; background:var(--surface); padding:14px 0 18px; border-top:1px solid var(--border); z-index:2; flex-wrap:wrap; }
+  .three-col{ display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; }
+  .fl-steps{ display:flex; align-items:center; flex-wrap:wrap; gap:4px; margin:0 0 6px; font-size:12.5px; }
+  .fl-step{ padding:4px 10px; border-radius:999px; color:var(--ink-faint); background:var(--bg); white-space:nowrap; }
+  .fl-step.here{ background:var(--navy); color:#fff; font-weight:600; }
+  .fl-step.before{ color:var(--ink-soft); }
+  .fl-sep{ color:var(--border-strong); font-size:12px; }
+  .fl-from{ font-size:12.5px; color:var(--ink-soft); margin:0 0 14px; }
+  .fl-from b{ color:var(--ink); font-weight:600; }
+  .fs{ border:1px solid var(--border); border-radius:10px; padding:14px 16px 16px; margin:0 0 14px; background:var(--surface); }
+  .fs-head{ display:flex; align-items:baseline; flex-wrap:wrap; gap:2px 8px; margin:0 0 4px; }
+  .fs-head b{ font-size:14px; font-weight:650; color:var(--ink); }
+  .fs-dot{ width:9px; height:9px; border-radius:50%; align-self:center; flex-shrink:0; background:var(--stat-blue); }
+  .fs.plan .fs-dot{ background:var(--stat-indigo); } .fs.make .fs-dot{ background:var(--stat-teal); }
+  .fs.char .fs-dot{ background:var(--stat-cyan); } .fs.paper .fs-dot{ background:var(--stat-purple); }
+  .fs.link .fs-dot{ background:var(--ink-faint); } .fs.result .fs-dot{ background:var(--success); }
+  .fs > .field-label:first-of-type{ margin-top:10px; }
+  .fs .view-sub{ margin-top:4px; }
+  .rows-box{ display:flex; flex-direction:column; gap:8px; margin-top:10px; }
+  .row-line{ display:grid; grid-template-columns:150px 1fr 32px; gap:8px; align-items:center; }
+  .row-line.one{ grid-template-columns:1fr 32px; }
+  .row-line .text-input{ margin:0; }
+  .row-x{ appearance:none; width:32px; height:36px; border-radius:8px; border:1px solid var(--border); background:var(--surface); color:var(--ink-faint); font-size:18px; line-height:1; cursor:pointer; }
+  .row-x:hover{ color:var(--danger); border-color:var(--danger); }
+  .row-done{ display:flex; align-items:center; gap:8px; font-size:13px; color:var(--ink-soft); padding:6px 10px; background:var(--success-wash); border-radius:8px; }
+  .row-done b{ color:var(--ink); font-weight:600; }
+  .row-add{ align-self:flex-start; margin-top:10px; }
+  .fs-effect{ flex:1 1 100%; font-size:12.5px; color:var(--ink-soft); background:var(--navy-wash); border-radius:8px; padding:8px 12px; }
+  .fs-effect:empty{ display:none; }
+  .yn{ display:flex; align-items:center; flex-wrap:wrap; gap:8px 14px; margin:14px 0 4px; padding:12px 14px; border:1px solid var(--border-strong); border-radius:10px; background:var(--surface); }
+  .yn-q{ flex:1 1 260px; font-size:13.5px; font-weight:600; color:var(--ink); line-height:1.45; }
+  .yn-btns{ display:inline-flex; border:1px solid var(--border-strong); border-radius:8px; overflow:hidden; flex-shrink:0; }
+  .yn-btn{ appearance:none; border:0; background:var(--surface); padding:7px 16px; font:inherit; font-size:13px; font-weight:600; color:var(--ink-soft); cursor:pointer; }
+  .yn-btn + .yn-btn{ border-left:1px solid var(--border-strong); }
+  .yn-btn[aria-pressed="true"]{ background:var(--navy); color:#fff; }
+  .yn-btn[data-val="0"][aria-pressed="true"]{ background:var(--ink-soft); }
+  .yn-btn:focus-visible{ outline:2px solid var(--navy); outline-offset:-2px; }
+  .yn-hint{ flex:1 1 100%; }
+  .fs .yn{ margin-bottom:0; }
+  .plan-list{ display:flex; flex-direction:column; gap:5px; margin-top:6px; }
+  .pl-row{ display:flex; align-items:baseline; gap:4px 10px; font-size:13px; flex-wrap:wrap; }
+  .pl-kind{ flex:0 0 44px; font-size:11.5px; color:var(--ink-faint); }
+  .pl-name{ flex:1 1 200px; min-width:0; color:var(--ink); }
+  .pl-state{ font-size:12px; color:var(--ink-faint); }
+  .pl-state a{ color:var(--success); font-weight:600; }
+  .made-from{ font-size:12px; color:var(--ink-soft); margin-top:4px; }
+  .made-from a{ color:var(--navy); cursor:pointer; text-decoration:underline; text-underline-offset:2px; }
+  .next-bar{ position:fixed; left:50%; bottom:20px; transform:translateX(-50%); z-index:140; display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    max-width:min(720px, calc(100vw - 24px)); background:var(--navy-dark); color:#fff; border-radius:12px; padding:10px 10px 10px 16px; box-shadow:0 12px 32px rgba(15,20,32,.3); font-size:13.5px; animation:updateBarIn .18s ease; }
+  .next-bar .nb-msg{ flex:1 1 auto; min-width:0; }
+  .next-bar button{ appearance:none; border:0; border-radius:8px; padding:7px 12px; font:inherit; font-size:13px; font-weight:600; cursor:pointer; background:#fff; color:var(--navy-dark); }
+  .next-bar button.nb-x{ background:transparent; color:#C9D3E3; font-weight:400; }
+  .next-bar button:focus-visible{ outline:2px solid #fff; outline-offset:2px; }
+  .aid-box{ border:1px solid var(--border); border-radius:8px; padding:10px 12px; background:var(--bg); font-size:13px; line-height:1.55; white-space:pre-wrap; }
+  .aid-head{ display:flex; align-items:center; gap:8px; margin-top:12px; }
+  .aid-head .lbl{ flex:1; }
+  .next-step{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:12px; padding:9px 12px; border-radius:8px; background:var(--navy-wash); font-size:13px; color:var(--ink); }
+  .next-step .ns-l{ font-weight:600; color:var(--navy); }
+  .next-step .ns-t{ flex:1 1 200px; min-width:0; }
+  @media (prefers-reduced-motion: reduce){ .next-bar{ animation:none; } }
 
   /* ---------- Report document ---------- */
   .report-doc{ background:var(--surface); border:1px solid var(--border); border-radius:var(--radius); box-shadow:var(--shadow-sm); padding:32px 36px; }
@@ -1411,6 +1475,12 @@
     .entry-grid{ grid-template-columns:1fr; }
     .items-grid-2col{ grid-template-columns:1fr; }
     .two-col{ grid-template-columns:1fr; }
+    .three-col{ grid-template-columns:1fr; }
+    .modal-foot{ bottom:-16px; }
+    .modal-box.wide .modal-body{ padding:16px 18px 0; }
+    .row-line{ grid-template-columns:1fr 32px; }
+    .row-line .rl-code{ grid-column:1 / -1; }
+    .next-bar{ bottom:12px; }
     .report-table{ display:block; overflow-x:auto; -webkit-overflow-scrolling:touch; }
     .report-table th, .report-table td{ white-space:nowrap; }
     .topbar{ padding:10px 14px; flex-wrap:wrap; row-gap:9px; }
@@ -2335,7 +2405,7 @@ function renderLogin(){
     const relevantStudents = state.students.filter(s=>!s.frozen && (isProject ? s.studentType==='project' : s.studentType!=='project'));
     const picked = state.loginPickId && state.loginPickId!=='__new__' ? state.students.find(x=>x.id===state.loginPickId) : null;
     studentPickerHtml = `
-      <label class="field-label">Select &amp; Sign-In with your User Name</label>
+      <label class="field-label">Select your name to sign in</label>
       <div class="student-pick-list" id="studentPickList">
         ${relevantStudents.map(s => `<button type="button" class="pick-chip ${state.loginPickId===s.id?'active':''}" onclick="pickStudent('${s.id}')">${escapeHtml(s.name)}</button>`).join('')}
         <button type="button" class="pick-chip ${state.loginPickId==='__new__'?'active':''}" onclick="pickStudent('__new__')">+ New ${isProject ? 'project student' : 'scholar'}</button>
@@ -2414,7 +2484,7 @@ function renderLogin(){
       coSupPickerHtml = '';
     } else {
       coSupPickerHtml = `
-        <label class="field-label">Select &amp; Sign-In with your User Name</label>
+        <label class="field-label">Select your name to sign in</label>
         <div class="student-pick-list" id="coSupPickList">
           ${activeCoSups.map(c => `<button type="button" class="pick-chip ${state.loginPickId===c.id?'active':''}" onclick="pickCoSupervisor('${c.id}')">${escapeHtml(c.name)}</button>`).join('')}
         </div>
@@ -4894,7 +4964,7 @@ function openGenericFormModal(type, id){
 }
 function studentPickerFieldHtml(){
   return `
-    <label class="field-label">Research Scholar</label>
+    <label class="field-label">Research scholar</label>
     <select class="text-input" id="f_gen_studentId">
       ${state.students.map(s=>`<option value="${s.id}" ${state.filterStudentId===s.id?'selected':''}>${escapeHtml(s.name)}</option>`).join('')}
     </select>
@@ -5485,8 +5555,8 @@ function nudgeRowsHtml_(nudges){
 function dashStateLine_(){
   let overdue = 0, due = 0, next = null;
   try {
-    overdue = buildAgenda_({ to: todayStr(), includeOverdue:true, mine:true }).filter(i => i.overdue).length;
-    due = buildAgenda_({ from: todayStr(), to: todayStr(), ignoreLead:true, allCats:true, spans:true, mine:true }).length;
+    overdue = buildAgenda_({ to: todayStr(), includeOverdue:true, mine:'all' }).filter(i => i.overdue).length;
+    due = buildAgenda_({ from: todayStr(), to: todayStr(), ignoreLead:true, allCats:true, spans:true, mine:'all' }).length;
     next = scopedMeetings_()
       .filter(m => (m.status === 'proposed' || m.status === 'confirmed') && m.plannedDate >= todayStr())
       .sort((a,b) => (a.plannedDate||'').localeCompare(b.plannedDate||''))[0];
@@ -8945,7 +9015,7 @@ function buildAgenda_(opts){
   });
   scopedList(state.proposals).forEach(pr => {
     (pr.goals || []).forEach(g => {
-      if(g.done) return;
+      if(goalDone_(g)) return;
       push('goal', g.targetDate, 'Goal: ' + (g.text || ''), who(pr.studentId), 'proposal', pr.id, pr.studentId, true);
     });
   });
@@ -9003,7 +9073,7 @@ function buildAgenda_(opts){
   // group. Without it the supervisor's bell counted every scholar's deadlines
   // — dozens of items, none of them theirs to do, which is the fastest way to
   // make a badge worth ignoring.
-  const out = opts.mine ? items.filter(ownAgendaItem_) : items;
+  const out = opts.mine ? items.filter(i => ownAgendaItem_(i, opts.mine === 'all')) : items;
   return out.sort((a,b) => (a.date||'').localeCompare(b.date||'') ||
                              (a.cat||'').localeCompare(b.cat||'') ||
                              (a.title||'').localeCompare(b.title||''));
@@ -9017,8 +9087,23 @@ function buildAgenda_(opts){
 //      everyone's deadlines.
 // A meeting counts because the scope filter has already limited it to meetings
 // I called or was invited to.
-function ownAgendaItem_(i){
+// Staff (supervisor, co-supervisor, advisor) are alerted only where their
+// decision is needed: work waiting for their review, and meetings still to
+// confirm. Group dates, meetings they merely attend, scholars' deadlines and
+// their own reminders stay off their bell and Alerts page; the Dashboard
+// still shows the whole picture (it asks with broad = true).
+function ownAgendaItem_(i, broad){
   const me = state.identity.id;
+  if(isSupervisorLike() && !broad){
+    if(i.type === 'meeting'){
+      const m = (state.meetings || []).find(x => x.id === i.id);
+      return !!(m && m.status === 'proposed');
+    }
+    const c = REVIEWABLE_COLLECTIONS[i.type];
+    if(!c) return false;
+    const e = c.list().find(x => x.id === i.id);
+    return !!(e && reviewStatusOf_(i.type, e) === 'pending' && canReview_(e));
+  }
   if(!i.studentId) return true;
   if(i.studentId === me) return true;
   if(i.type === 'meeting') return true;
@@ -9430,8 +9515,8 @@ function viewAlerts(){
         <div class="view-title">Alerts</div>
         <div class="view-sub">What is waiting on you — overdue, due today, or close enough to need you.
           ${isSupervisorLike()
-            ? 'Each person\u2019s own deadlines go to them, not here; what reaches you is work waiting for your decision, meetings, and dates that belong to the group. The Calendar and the Dashboard show the whole group.'
-            : 'These are your own dates, and the group\u2019s.'}
+            ? 'Only what needs your decision reaches you here: work waiting for your review, and meetings still to confirm. Scholars\u2019 own deadlines, group dates and your reminders are on the Dashboard and the Calendar.'
+            : 'Your own work, meetings you are invited to, and the group\u2019s dates.'}
           ${isTrueSupervisor() ? 'Which categories appear, and how far ahead, is set in Account → Alerts.' : ''}</div>
       </div>
     </div>
@@ -9560,7 +9645,8 @@ function proposalStatusMap(){
 }
 function goalRow(pr, g, canEdit, canManage, isOwner){
   const today = todayStr();
-  const overdue = !g.done && g.targetDate && g.targetDate < today;
+  const auto = goalAutoDone_(g), done = goalDone_(g), follow = goalAutoPaper_(g);
+  const overdue = !done && g.targetDate && g.targetDate < today;
   let progressPct = null;
   if(g.startDate && g.targetDate && g.targetDate > g.startDate){
     const start = new Date(g.startDate+'T00:00:00').getTime();
@@ -9568,15 +9654,18 @@ function goalRow(pr, g, canEdit, canManage, isOwner){
     const now = new Date(today+'T00:00:00').getTime();
     progressPct = Math.max(0, Math.min(100, Math.round(((now-start)/(target-start))*100)));
   }
-  const barColor = g.done ? 'var(--success)' : overdue ? 'var(--danger)' : 'var(--stat-blue)';
+  const barColor = done ? 'var(--success)' : overdue ? 'var(--danger)' : 'var(--stat-blue)';
   return `
     <div style="border:1px solid var(--border); border-radius:7px; padding:11px 14px;">
       <div style="display:flex; align-items:center; gap:8px;">
-        <input type="checkbox" ${g.done?'checked':''} ${canManage || isOwner ? '' : 'disabled'} onchange="toggleProposalGoal('${pr.id}','${g.id}')">
-        <span style="flex:1; font-size:13.5px; ${g.done?'text-decoration:line-through; color:var(--ink-faint);':''}">${escapeHtml(g.text)}</span>
+        <input type="checkbox" aria-label="Done" ${done?'checked':''} ${(canManage || isOwner) && !auto ? '' : 'disabled'} onchange="toggleProposalGoal('${pr.id}','${g.id}')">
+        <span style="flex:1; font-size:13.5px; ${done?'text-decoration:line-through; color:var(--ink-faint);':''}">${escapeHtml(g.text)}</span>
         ${overdue ? `<span class="stamp bad" style="padding:2px 8px; font-size:10px;">Overdue</span>` : ''}
         ${canEdit ? `<button class="small-btn" style="padding:7px 11px; font-size:11.5px;" onclick="deleteProposalGoal('${pr.id}','${g.id}')">Remove</button>` : ''}
       </div>
+      ${g.autoPaperId ? `<div class="made-from">${follow
+        ? (auto ? `Ticked by itself: “${escapeHtml(follow.title)}” reached ${escapeHtml(follow.stage)}.` : `Ticks by itself when “${escapeHtml(follow.title)}” reaches ${escapeHtml(g.autoStage)} (now ${escapeHtml(follow.stage)}).`)
+        : 'The paper this goal followed has been removed; tick it by hand.'}</div>` : ''}
       ${(g.startDate || g.targetDate) ? `
         <div style="display:flex; align-items:center; gap:8px; margin-top:7px;">
           <span class="entry-meta mono" style="font-size:11px;">${g.startDate ? fmtDate(g.startDate) : '—'} → ${g.targetDate ? fmtDate(g.targetDate) : 'no target date'}</span>
@@ -9590,6 +9679,34 @@ function goalRow(pr, g, canEdit, canManage, isOwner){
     </div>
   `;
 }
+// What the plan lists to make, and what has been made from it.
+function planListsHtml_(pr){
+  const rows = [...(pr.plannedBatches || []).map(r => ({ kind:'batch', label:[r.code, r.title].filter(Boolean).join(' · '), id:r.createdId })),
+                ...(pr.plannedPapers || []).map(r => ({ kind:'paper', label:r.title, id:r.createdId }))].filter(r => r.label);
+  if(!rows.length) return '';
+  const inForce = ['approved', 'not_required'].includes(pr.status);
+  const waiting = pr.autoCreate === false ? 'Not to be created' : inForce ? 'Not created yet' : 'Created on approval';
+  const left = rows.filter(r => !r.id).length;
+  const canMake = left && inForce && canActOnBatch_(pr);
+  return `<div class="entry-block" style="margin-top:10px;"><span class="lbl">Planned in this work plan</span>
+    <div class="plan-list">${rows.map(r => {
+      const exists = r.id && (r.kind === 'batch' ? state.fabricationItems : state.papers).some(x => x.id === r.id);
+      return `<div class="pl-row"><span class="pl-kind">${r.kind === 'batch' ? 'Batch' : 'Paper'}</span><span class="pl-name">${escapeHtml(r.label)}</span>
+        <span class="pl-state">${exists ? `<a href="#" data-kind="${r.kind}" data-id="${escapeHtml(r.id)}" onclick="madeFromGo_(event, this)">Created · open</a>` : r.id ? 'Created, since removed' : waiting}</span></div>`;
+    }).join('')}</div>
+    ${(pr.plannedTechniques || []).length ? `<div class="entry-meta" style="margin-top:6px;">Characterization for new batches: ${escapeHtml(pr.plannedTechniques.join(', '))}${pr.plannedDueDate ? ' · needed by ' + fmtDate(pr.plannedDueDate) : ''}</div>` : ''}
+    ${canMake ? `<div class="entry-actions" style="margin-top:8px;"><button class="small-btn" data-id="${pr.id}" onclick="guardedClick(this, () => makePlanNow_(this.dataset.id))">Create the ${left} not created yet</button></div>` : ''}
+  </div>`;
+}
+// The button on the card is itself the Yes.
+async function makePlanNow_(id){
+  const pr = (state.proposals || []).find(x => x.id === id);
+  if(!pr || !canActOnBatch_(pr)) return;
+  pr.autoCreate = true;
+  const made = await makeFromPlanIfAnswered_(pr);
+  renderView();
+  planSavedBar_(pr, made, 'updated');
+}
 function proposalCard(pr, i, total){
   const isOwner = state.identity.role==='student' && pr.studentId===state.identity.id;
   const canManage = isSupervisorLike();
@@ -9598,7 +9715,7 @@ function proposalCard(pr, i, total){
   const canDelete = isTrueSupervisor();
   const st = proposalStatusMap()[pr.status] || proposalStatusMap().pending;
   const goals = pr.goals || [];
-  const doneCount = goals.filter(g=>g.done).length;
+  const doneCount = goals.filter(goalDone_).length;
   return `
     <div class="entry-card cat-indigo" id="item-proposal-${pr.id}">
       <div class="entry-top">
@@ -9611,6 +9728,7 @@ function proposalCard(pr, i, total){
       </div>
       <div class="entry-block"><span class="lbl">Objective</span>${nl2br(pr.objective) || '—'}</div>
       ${planCoverageHtml_(pr)}
+      ${planListsHtml_(pr)}
       <div class="entry-block" style="margin-top:10px;">
         <span class="lbl">Goals / milestones</span>
         ${goals.length===0 ? `<span class="entry-meta">No goals added yet.</span>` : `
@@ -9627,6 +9745,7 @@ function proposalCard(pr, i, total){
       ${editHistoryHtml(pr)}
       ${createdByHtml(pr)}
       ${locked ? `<div class="entry-meta" style="margin-top:10px;">Reviewed plans are locked — contact your supervisor if this needs to change.</div>` : ''}
+      ${nextStepHtml_('plan', pr)}
       <div class="entry-actions">
         ${canReview_(pr) ? `<button class="small-btn" onclick="openProposalReviewBox('${pr.id}')">Review</button>` : (isSupervisorLike() && pr.assignedReviewerId ? `<span class="entry-meta">Assigned to ${escapeHtml(pr.assignedReviewerName)} for review</span>` : '')}
         ${(isSupervisorLike() && settledForComment_(pr.status)) ? `<button class="small-btn" onclick="addAdditionalComment('proposal','${pr.id}')">+ Add comment</button>` : ''}
@@ -9638,35 +9757,96 @@ function proposalCard(pr, i, total){
     </div>
   `;
 }
+/* The work plan form. Besides the plan itself it can list the batches to
+   make, the characterization they need and the papers the plan will give.
+   Those lists are only a plan: the batches and papers are created when the
+   person answers Yes, and only once the plan is approved (or straight away
+   when no approval is needed, or the supervisor is the one saving). */
+function proposalFormHtml_(pr, edit){
+  pr = pr || {};
+  const p = edit ? 'f_editPr' : 'f_pr';
+  const owner = edit ? pr.studentId : ((document.getElementById('f_record_owner') || {}).value
+    || (state.filterStudentId !== 'all' ? state.filterStudentId : state.identity.id));
+  const myPapers = state.papers.filter(x => x.studentId === owner);
+  const seed = rows => (rows && rows.length) ? rows : [{ code:'', title:'' }];
+  const nowMakes = proposalCreatesNow_(pr, edit);
+  return `
+    ${flowStepsHtml_('plan')}
+    ${edit ? '' : ownerPickerFieldHtml_()}
+    ${formSecHtml_('plan', 'About the plan', 'What this work sets out to do', `
+      <label class="field-label" for="${p}Title">Title</label>
+      <input class="text-input" id="${p}Title" value="${escapeHtml(pr.title || '')}" placeholder="e.g. Na-ion layered oxide cathodes, year 1">
+      <label class="field-label" for="${p}Objective">Objective</label>
+      <textarea class="text-input" id="${p}Objective" rows="3" placeholder="What is the overall aim of this work?">${escapeHtml(pr.objective || '')}</textarea>
+      <div class="two-col">
+        <div><label class="field-label" for="${p}Methodology">Methodology (optional)</label>
+          <textarea class="text-input" id="${p}Methodology" rows="3" placeholder="Approach, techniques, experimental plan…">${escapeHtml(pr.methodology || '')}</textarea></div>
+        <div><label class="field-label" for="${p}Outcomes">Expected outcomes (optional)</label>
+          <textarea class="text-input" id="${p}Outcomes" rows="3" placeholder="What results or deliverables are expected?">${escapeHtml(pr.expectedOutcomes || '')}</textarea></div>
+      </div>`)}
+    ${formSecHtml_('make', 'Batches to make (optional)', 'Each line can become a Lab Work batch', rowsEditorHtml_(p + 'Batches', seed(pr.plannedBatches), {
+      two:true, codePh:'Sample code, e.g. NMO-01', titlePh:'What it is, e.g. Na0.44MnO2, solid-state, 900 °C', addLabel:'+ Add a batch' }))}
+    ${formSecHtml_('char', 'Characterization for these batches (optional)', 'Copied to each new batch; each batch can change its own later', `
+      ${techniquePickerHtml_(pr.plannedTechniques || [])}
+      <div class="two-col"><div>
+        <label class="field-label" for="${p}CharDue">Needed by (optional)</label>
+        <input type="date" class="text-input" id="${p}CharDue" value="${escapeHtml(pr.plannedDueDate || '')}">
+      </div></div>`)}
+    ${formSecHtml_('paper', 'Papers from this plan (optional)', 'Pick papers already in the pipeline, or name new ones', `
+      ${chipSelectHtml_(p + 'Papers', 'Papers already in the pipeline', myPapers.map(x => ({ value:x.id, label:x.title, sub:x.stage })), pr.linkedPaperIds || [])}
+      <label class="field-label">New paper titles</label>
+      ${rowsEditorHtml_(p + 'NewPapers', seed(pr.plannedPapers), { titlePh:'e.g. Tunnel-type Na0.44MnO2 cathodes for sodium-ion cells', addLabel:'+ Add a paper title' })}`)}
+    <div id="${p}AutoWrap">
+      ${yesNoHtml_(p + 'AutoCreate', nowMakes ? 'Create the new batches and papers now, as you save?' : 'Create these as Lab Work batches and papers when the plan is approved?',
+        pr.autoCreate !== false, { yes:'Yes, create them', no:'No', hint:'If you answer No, nothing is created. Batches can still be added from the plan later.' })}
+    </div>
+    ${edit ? (!isSupervisorLike() ? `<div class="view-sub" style="margin-top:8px;">Saving will send this back for review.</div>` : '')
+           : `<div class="view-sub" style="margin-top:8px;">Goals and milestones can be added after saving.</div>`}`;
+}
+// Whether saving this form makes the listed records at once (rather than at
+// approval): the plan will be in force as soon as it is saved.
+function proposalCreatesNow_(pr, edit){
+  if(!edit) return ['approved', 'not_required'].includes(newItemStatus_('proposal'));
+  if(state.identity.id === pr.studentId) return ['approved', 'not_required'].includes(newItemStatus_('proposal'));
+  return ['approved', 'not_required'].includes(pr.status);
+}
+function proposalFormEffect_(p, nowMakes){
+  return () => {
+    const nb = rowsToMake_(rowsOf_(p + 'Batches')).length, np = rowsToMake_(rowsOf_(p + 'NewPapers')).length;
+    const wrap = document.getElementById(p + 'AutoWrap');
+    if(wrap) wrap.hidden = !(nb || np);
+    const what = [nb ? plural_(nb, 'Lab Work batch', 'Lab Work batches') : '', np ? plural_(np, 'paper') : ''].filter(Boolean).join(' and ');
+    if(!what) return setFormEffect_('', 'Save plan');
+    if(!yesNoOn_(p + 'AutoCreate')) return setFormEffect_('Nothing will be created from the lists. Batches can still be added from the plan later.', 'Save plan');
+    if(nowMakes) return setFormEffect_(`Saving creates ${what}, each noted as created from this plan.`,
+      'Save and create ' + [nb ? plural_(nb, 'batch', 'batches') : '', np ? plural_(np, 'paper') : ''].filter(Boolean).join(' and '));
+    setFormEffect_(`When the plan is approved, ${what} will be created, each noted as created from this plan.`, 'Save plan');
+  };
+}
+// Reads the lists back. Rows already made keep their link to what was made.
+function readProposalLists_(p){
+  const clean = (rows, two) => rows.filter(r => r.createdId || (r.title || '').trim() || (two && (r.code || '').trim()))
+    .map(r => Object.assign(two ? { code:(r.code || '').trim() } : {}, { title:(r.title || '').trim() }, r.createdId ? { createdId:r.createdId } : {}));
+  return {
+    plannedBatches: clean(rowsOf_(p + 'Batches'), true),
+    plannedPapers: clean(rowsOf_(p + 'NewPapers'), false),
+    plannedTechniques: readTechniquePicks_(),
+    plannedDueDate: ((document.getElementById(p + 'CharDue') || {}).value || ''),
+    autoCreate: yesNoOn_(p + 'AutoCreate')
+  };
+}
+// Written only when there is something in them, so a plan saved without the
+// lists looks exactly as plans always have.
+function applyProposalLists_(pr, lists){
+  ['plannedBatches', 'plannedPapers', 'plannedTechniques'].forEach(k => { if(lists[k].length) pr[k] = lists[k]; else delete pr[k]; });
+  if(lists.plannedDueDate) pr.plannedDueDate = lists.plannedDueDate; else delete pr.plannedDueDate;
+  if(lists.plannedBatches.length || lists.plannedPapers.length) pr.autoCreate = lists.autoCreate; else delete pr.autoCreate;
+}
 function openProposalModal(){
   ownerRebuild_ = openProposalModal;
-  showModal('Work Plan (Proposal)', `
-    ${ownerPickerFieldHtml_()}
-    <label class="field-label">Title</label>
-    <input class="text-input" id="f_prTitle" placeholder="e.g. PhD Work Plan — Year 1">
-    <label class="field-label">Objective</label>
-    <textarea class="text-input" id="f_prObjective" rows="4" placeholder="What is the overall aim of this research?"></textarea>
-    <label class="field-label">Methodology (optional)</label>
-    <textarea class="text-input" id="f_prMethodology" rows="4" placeholder="Approach, techniques, experimental plan..."></textarea>
-    ${(() => {
-      // The work plan is where the papers it will produce are decided, so the
-      // link belongs here and not only on the edit form, where it used to be
-      // the only place it could be set.
-      const owner = (document.getElementById('f_record_owner') || {}).value
-        || (state.filterStudentId !== 'all' ? state.filterStudentId : state.identity.id);
-      const myPapers = state.papers.filter(x => x.studentId === owner);
-      return myPapers.length ? `
-        <label class="field-label">Which paper(s) in the pipeline will this produce? (optional)</label>
-        <select class="text-input" id="f_prPapers" multiple size="${Math.min(5, Math.max(3, myPapers.length))}">
-          ${myPapers.map(x=>`<option value="${x.id}">${escapeHtml(x.title)}</option>`).join('')}
-        </select>
-        <div class="view-sub" style="margin-top:4px;">Hold Ctrl (or ⌘ on Mac) to select more than one. You can also add this later.</div>
-      ` : '';
-    })()}
-    <label class="field-label">Expected outcomes (optional)</label>
-    <textarea class="text-input" id="f_prOutcomes" rows="3" placeholder="What results or deliverables are expected?"></textarea>
-    <div class="view-sub" style="margin-top:8px;">You can add specific goals/milestones after creating this.</div>
-  `, submitProposal);
+  showModal('Work Plan (Proposal)', proposalFormHtml_(null, false), submitProposal);
+  formEffect_ = proposalFormEffect_('f_pr', proposalCreatesNow_(null, false));
+  formEffect_();
 }
 async function submitProposal(){
   const title = document.getElementById('f_prTitle').value.trim();
@@ -9676,6 +9856,7 @@ async function submitProposal(){
   if(!title || !objective){ alert('Please add a title and objective.'); return; }
   const studentId = resolveCreateStudentId_();
   if(!studentId){ alert('Add a research scholar first.'); return; }
+  const lists = readProposalLists_('f_pr');
   const newProposal = {
     id: uid('pr'), studentId, title, objective, methodology, expectedOutcomes, goals: [],
     linkedPaperIds: (() => {
@@ -9684,6 +9865,7 @@ async function submitProposal(){
     })(),
     status: newItemStatus_('proposal'), supervisorNote:'', lastUpdate: todayStr()
   };
+  applyProposalLists_(newProposal, lists);
   state.proposals.push(newProposal);
   await saveCollection('proposals', state.proposals);
   if(state.identity.id === studentId){
@@ -9691,31 +9873,16 @@ async function submitProposal(){
   } else {
     logStaffCreate_(newProposal, title, 'proposal');
   }
+  const made = await makeFromPlanIfAnswered_(newProposal);
   closeModal(); renderView();
+  planSavedBar_(newProposal, made);
 }
 function openEditProposalModal(id){
   const pr = state.proposals.find(x=>x.id===id);
   if(!pr){ alert('That item no longer exists — it may have been deleted. Refreshing.'); renderView(); return; }
-  const myPapers = state.papers.filter(p=>p.studentId===pr.studentId);
-  const linked = pr.linkedPaperIds || [];
-  showModal('Work Plan (Proposal)', `
-    <label class="field-label">Title</label>
-    <input class="text-input" id="f_editPrTitle" value="${escapeHtml(pr.title)}">
-    <label class="field-label">Objective</label>
-    <textarea class="text-input" id="f_editPrObjective" rows="4">${escapeHtml(pr.objective)}</textarea>
-    <label class="field-label">Methodology (optional)</label>
-    <textarea class="text-input" id="f_editPrMethodology" rows="4">${escapeHtml(pr.methodology||'')}</textarea>
-    <label class="field-label">Expected outcomes (optional)</label>
-    <textarea class="text-input" id="f_editPrOutcomes" rows="3">${escapeHtml(pr.expectedOutcomes||'')}</textarea>
-    ${myPapers.length>0 ? `
-      <label class="field-label">Linked to which paper(s) in the pipeline? (optional)</label>
-      <select class="text-input" id="f_editPrPapers" multiple size="${Math.min(5, Math.max(3, myPapers.length))}">
-        ${myPapers.map(p=>`<option value="${p.id}" ${linked.includes(p.id)?'selected':''}>${escapeHtml(p.title)}</option>`).join('')}
-      </select>
-      <div class="view-sub" style="margin-top:4px;">Hold Ctrl (or ⌘ on Mac) to select more than one.</div>
-    ` : ''}
-    ${!isSupervisorLike() ? `<div class="view-sub" style="margin-top:8px;">Saving will send this back for review.</div>` : ''}
-  `, ()=>submitEditProposal(id));
+  showModal('Work Plan (Proposal)', proposalFormHtml_(pr, true), ()=>submitEditProposal(id));
+  formEffect_ = proposalFormEffect_('f_editPr', proposalCreatesNow_(pr, true));
+  formEffect_();
 }
 async function submitEditProposal(id){
   const pr = state.proposals.find(x=>x.id===id);
@@ -9729,6 +9896,10 @@ async function submitEditProposal(id){
   pr.expectedOutcomes = document.getElementById('f_editPrOutcomes').value.trim();
   const prPapersSelect = document.getElementById('f_editPrPapers');
   pr.linkedPaperIds = prPapersSelect ? Array.from(prPapersSelect.selectedOptions).map(el=>el.value) : (pr.linkedPaperIds || []);
+  // A paper this plan already created stays linked even if its chip was
+  // left off, since the paper still came from this plan.
+  (pr.plannedPapers || []).forEach(r => { if(r.createdId && state.papers.some(x => x.id === r.createdId) && !pr.linkedPaperIds.includes(r.createdId)) pr.linkedPaperIds.push(r.createdId); });
+  applyProposalLists_(pr, readProposalLists_('f_editPr'));
   pr.lastUpdate = todayStr();
   if(state.identity.id === pr.studentId){
     pr.status = newItemStatus_('proposal');
@@ -9738,12 +9909,84 @@ async function submitEditProposal(id){
     logStaffEdit_(pr, pr.title, 'proposal');
     await saveCollection('proposals', state.proposals);
   }
+  const made = await makeFromPlanIfAnswered_(pr);
   closeModal(); renderView();
+  planSavedBar_(pr, made);
+}
+// Makes the listed batches and papers when the plan is in force and the
+// answer was Yes. Safe to call more than once: a row that was made keeps the
+// id of what it made and is never made again, even if that record was later
+// deleted.
+async function makeFromPlanIfAnswered_(pr){
+  if(!pr.autoCreate || !['approved', 'not_required'].includes(pr.status)) return { batches:[], papers:[] };
+  const made = materializePlan_(pr);
+  if(made.papers.length) await saveCollection('papers', state.papers);
+  if(made.batches.length) await saveCollection('fabrication-items', state.fabricationItems);
+  if(made.papers.length || made.batches.length){
+    await saveCollection('proposals', state.proposals);
+    if(state.identity.id !== pr.studentId){
+      made.batches.forEach(b => logStaffCreate_(b, fabricationLabel(b), 'fabrication'));
+      made.papers.forEach(x => logStaffCreate_(x, x.title, 'paper'));
+    }
+  }
+  return made;
+}
+function materializePlan_(pr){
+  const made = { batches:[], papers:[] };
+  const sid = pr.studentId, from = 'proposal:' + pr.id;
+  (pr.plannedPapers || []).forEach(row => {
+    const t = (row.title || '').trim();
+    if(row.createdId || !t) return;
+    const paper = { id: uid('pap'), studentId: sid, title: t, targetJournal:'', targetDate:'', manuscriptLink:'', referenceLinks: [], stage:'Planning', pendingStage:null,
+      notes:'', supervisorNote:'', lastUpdate: todayStr(), createdFrom: from };
+    state.papers.push(paper);
+    row.createdId = paper.id;
+    made.papers.push(paper);
+    pr.linkedPaperIds = [...new Set([...(pr.linkedPaperIds || []), paper.id])];
+  });
+  // With exactly one paper on the plan, its new batches go to that paper.
+  const planPapers = (pr.linkedPaperIds || []).filter(id => state.papers.some(x => x.id === id));
+  (pr.plannedBatches || []).forEach(row => {
+    const code = (row.code || '').trim(), title = (row.title || '').trim();
+    if(row.createdId || (!code && !title)) return;
+    const batch = { id: uid('fab'), studentId: sid, title: title || code, itemName: code || title, stage:'prep',
+      linkedPaperIds: planPapers.length === 1 ? planPapers.slice() : [], linkedProposalIds: [pr.id],
+      plannedTechniques: (pr.plannedTechniques || []).slice(),
+      ...(pr.plannedDueDate ? { characterizationDueDate: pr.plannedDueDate } : {}),
+      startDate:'', targetDate:'', link:'', notes:'', roadmap: [],
+      approvalStatus: newItemStatus_('fabrication'), supervisorNote:'', lastUpdate: todayStr(), createdFrom: from };
+    state.fabricationItems.push(batch);
+    row.createdId = batch.id;
+    made.batches.push(batch);
+  });
+  return made;
+}
+function planSavedBar_(pr, made, verb){
+  verb = verb || 'saved';
+  const n = made.batches.length, np = made.papers.length;
+  if(n || np){
+    showNextBar_(`Work plan ${verb}. Created ${[n ? plural_(n, 'Lab Work batch', 'Lab Work batches') : '', np ? plural_(np, 'paper') : ''].filter(Boolean).join(' and ')}.`,
+      n === 1 ? [{ label:'Open the batch', act:'goto', id:'batch:' + made.batches[0].id }] : [{ label:'Open the plan', act:'goto', id:'plan:' + pr.id }]);
+  } else if(!rowsToMake_(pr.plannedBatches).length && canActOnBatch_(pr)){
+    showNextBar_('Work plan saved.', [{ label:'Add a batch to it', act:'addBatch', id:pr.id }]);
+  } else {
+    showNextBar_(['approved', 'not_required'].includes(pr.status) ? 'Work plan saved.' : 'Work plan saved and sent for review.', []);
+  }
 }
 function openAddGoalModal(prId){
+  const pr = (state.proposals || []).find(x => x.id === prId);
+  const papers = pr ? (state.papers || []).filter(x => x.studentId === pr.studentId)
+    .sort((a, b) => ((pr.linkedPaperIds || []).includes(b.id) ? 1 : 0) - ((pr.linkedPaperIds || []).includes(a.id) ? 1 : 0)) : [];
   showModal('Add goal / milestone', `
     <label class="field-label">Goal</label>
     <input class="text-input" id="f_goalText" placeholder="e.g. Complete literature review">
+    ${papers.length ? `${yesNoHtml_('f_goalAuto', 'Tick this goal by itself when a paper reaches a stage?', false)}
+    <div class="two-col" id="goalAutoPick" hidden>
+      <div><label class="field-label" for="f_goalPaper">Paper</label>
+        <select class="text-input" id="f_goalPaper">${papers.map(x => `<option value="${x.id}">${escapeHtml(x.title)}</option>`).join('')}</select></div>
+      <div><label class="field-label" for="f_goalStage">When it reaches</label>
+        <select class="text-input" id="f_goalStage">${PAPER_STAGES.map(st => `<option ${st === 'Submitted' ? 'selected' : ''}>${st}</option>`).join('')}</select></div>
+    </div>` : ''}
     <div class="two-col">
       <div><label class="field-label">Start date (optional)</label>
         <input type="date" class="text-input" id="f_goalStartDate" value="${todayStr()}">
@@ -9753,6 +9996,11 @@ function openAddGoalModal(prId){
       </div>
     </div>
   `, ()=>submitAddGoal(prId));
+  formEffect_ = () => {
+    const pick = document.getElementById('goalAutoPick');
+    if(pick) pick.hidden = !yesNoOn_('f_goalAuto');
+  };
+  formEffect_();
 }
 async function submitAddGoal(prId){
   const text = document.getElementById('f_goalText').value.trim();
@@ -9761,7 +10009,12 @@ async function submitAddGoal(prId){
   if(!text){ alert('Please add a goal.'); return; }
   const pr = state.proposals.find(x=>x.id===prId);
   if(!pr.goals) pr.goals = [];
-  pr.goals.push({ id: uid('goal'), text, startDate, targetDate, done:false });
+  const goal = { id: uid('goal'), text, startDate, targetDate, done:false };
+  if(yesNoOn_('f_goalAuto') && (document.getElementById('f_goalPaper') || {}).value){
+    goal.autoPaperId = document.getElementById('f_goalPaper').value;
+    goal.autoStage = document.getElementById('f_goalStage').value;
+  }
+  pr.goals.push(goal);
   pr.lastUpdate = todayStr();
   await saveCollection('proposals', state.proposals);
   closeModal(); renderView();
@@ -9794,6 +10047,14 @@ function openProposalReviewBox(id){
     <div class="comment-box">
       <span class="lbl">Feedback (required to request changes)</span>
       <textarea id="proposalReviewInput-${id}">${escapeHtml(pr.supervisorNote || '')}</textarea>
+      ${(() => {
+        // The scholar's answer is the starting point; the reviewer decides.
+        const nb = rowsToMake_(pr.plannedBatches).length, np = rowsToMake_(pr.plannedPapers).length;
+        if(!nb && !np) return '';
+        const what = [nb ? plural_(nb, 'Lab Work batch', 'Lab Work batches') : '', np ? plural_(np, 'paper') : ''].filter(Boolean).join(' and ');
+        return yesNoHtml_('proposalCreate-' + id, `Also create the ${what} listed in this plan?`, pr.autoCreate !== false,
+          { yes:'Yes, create them', no:'No', hint:`Happens only when you mark it reviewed. ${pr.autoCreate === false ? 'The scholar answered No.' : 'The scholar answered Yes.'}` });
+      })()}
       <div class="entry-actions">
         <button class="small-btn" onclick="guardedClick(this, ()=>reviewProposal('${id}','approved'))">Mark reviewed</button>
         <button class="small-btn danger" onclick="guardedClick(this, ()=>reviewProposal('${id}','changes_requested'))">Request changes</button>
@@ -9812,9 +10073,13 @@ async function reviewProposal(id, decision){
   pr.reviewedByName = reviewer.name;
   pr.reviewedByRole = reviewer.roleLabel;
   pr.reviewedAt = nowIST();
+  const askBox = document.getElementById('proposalCreate-' + id);
+  if(decision === 'approved' && askBox) pr.autoCreate = askBox.checked;
   await saveCollection('proposals', state.proposals);
   apiNotify('proposalReviewed', { studentId: pr.studentId, title: pr.title, decision, note: val, reviewedByName: reviewer.name, reviewedByRole: reviewer.roleLabel });
+  const made = decision === 'approved' && askBox ? await makeFromPlanIfAnswered_(pr) : { batches:[], papers:[] };
   renderView();
+  if(made.batches.length || made.papers.length) planSavedBar_(pr, made, 'reviewed');
 }
 async function deleteProposal(id){
   const pr = state.proposals.find(x=>x.id===id);
@@ -9846,7 +10111,7 @@ function thesisProgress(tp){
 
   const myProposals = state.proposals.filter(pr=>pr.studentId===tp.studentId);
   const allGoals = myProposals.flatMap(pr=>pr.goals||[]);
-  const goalsDone = allGoals.filter(g=>g.done).length;
+  const goalsDone = allGoals.filter(goalDone_).length;
   const goalsTotal = allGoals.length;
   const goalPct = goalsTotal > 0 ? Math.round((goalsDone/goalsTotal)*100) : null;
 
@@ -10877,8 +11142,9 @@ function fabricationCard(it, i, total){
       <div class="entry-top">
         <div>
           <div class="entry-idx">FB${String(total-i).padStart(2,'0')} · ${escapeHtml(studentName(it.studentId))}</div>
-          <div class="entry-title">${it.title ? escapeHtml(it.title) : 'Sample Code: '+escapeHtml(it.itemName)}</div>
-          ${it.title ? `<div class="entry-meta">Sample Code: ${escapeHtml(it.itemName)}</div>` : ''}
+          <div class="entry-title">${it.title ? escapeHtml(it.title) : 'Sample code: '+escapeHtml(it.itemName)}</div>
+          ${madeFromHtml_(it)}
+          ${it.title ? `<div class="entry-meta">Sample code: ${escapeHtml(it.itemName)}</div>` : ''}
           <div class="entry-meta">
             ${linkedPaperIds.length>0 ? `Supports paper(s): ${linkedPaperIds.map(pid=>{
               const p = state.papers.find(x=>x.id===pid);
@@ -10933,6 +11199,8 @@ function fabricationCard(it, i, total){
       ${editHistoryHtml(it)}
       ${createdByHtml(it)}
       ${locked ? `<div class="entry-meta" style="margin-top:10px;">Reviewed entries are locked — contact your supervisor if this needs to change.</div>` : ''}
+      ${batchDiaryHtml_(it)}
+      ${nextStepHtml_('batch', it)}
       <div class="entry-actions">
         ${(canManage || isOwner) ? `
           <select class="small-btn" style="padding-right:6px;" onchange="setFabricationStage('${it.id}', this.value)">
@@ -10945,6 +11213,7 @@ function fabricationCard(it, i, total){
         ` : ''}
         ${canReview_(it) ? `<button class="small-btn" onclick="openFabricationReviewBox('${it.id}')">Review</button>` : (isSupervisorLike() && it.assignedReviewerId ? `<span class="entry-meta">Assigned to ${escapeHtml(it.assignedReviewerName)} for review</span>` : '')}
         ${(isSupervisorLike() && settledForComment_(it.approvalStatus)) ? `<button class="small-btn" onclick="addAdditionalComment('fabrication','${it.id}')">+ Add comment</button>` : ''}
+        ${canActOnBatch_(it) ? `<button class="small-btn" onclick="openSubmitCharModal_('${it.id}')">Submit for characterization</button>` : ''}
         ${canActOnBatch_(it) ? `<button class="small-btn" onclick="addRunToBatch_('${it.id}')">+ Characterization run</button>` : ''}
         ${canActOnBatch_(it) ? `<button class="small-btn" onclick="openPlanTechniquesModal('${it.id}')">Plan techniques</button>` : ''}
         ${canEdit ? `<button class="small-btn" onclick="openEditFabricationModal('${it.id}')">Edit</button>` : ''}
@@ -10964,47 +11233,52 @@ function fabricationFormFields(it){
   // progress is read from its batches.
   const myPlans = (state.proposals || []).filter(pr => pr.studentId === studentIdForPapers);
   return `
+    ${flowStepsHtml_('lab')}
+    ${madeFromHtml_(it)}
     <div class="wf-lead">
       <div class="wf-lead-q">Which work plan is this batch under?</div>
       ${myPlans.length
         ? chipSelectHtml_('f_fabProposals', '', myPlans.map(pr => ({ value: pr.id, label: pr.title })), it.linkedProposalIds || [])
         : `<div class="entry-meta">${studentIdForPapers ? 'No work plan yet. The batch can be attached later from its work plan.' : 'Choose the scholar first to see their work plans.'}</div>`}
     </div>
-    <label class="field-label">Lab Work name</label>
-    <input class="text-input" id="f_fabTitle" value="${escapeHtml(it.title||'')}" placeholder="e.g. Cathode electrode synthesis / Coin cell fabrication for Paper 2">
-    <label class="field-label">Sample Code</label>
-    <input class="text-input" id="f_fabName" value="${escapeHtml(it.itemName||'')}" placeholder="e.g. S-2026-014, or a short code you use in the lab">
-    <label class="field-label">Stage</label>
+    ${formSecHtml_('make', 'The batch', 'What you are making', `
+    <div class="two-col">
+      <div><label class="field-label" for="f_fabTitle">Lab work name</label>
+        <input class="text-input" id="f_fabTitle" value="${escapeHtml(it.title||'')}" placeholder="e.g. Cathode synthesis for Paper 2"></div>
+      <div><label class="field-label" for="f_fabName">Sample code</label>
+        <input class="text-input" id="f_fabName" value="${escapeHtml(it.itemName||'')}" placeholder="e.g. NMO-01, or the code you use in the lab"></div>
+    </div>
+    <div class="three-col">
+    <div><label class="field-label" for="f_fabStage">Stage</label>
     <select class="text-input" id="f_fabStage">
       <option value="prep" ${it.stage==='prep'?'selected':''}>Sample Preparation</option>
       <option value="fabrication" ${it.stage==='fabrication'?'selected':''}>Device Fabrication</option>
       <option value="testing" ${it.stage==='testing'?'selected':''}>Testing</option>
       <option value="completed" ${it.stage==='completed'?'selected':''}>Completed</option>
       <option value="on_hold" ${it.stage==='on_hold'?'selected':''}>On Hold</option>
-    </select>
-    <label class="field-label">Characterization this batch needs (optional)</label>
-    <div class="view-sub" style="margin:-2px 0 6px;">Tick what you plan to run. Its progress then shows on the Characterization page, the work plan and the paper.</div>
-    ${techniquePickerHtml_(it.plannedTechniques || [], it.id ? [...new Set(runsForBatch_(it).map(r => r.technique).filter(Boolean))] : [])}
-    <label class="field-label">Characterization needed by (optional)</label>
-    <input type="date" class="text-input" id="f_fabCharDue" value="${escapeHtml(it.characterizationDueDate || '')}">
-    <div class="view-sub" style="margin-top:4px;">For every technique without a date of its own.</div>
-    ${techDueFieldsHtml_(it.plannedTechniques || [], it.plannedDueDates || {})}
-    ${myPapers.length>0 ? `
-      <label class="field-label">Paper(s) this batch feeds (optional)</label>
-      ${chipSelectHtml_('f_fabPaper', '', myPapers.map(p => ({ value:p.id, label:p.title, sub:p.stage || '' })), linkedPaperIds)}
-    ` : ''}
-    <div class="two-col">
-      <div><label class="field-label">Start date</label>
+    </select></div>
+      <div><label class="field-label" for="f_fabStart">Start date</label>
         <input type="date" class="text-input" id="f_fabStart" value="${it.startDate||todayStr()}">
       </div>
-      <div><label class="field-label">Target completion (optional)</label>
+      <div><label class="field-label" for="f_fabTargetDate">Target completion (optional)</label>
         <input type="date" class="text-input" id="f_fabTargetDate" value="${it.targetDate||''}">
       </div>
-    </div>
-    <label class="field-label">Data / photos link (optional)</label>
+    </div>`)}
+    ${formSecHtml_('char', 'Characterization it needs (optional)', 'Tick what you plan to run; its progress shows on the work plan and the paper', `
+    ${techniquePickerHtml_(it.plannedTechniques || [], it.id ? [...new Set(runsForBatch_(it).map(r => r.technique).filter(Boolean))] : [])}
+    <div class="two-col"><div>
+      <label class="field-label" for="f_fabCharDue">Needed by (optional)</label>
+      <input type="date" class="text-input" id="f_fabCharDue" value="${escapeHtml(it.characterizationDueDate || '')}">
+      <div class="view-sub">For every technique without a date of its own.</div>
+    </div></div>
+    ${techDueFieldsHtml_(it.plannedTechniques || [], it.plannedDueDates || {})}`)}
+    ${myPapers.length>0 ? formSecHtml_('paper', 'Paper(s) this batch feeds (optional)', '',
+      chipSelectHtml_('f_fabPaper', '', myPapers.map(p => ({ value:p.id, label:p.title, sub:p.stage || '' })), linkedPaperIds)) : ''}
+    ${formSecHtml_('link', 'Data and notes (optional)', '', `
+    <label class="field-label" for="f_fabLink">Data / photos link</label>
     <input class="text-input" id="f_fabLink" value="${escapeHtml(it.link||'')}" placeholder="Drive link to raw data, images, or notes">
-    <label class="field-label">Notes (optional)</label>
-    <textarea class="text-input" id="f_fabNotes" rows="3">${escapeHtml(it.notes||'')}</textarea>
+    <label class="field-label" for="f_fabNotes">Notes</label>
+    <textarea class="text-input" id="f_fabNotes" rows="3">${escapeHtml(it.notes||'')}</textarea>`)}
   `;
 }
 // Opened from a work plan, the form already knows the scholar and the plan.
@@ -11049,6 +11323,8 @@ async function submitFabrication(){
     logStaffCreate_(newFab, fabricationLabel(newFab), 'fabrication');
   }
   closeModal(); renderView();
+  if(newFab.stage === 'completed') askSubmitAfterComplete_(newFab);
+  else showNextBar_('Lab work saved.', []);
 }
 function openEditFabricationModal(id){
   const it = state.fabricationItems.find(x=>x.id===id);
@@ -11063,6 +11339,7 @@ async function submitEditFabrication(id){
   const papersSelect = document.getElementById('f_fabPaper');
   it.title = title;
   it.itemName = itemName;
+  const stageBefore = it.stage;
   it.stage = document.getElementById('f_fabStage').value;
   it.linkedPaperIds = papersSelect ? Array.from(papersSelect.selectedOptions).map(el=>el.value) : (it.linkedPaperIds || []);
   delete it.linkedPaperId;
@@ -11091,6 +11368,8 @@ async function submitEditFabrication(id){
     await saveCollection('fabrication-items', state.fabricationItems);
   }
   closeModal(); renderView();
+  if(it.stage === 'completed' && stageBefore !== 'completed') askSubmitAfterComplete_(it);
+  else showNextBar_('Lab work saved.', []);
 }
 function openAddFabricationStepModal(id){
   showModal('Add roadmap step', `
@@ -11294,11 +11573,13 @@ async function setFabricationStage(id, stage){
   return runOnce_('setFabricationStage' + '::' + id + '::' + stage, async () => {
   const it = state.fabricationItems.find(x=>x.id===id);
   if(!it) return;
+  const stageBefore = it.stage;
   pushStatusHistory_(it, it.stage, stage);
   it.stage = stage;
   it.lastUpdate = todayStr();
   await saveCollection('fabrication-items', state.fabricationItems);
   renderView();
+  if(stage === 'completed' && stageBefore !== 'completed') askSubmitAfterComplete_(it);
 });
 }
 
@@ -11547,7 +11828,29 @@ function diaryEntryFields(entry, forDate, owner){
       <div class="wf-starts">${DIARY_STARTS.map(t => `<button type="button" class="wf-start" data-start="${t}" onclick="diaryStart_(this)">+ ${t}</button>`).join('')}</div>
       <textarea class="text-input wf-area" id="f_diaryText" rows="6" placeholder="e.g. Synthesis: NMO-850 calcined, 6 h at 850 \u00b0C">${entry?escapeHtml(entry.entryText):''}</textarea>
     </div>
+    ${diaryBatchChipsHtml_(who, entry ? (entry.linkedFabricationIds || []) : [])}
   `;
+}
+// A day's note can name the batch it was about; it then shows in that
+// batch's history and in the week's draft.
+function diaryBatchChipsHtml_(who, selected){
+  const mine = (state.fabricationItems || []).filter(b => b.studentId === who && (b.stage !== 'completed' || selected.includes(b.id)))
+    .sort((a, b) => (b.startDate || '').localeCompare(a.startDate || '')).slice(0, 12);
+  return mine.length ? chipSelectHtml_('f_diaryFab', 'Which batch was it about? (optional)', mine.map(b => ({ value:b.id, label:b.itemName || b.title || '', sub: b.itemName && b.title ? b.title : '' })), selected) : '';
+}
+function readDiaryBatches_(){
+  const sel = document.getElementById('f_diaryFab');
+  return sel ? [...sel.selectedOptions].map(o => o.value) : null;
+}
+function batchDiaryHtml_(b){
+  if(!canActOnBatch_(b)) return '';
+  const lines = (state.workDiary || []).filter(d => d.studentId === b.studentId && (d.linkedFabricationIds || []).includes(b.id))
+    .sort((x, y) => (y.date || '').localeCompare(x.date || ''));
+  if(!lines.length) return '';
+  return `<div class="entry-block" style="margin-top:10px;"><span class="lbl">From the work diary</span>${lines.slice(0, 5).map(d => {
+    const first = String(d.entryText || '').split('\n').map(x => x.trim()).find(Boolean) || '';
+    return `<div class="entry-meta" style="margin-top:4px;"><b style="color:var(--ink); font-weight:600;">${escapeHtml(fmtDate(d.date))}</b> \u00b7 ${escapeHtml(first.length > 160 ? first.slice(0, 157) + '\u2026' : first)}</div>`;
+  }).join('')}${lines.length > 5 ? `<div class="entry-meta" style="margin-top:4px;">and ${lines.length - 5} earlier</div>` : ''}</div>`;
 }
 // A date can be handed in, so a day named in the gap list opens ready to fill.
 function openAddDiaryEntryModal(forDate){
@@ -11565,6 +11868,8 @@ async function submitAddDiaryEntry(){
   const studentId = resolveCreateStudentId_();
   if(!studentId){ alert('Please select a scholar to log this for using the filter above.'); return; }
   const newEntry = { id: uid('diary'), studentId, date, entryText, editHistory: [] };
+  const tagged = readDiaryBatches_();
+  if(tagged && tagged.length) newEntry.linkedFabricationIds = tagged;
   state.workDiary.push(newEntry);
   await saveCollection('work-diary', state.workDiary);
   if(isSupervisorLike()) logStaffCreate_(newEntry, `Work Diary — ${fmtDate(date)}`, 'workDiary');
@@ -11581,6 +11886,8 @@ async function submitEditDiaryEntry(id){
   if(!date || !entryText){ alert('Please add a date and a note.'); return; }
   if(daysSince(date) > 30 && !isSupervisorLike()){ alert('Entries can only be dated within the last 30 days.'); return; }
   entry.date = date; entry.entryText = entryText;
+  const tagged = readDiaryBatches_();
+  if(tagged){ if(tagged.length) entry.linkedFabricationIds = tagged; else delete entry.linkedFabricationIds; }
   if(!entry.editHistory) entry.editHistory = [];
   const editor = reviewerIdentity(entry.studentId);
   entry.editHistory.push({ editedByName: editor.name, editedByRole: editor.roleLabel, editedAt: nowIST() });
@@ -11830,13 +12137,149 @@ function openWeeklyModal(){
   const myPapers = state.papers.filter(p=>p.studentId===owner);
   const myApprovedProposals = state.proposals.filter(p=>p.studentId===owner && p.status==='approved');
   const myFabItems = state.fabricationItems.filter(it=>it.studentId===owner);
+  weekFill_ = null;
   showModal('Weekly Plan', `
     ${ownerPickerFieldHtml_()}
     ${weekPickerHtml_('f_weekStart', monday, true)}
+    <div id="weekFillWrap" hidden>
+      ${owner ? yesNoHtml_('f_weekFill', 'Fill this week in from the records?', null, { yes:'Yes, fill in', no:'No, start blank',
+        hint:'Yes writes the lines into the boxes below and ticks the batches, papers and plans they mention. Edit anything before saving.' }) : ''}
+    </div>
     ${weeklyWritingHtml_('f_', previous, {})}
+    ${owner ? yesNoHtml_('f_weekToPlanner', 'Add the plan for next week to the planner?', false, { hint:'Each line becomes a task on the Monday of next week.' }) : ''}
     ${weeklyLinksHtml_('f_weekly', myApprovedProposals, myFabItems, myPapers, {})}
   `, submitWeekly);
+  if(owner){ formEffect_ = weeklyFillEffect_(owner); formEffect_(); }
 }
+/* ======================= THE WEEK, DRAFTED FROM THE RECORDS =======================
+   A new weekly plan can start from what the records already say: batches
+   started or moved, runs sent, results back, analyses finished, papers moved
+   and the diary, for the week chosen; and for next week, what is still to
+   send, results due, analyses open, paper targets and goals. Nothing is
+   written until the person answers Yes. */
+function histDate_(s){
+  const m = /(\d{1,2})\s+([A-Za-z]{3})[A-Za-z]*\s+(\d{4})/.exec(String(s || ''));
+  if(!m) return '';
+  const mi = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'].indexOf(m[2].toLowerCase());
+  return mi < 0 ? '' : `${m[3]}-${String(mi + 1).padStart(2, '0')}-${String(m[1]).padStart(2, '0')}`;
+}
+function weekDraft_(owner, monday){
+  const end = shiftDate(monday, 6), inWk = d => !!d && d >= monday && d <= end;
+  const nextEnd = shiftDate(monday, 13);
+  const done = [], next = [], fabs = new Set(), papers = new Set(), plans = new Set();
+  const mine = list => (list || []).filter(x => x.studentId === owner);
+  const bLabel = b => b.itemName || b.title || 'batch';
+  const batches = mine(state.fabricationItems), runs = mine(state.samples), ans = mine(state.resultsAnalysis), pps = mine(state.papers);
+  const noteBatch = b => { fabs.add(b.id); (b.linkedProposalIds || []).forEach(id => plans.add(id)); paperIdsOfBatch_(b).forEach(id => papers.add(id)); };
+  const where = r => { const bs = batchesOfRun_(r); bs.forEach(noteBatch); return bs.length ? bs.map(bLabel).join(', ') : (r.sampleName || 'a sample'); };
+  batches.forEach(b => {
+    if(inWk(b.startDate)){ done.push(`Started ${bLabel(b)}${b.title && b.itemName && b.title !== b.itemName ? ' (' + b.title + ')' : ''}.`); noteBatch(b); }
+    const moves = (b.statusHistory || []).filter(h => FABRICATION_STAGES[h.to] && inWk(histDate_(h.changedAt)));
+    if(moves.length){ done.push(`${bLabel(b)} moved to ${FABRICATION_STAGES[moves[moves.length - 1].to].label}.`); noteBatch(b); }
+  });
+  const sent = {};
+  runs.filter(r => inWk(r.submittedDate)).forEach(r => {
+    const k = where(r);
+    (sent[k] = sent[k] || { techs:[], fac:new Set() }).techs.push(r.technique || 'a run');
+    if((r.facility || '').trim()) sent[k].fac.add(r.facility.trim());
+  });
+  Object.keys(sent).forEach(k => done.push(`Submitted ${k} for ${[...new Set(sent[k].techs)].join(', ')}${sent[k].fac.size ? ' at ' + [...sent[k].fac].join(', ') : ''}.`));
+  runs.filter(r => inWk(r.resultsReceivedDate)).forEach(r => done.push(`Results received: ${r.technique || 'run'} for ${where(r)}.`));
+  ans.filter(a => a.status === 'completed' && inWk(a.lastUpdate)).forEach(a => {
+    done.push(`Completed analysis: ${a.title}${(a.keyResult || '').trim() ? ' (' + a.keyResult.trim() + ')' : ''}.`);
+    (a.linkedPaperIds || []).forEach(id => papers.add(id));
+  });
+  pps.forEach(p => {
+    const moves = (p.statusHistory || []).filter(h => inWk(histDate_(h.changedAt)));
+    if(moves.length){ done.push(`Paper \u201c${p.title}\u201d moved to ${moves[moves.length - 1].to}.`); papers.add(p.id); }
+  });
+  mine(state.workDiary).filter(d => inWk(d.date)).sort((a, b) => a.date.localeCompare(b.date)).forEach(d => {
+    const first = String(d.entryText || '').split('\n').map(x => x.trim()).find(Boolean) || '';
+    if(first) done.push(`${new Date(d.date + 'T00:00:00').toLocaleDateString('en-GB', { weekday:'short' })}: ${first.length > 140 ? first.slice(0, 137) + '\u2026' : first}`);
+    (d.linkedFabricationIds || []).forEach(id => { const b = batches.find(x => x.id === id); if(b) noteBatch(b); });
+  });
+  batches.filter(b => b.stage !== 'on_hold').forEach(b => {
+    const left = unsubmittedTechs_(b);
+    if(!left.length) return;
+    const due = left.map(t => techDueOf_(b, t)).filter(Boolean).sort()[0];
+    next.push(`Submit ${bLabel(b)} for ${left.join(', ')}${due ? ' (needed by ' + fmtDate(due) + ')' : ''}.`);
+  });
+  runs.filter(r => !r.resultsReceivedDate && r.expectedDate && r.expectedDate <= nextEnd)
+    .forEach(r => next.push(`Follow up ${r.technique || 'run'} results for ${where(r)} (expected ${fmtDate(r.expectedDate)}).`));
+  ans.filter(a => a.status === 'in_progress').forEach(a => next.push(`Continue analysis: ${a.title}.`));
+  ans.filter(a => !a.status || a.status === 'not_started').forEach(a => next.push(`Start analysis: ${a.title}.`));
+  pps.filter(p => p.stage !== 'Published' && p.targetDate && p.targetDate <= shiftDate(monday, 42))
+    .forEach(p => { next.push(`Paper \u201c${p.title}\u201d: ${p.stage}, target ${fmtDate(p.targetDate)}.`); papers.add(p.id); });
+  mine(state.proposals).forEach(pr => (pr.goals || []).filter(g => !goalDone_(g) && g.targetDate && g.targetDate <= nextEnd)
+    .forEach(g => { next.push(`Goal: ${g.text} (target ${fmtDate(g.targetDate)}).`); plans.add(pr.id); }));
+  return { done: done.slice(0, 14), next: next.slice(0, 12), fabs:[...fabs], papers:[...papers], plans:[...plans] };
+}
+let weekFill_ = null;   // what a Yes wrote, so a No straight after can take it back
+function weeklyFillEffect_(owner){
+  return () => {
+    const wk = document.getElementById('f_weekStart'), box = document.getElementById('f_weekFill');
+    if(!wk || !box) return;
+    const monday = weekMondayOf_(wk.value || getMondayStr());
+    const d = weekDraft_(owner, monday);
+    const wrap = document.getElementById('weekFillWrap'), q = document.getElementById('f_weekFill_q');
+    const found = d.done.length + d.next.length;
+    if(wrap) wrap.hidden = !found && !weekFill_;
+    if(q && found) q.textContent = `The records for this week show ${[d.done.length ? plural_(d.done.length, 'thing') + ' done' : '', d.next.length ? plural_(d.next.length, 'thing') + ' to plan next' : ''].filter(Boolean).join(' and ')}. Fill them in?`;
+    const areas = { done: document.getElementById('f_workDone'), next: document.getElementById('f_planNext') };
+    if(box.checked && !weekFill_){
+      const text = { done: d.done.map(x => '\u2022 ' + x).join('\n'), next: d.next.map(x => '\u2022 ' + x).join('\n') };
+      const put = {};
+      ['done', 'next'].forEach(k => {
+        const el = areas[k];
+        if(!el || !text[k]) return;
+        const before = el.value;
+        el.value = before.trim() ? before.replace(/\s+$/, '') + '\n' + text[k] : text[k];
+        put[k] = { before, after: el.value };
+      });
+      const ticked = [];
+      [['f_weeklyFab', d.fabs], ['f_weeklyPapers', d.papers], ['f_weeklyProposals', d.plans]].forEach(([id, vals]) => {
+        const sel = document.getElementById(id);
+        if(sel) [...sel.options].forEach(o => { if(vals.includes(o.value) && !o.selected){ o.selected = true; ticked.push([id, o.value]); } });
+      });
+      weekFill_ = { put, ticked };
+      syncChips_();
+      ['done', 'next'].forEach(k => { if(areas[k]) areas[k].dispatchEvent(new Event('change', { bubbles:true })); });
+    } else if(!box.checked && weekFill_){
+      ['done', 'next'].forEach(k => { const p = weekFill_.put[k]; if(p && areas[k] && areas[k].value === p.after) areas[k].value = p.before; });
+      weekFill_.ticked.forEach(([id, v]) => { const sel = document.getElementById(id); const o = sel && [...sel.options].find(x => x.value === v); if(o) o.selected = false; });
+      weekFill_ = null;
+      syncChips_();
+    }
+    const toPlan = yesNoOn_('f_weekToPlanner');
+    const lines = plannerLinesFrom_((areas.next || {}).value || '');
+    setFormEffect_(toPlan && lines.length ? `Saving also adds ${plural_(lines.length, 'task')} to the planner for Monday ${fmtDate(shiftDate(monday, 7))}.` : '', 'Save');
+  };
+}
+function plannerLinesFrom_(text){
+  return String(text || '').split('\n').map(x => x.replace(/^\s*(?:[-*\u2022]|\d+[.)])\s*/, '').trim()).filter(Boolean).slice(0, 15);
+}
+async function addPlanToPlanner_(studentId, weekStart, planNext){
+  const date = shiftDate(weekStart, 7);
+  const have = new Set((state.plannerTasks || []).filter(t => t.studentId === studentId && t.date === date).map(t => t.text));
+  const add = plannerLinesFrom_(planNext).filter(t => !have.has(t)).map(text => ({ id: uid('task'), studentId, date, text, done:false }));
+  if(!add.length) return 0;
+  state.plannerTasks.push(...add);
+  await saveCollection('planner-tasks', state.plannerTasks);
+  return add.length;
+}
+
+/* ======================= GOALS THAT TICK THEMSELVES =======================
+   A goal can follow a paper: "Paper submitted" is done once that paper
+   reaches Submitted or any later stage. The goal's own tick still works;
+   either one counts. */
+function goalAutoPaper_(g){ return g && g.autoPaperId ? (state.papers || []).find(p => p.id === g.autoPaperId) : null; }
+function goalAutoDone_(g){
+  const p = goalAutoPaper_(g);
+  if(!p) return false;
+  const at = PAPER_STAGES.indexOf(p.stage), need = PAPER_STAGES.indexOf(g.autoStage);
+  return at >= 0 && need >= 0 && at >= need;
+}
+function goalDone_(g){ return !!(g && (g.done || goalAutoDone_(g))); }
 // The three things a week is written as, each with its own marker and hint.
 function weeklyWritingHtml_(pre, previous, w){
   const ids = pre === 'f_' ? { done:'f_workDone', next:'f_planNext', block:'f_challenges' }
@@ -11902,6 +12345,7 @@ async function submitWeekly(){
     id: uid('wk'), studentId, weekStart, workDone, planNext, challenges, linkedPaperIds, linkedProposalIds, linkedFabricationIds,
     status: newItemStatus_('weekly'), supervisorComment:''
   };
+  const toPlanner = yesNoOn_('f_weekToPlanner');
   state.weekly.push(entry);
   await saveCollection('weekly-reports', state.weekly);
   if(studentId === state.identity.id){
@@ -11909,7 +12353,10 @@ async function submitWeekly(){
   } else if(isSupervisorLike()){
     logStaffCreate_(entry, `Week ${weekRangeLabel_(weekStart)}`, 'weekly');
   }
+  const tasks = toPlanner ? await addPlanToPlanner_(studentId, weekStart, planNext) : 0;
+  weekFill_ = null;
   closeModal(); renderView();
+  showNextBar_(`Weekly plan saved.${tasks ? ' ' + plural_(tasks, 'task') + ' added to the planner for ' + fmtDate(shiftDate(weekStart, 7)) + '.' : ''}`, []);
 }
 function openReviewBox(id){
   const w = state.weekly.find(x=>x.id===id);
@@ -12238,6 +12685,7 @@ function coverageBatchCardHtml_(cov){
           <div class="cv-lane-score">${l.covered}/${l.total}</div>
         </div>`).join('')}
       <div class="entry-actions" style="margin-top:10px;">
+        ${canAct && unsubmittedTechs_(b).length ? `<button class="small-btn" onclick="openSubmitCharModal_('${b.id}')">Submit for characterization</button>` : ''}
         ${canAct ? `<button class="small-btn" onclick="openPlanTechniquesModal('${b.id}')">${cov.total ? 'Change planned techniques' : 'Plan techniques'}</button>` : ''}
         <button class="small-btn" onclick="goToItem('fabrication','${b.id}','${b.studentId}')">Open the batch</button>
         ${canAct && cov.total ? `<span class="view-sub" style="margin:0;">Select a technique to take its next step.</span>` : ''}
@@ -13155,8 +13603,9 @@ function bellPending_(){
       }
     }
   }
+  // Characterization alerts go to the scholar whose batch it is, not to staff.
   let cov = [];
-  try{ cov = coverageAttention_(); }catch(e){ cov = []; }
+  if(me.role === 'student'){ try{ cov = coverageAttention_(); }catch(e){ cov = []; } }
   cov.forEach(r => rows.push({ kind:'coverage', ckind: r.kind, id: r.id, sid: r.sid, when: r.when, title: r.title, detail: r.detail }));
   return rows;
 }
@@ -13228,6 +13677,7 @@ function analysisRunsChanged_(){
   };
   pick('f_anFab', batches.map(b => b.id));
   pick('f_anPapers', papers);
+  syncChips_();
   const t = document.getElementById('f_anTitle');
   if(t && !t.value.trim() && runs.length){
     const techs = [...new Set(runs.map(r => r.technique).filter(Boolean))];
@@ -13261,7 +13711,8 @@ function refreshTechDue_(){
   [...document.querySelectorAll('.techDue')].forEach(el => {
     if(el.value) techDueBase_[el.dataset.tech] = el.value; else delete techDueBase_[el.dataset.tech];
   });
-  box.innerHTML = techDueRowsHtml_(readTechniquePicks_(), techDueBase_);
+  // In the submit form, techniques already sent are shown but not sent again.
+  box.innerHTML = techDueRowsHtml_(box.dataset.free === '1' ? readSubmitTechs_() : readTechniquePicks_(), techDueBase_);
 }
 function readTechDues_(){
   const picked = readTechniquePicks_();
@@ -13394,7 +13845,202 @@ const DIARY_STARTS = ['Synthesis', 'Characterization', 'Analysis', 'Reading', 'W
 function addBatchToPlan_(planId){
   const pr = (state.proposals || []).find(x => x.id === planId);
   if(!pr || !canActOnBatch_(pr)) return;
-  openFabricationModal({ studentId: pr.studentId, linkedProposalIds: [pr.id] });
+  // The plan's characterization starts ticked; the person can change it.
+  openFabricationModal(Object.assign({ studentId: pr.studentId, linkedProposalIds: [pr.id] },
+    (pr.plannedTechniques || []).length ? { plannedTechniques: pr.plannedTechniques.slice() } : {},
+    pr.plannedDueDate ? { characterizationDueDate: pr.plannedDueDate } : {}));
+}
+/* ======================= SUBMIT A BATCH FOR CHARACTERIZATION =======================
+   One form for the usual case: a batch goes to the facility for several
+   techniques at once. It adds one run per ticked technique, each linked to
+   the batch and noted as created from it. Techniques the batch planned and
+   has not yet sent start ticked; ones already run show as done. */
+function unsubmittedTechs_(b){
+  const sent = new Set(runsForBatch_(b).map(r => r.technique).filter(Boolean));
+  return (b.plannedTechniques || []).filter(t => !sent.has(t));
+}
+function facilityDatalist_(){
+  const seen = [...new Set((state.samples || []).map(s => (s.facility || '').trim()).filter(Boolean))].slice(0, 30);
+  return seen.length ? `<datalist id="facilityList">${seen.map(f => `<option value="${escapeHtml(f)}"></option>`).join('')}</datalist>` : '';
+}
+function lastFacilityOf_(studentId){
+  const runs = (state.samples || []).filter(s => s.studentId === studentId && (s.facility || '').trim())
+    .sort((a, b) => (b.submittedDate || '').localeCompare(a.submittedDate || ''));
+  return runs.length ? runs[0].facility.trim() : '';
+}
+function readSubmitTechs_(){
+  return [...document.querySelectorAll('.techPick')].filter(c => c.checked && !c.disabled).map(c => c.value);
+}
+/* ======================= THE NEXT STEP ON EACH CARD =======================
+   One line under each record in the chain naming what comes next, with the
+   button that does it. It only offers; nothing happens until it is pressed. */
+function nextStepFor_(kind, rec){
+  if(!rec || !canActOnBatch_(rec)) return null;
+  if(kind === 'plan'){
+    if(!batchesForPlan_(rec.id).length && !rowsToMake_(rec.plannedBatches).length)
+      return { text:'Add the first Lab Work batch for this plan.', label:'+ Add a batch', act:'addBatch', id:rec.id };
+    return null;
+  }
+  if(kind === 'batch'){
+    const runs = runsForBatch_(rec), left = unsubmittedTechs_(rec);
+    if(left.length) return { text:`Send for characterization: ${left.join(', ')}.`, label:'Submit for characterization', act:'submitChar', id:rec.id };
+    if(!runs.length && !(rec.plannedTechniques || []).length) return { text:'Plan which characterization this batch needs.', label:'Plan techniques', act:'planTech', id:rec.id };
+    const back = runs.find(r => r.resultsReceivedDate && !analysesForRun_(r.id).length);
+    if(back) return { text:`Results are back for ${back.technique}; its analysis has not started.`, label:'Start the analysis', act:'analyse', id:back.id };
+    return null;
+  }
+  if(kind === 'run'){
+    if(!rec.resultsReceivedDate) return { text: rec.expectedDate ? `Results expected ${fmtDate(rec.expectedDate)}.` : 'Waiting for results.', label:'Mark results received', act:'receive', id:rec.id };
+    if(!analysesForRun_(rec.id).length) return { text:'Results are in; the analysis has not started.', label:'Start the analysis', act:'analyse', id:rec.id };
+    return null;
+  }
+  if(kind === 'analysis'){
+    if(rec.status === 'completed' && !(rec.linkedPaperIds || []).length) return { text:'Done. Link it to the paper it feeds.', label:'Link to a paper', act:'editAnalysis', id:rec.id };
+    if(rec.status === 'completed' && !(rec.keyResult || '').trim()) return { text:'Done. Add its key result in one line, for the paper.', label:'Add the key result', act:'editAnalysis', id:rec.id };
+    return null;
+  }
+  return null;
+}
+function nextStepHtml_(kind, rec){
+  const n = nextStepFor_(kind, rec);
+  if(!n) return '';
+  return `<div class="next-step"><span class="ns-l">Next step</span><span class="ns-t">${escapeHtml(n.text)}</span><button class="small-btn" data-act="${n.act}" data-id="${escapeHtml(n.id)}" onclick="nextStepGo_(this)">${escapeHtml(n.label)}</button></div>`;
+}
+function nextStepGo_(btn){
+  const fn = NEXT_ACTS_[btn.dataset.act];
+  if(fn) fn(btn.dataset.id);
+}
+
+/* ======================= WRITING AIDS ON A PAPER =======================
+   Two lists to paste into the manuscript: the methods used (technique and
+   facility, from the runs behind the paper) and an outline of results (each
+   analysis's key result, its place in the manuscript and its figure). */
+function paperRunsOf_(paperId){
+  const fromBatches = batchesForPaper_(paperId).flatMap(runsForBatch_);
+  const fromAnalyses = analysesForPaper_(paperId).flatMap(a => (a.linkedSampleIds || []).map(id => (state.samples || []).find(s => s.id === id)).filter(Boolean));
+  return uniqById_([...fromBatches, ...fromAnalyses]);
+}
+function paperMethodsText_(paperId){
+  const by = {};
+  paperRunsOf_(paperId).forEach(r => {
+    const key = (r.technique || 'Other') + '|' + (r.facility || '').trim();
+    (by[key] = by[key] || { technique: r.technique || 'Other', facility: (r.facility || '').trim(), samples: new Set() }).samples.add(r.sampleName || '');
+  });
+  return Object.values(by).sort((a, b) => a.technique.localeCompare(b.technique)).map(m =>
+    `${m.technique}${m.facility ? ', ' + m.facility : ''}${[...m.samples].filter(Boolean).length ? ' (' + [...m.samples].filter(Boolean).join(', ') + ')' : ''}`).join('\n');
+}
+function paperResultsText_(paperId){
+  return analysesForPaper_(paperId).slice().sort((a, b) => {
+    // Placed in the manuscript first, in its order; then the rest by title.
+    const la = (a.inManuscript || {})[paperId] || '', lb = (b.inManuscript || {})[paperId] || '';
+    return (la ? 0 : 1) - (lb ? 0 : 1) || la.localeCompare(lb, undefined, { numeric:true }) || (a.title || '').localeCompare(b.title || '');
+  }).map(a => {
+    const place = (a.inManuscript || {})[paperId];
+    const key = (a.keyResult || '').trim() || (a.status === 'completed' ? 'Key result not written yet' : 'Analysis ' + (a.status === 'in_progress' ? 'in progress' : 'not started'));
+    return `${place ? place + ': ' : ''}${a.title}. ${key}${safeHref_(a.figureLink) ? ' [figure: ' + a.figureLink.trim() + ']' : ''}`;
+  }).join('\n');
+}
+function paperWritingAidsHtml_(p){
+  const methods = paperMethodsText_(p.id), results = paperResultsText_(p.id);
+  if(!methods && !results) return '';
+  const box = (label, text, id) => `<div class="aid-head"><span class="lbl">${label}</span><button class="small-btn" data-src="${id}" onclick="copyAid_(this)">Copy</button></div><div class="aid-box" id="${id}">${escapeHtml(text)}</div>`;
+  return `<details class="entry-block aid" style="margin-top:10px;"><summary class="lbl" style="cursor:pointer;">Writing aids: methods used and results outline</summary>
+    ${methods ? box('Methods used', methods, 'aidM-' + p.id) : ''}
+    ${results ? box('Results outline', results, 'aidR-' + p.id) : ''}
+  </details>`;
+}
+function copyAid_(btn){
+  const el = document.getElementById(btn.dataset.src);
+  if(!el) return;
+  const text = el.textContent;
+  const done = () => { btn.textContent = 'Copied'; setTimeout(() => { btn.textContent = 'Copy'; }, 1600); };
+  const fallback = () => {
+    const ta = document.createElement('textarea');
+    ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); done(); }catch(e){ alert('Select the text and copy it with Ctrl+C.'); }
+    ta.remove();
+  };
+  if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback);
+  else fallback();
+}
+// Asked, never done: a batch just marked Completed is offered for
+// characterization when it still has techniques to send.
+function askSubmitAfterComplete_(b){
+  if(!canActOnBatch_(b)) return;
+  const left = unsubmittedTechs_(b);
+  if(!left.length && runsForBatch_(b).length) return showNextBar_(`${b.itemName || b.title} marked Completed.`, []);
+  showNextBar_(`${b.itemName || b.title} marked Completed. Submit it for characterization now?${left.length ? ' Planned: ' + left.join(', ') + '.' : ''}`,
+    [{ label:'Yes, submit', act:'submitChar', id:b.id }]);
+}
+function openSubmitCharModal_(fabId){
+  const b = (state.fabricationItems || []).find(x => x.id === fabId);
+  if(!b){ alert('That item no longer exists — it may have been deleted. Refreshing.'); renderView(); return; }
+  if(!canActOnBatch_(b)) return;
+  const sent = [...new Set(runsForBatch_(b).map(r => r.technique).filter(Boolean))];
+  const todo = unsubmittedTechs_(b);
+  const dues = {};
+  todo.forEach(t => { const d = techDueOf_(b, t); if(d) dues[t] = d; });
+  showModal('Submit for characterization', `
+    ${flowStepsHtml_('char', 'lab work', fabricationLabel(b))}
+    ${formSecHtml_('char', 'Which techniques are you sending?', todo.length ? 'Ticked: planned for this batch and not sent yet' : 'Tick each technique to send', `
+      ${techniquePickerHtml_(todo, sent)}
+      ${sent.length ? `<div class="view-sub">Already sent: ${escapeHtml(sent.join(', '))}. Those cannot be ticked here.</div>` : ''}`)}
+    ${formSecHtml_('make', 'Where and when', '', `
+      <div class="three-col">
+        <div><label class="field-label" for="f_scName">Sample name / ID</label>
+          <input class="text-input" id="f_scName" value="${escapeHtml(b.itemName || b.title || '')}"></div>
+        <div><label class="field-label" for="f_scFacility">Facility (optional)</label>
+          <input class="text-input" id="f_scFacility" list="facilityList" value="${escapeHtml(lastFacilityOf_(b.studentId))}" placeholder="e.g. Central Instruments Lab">
+          ${facilityDatalist_()}</div>
+        <div><label class="field-label" for="f_scDate">Submitted on</label>
+          <input type="date" class="text-input" id="f_scDate" value="${todayStr()}"></div>
+      </div>
+      <div class="two-col"><div>
+        <label class="field-label" for="f_scExpected">Results expected by (optional)</label>
+        <input type="date" class="text-input" id="f_scExpected" value="${escapeHtml(b.characterizationDueDate || '')}">
+        <div class="view-sub">For every technique without a date of its own. Dates start from the batch's needed-by dates.</div>
+      </div></div>
+      ${techDueFieldsHtml_(todo, dues)}`)}
+    ${formSecHtml_('link', 'Notes (optional)', '', `
+      <textarea class="text-input" id="f_scNotes" rows="2" aria-label="Notes" placeholder="Any special conditions or instructions, for every run"></textarea>`)}
+  `, () => submitCharForBatch_(fabId), null, null, 'submit-char::' + fabId);
+  const dueBox = document.getElementById('techDueList');
+  if(dueBox) dueBox.dataset.free = '1';
+  formEffect_ = () => {
+    const t = readSubmitTechs_();
+    setFormEffect_(t.length ? `Saving adds ${plural_(t.length, 'characterization run')} to ${b.itemName || b.title}: ${t.join(', ')}. Each is noted as created from this batch.` : 'Tick at least one technique.',
+      t.length ? 'Submit ' + plural_(t.length, 'run') : 'Submit');
+  };
+  formEffect_();
+}
+async function submitCharForBatch_(fabId){
+  const b = (state.fabricationItems || []).find(x => x.id === fabId);
+  if(!b){ alert('That item no longer exists — it may have been deleted. Refreshing.'); closeModal(); renderView(); return; }
+  const techs = readSubmitTechs_();
+  const sampleName = document.getElementById('f_scName').value.trim();
+  const submittedDate = document.getElementById('f_scDate').value;
+  if(!techs.length){ alert('Tick at least one technique.'); return; }
+  if(!sampleName || !submittedDate){ alert('Please add a sample name and submission date.'); return; }
+  const facility = document.getElementById('f_scFacility').value.trim();
+  const common = document.getElementById('f_scExpected').value;
+  const own = {};
+  [...document.querySelectorAll('.techDue')].forEach(el => { if(el.value) own[el.dataset.tech] = el.value; });
+  const notes = document.getElementById('f_scNotes').value.trim();
+  const runs = techs.map(technique => ({
+    id: uid('smp'), studentId: b.studentId, sampleName, technique, facility, submittedDate,
+    expectedDate: own[technique] || common || '', resultsReceivedDate:'', notes, dataLink:'',
+    linkedFabricationIds: [b.id], approvalStatus: newItemStatus_('sample'), supervisorNote:'', createdFrom: 'fabrication:' + b.id
+  }));
+  state.samples.push(...runs);
+  await saveCollection('samples', state.samples);
+  if(state.identity.id === b.studentId){
+    if(approvalRequired_('sample')) apiNotify('sampleSubmitted', { studentId: b.studentId, sampleName, technique: techs.join(', ') });
+  } else {
+    runs.forEach(r => logStaffCreate_(r, `${r.sampleName} · ${r.technique}`, 'sample'));
+  }
+  closeModal(); renderView();
+  showNextBar_(`${plural_(runs.length, 'run')} added for ${b.itemName || b.title}: ${techs.join(', ')}.`, [{ label:'Open the batch', act:'goto', id:'batch:' + b.id }]);
 }
 function addRunToBatch_(fabId){
   const b = (state.fabricationItems || []).find(x => x.id === fabId);
@@ -13412,7 +14058,195 @@ function syncFormDecor_(){
   syncChips_();
   markDiaryDay_();
   document.querySelectorAll('.wf-week input[type="date"]').forEach(el => { if(el.value) refreshWeekLabels_(el); });
+  rowsRenderAll_();
+  syncYesNo_();
+  if(formEffect_) formEffect_();
 }
+
+/* ======================= ONE LOOK FOR THE WORK-CHAIN FORMS =======================
+   Work plan › Lab work › Characterization › Analysis › Paper. Each of these
+   forms opens with the same strip showing where it sits, is split into short
+   sections, and says above its Save button what saving will do. Anything the
+   app could create on the person's behalf is asked as a plain Yes / No first:
+   nothing is made without a yes. */
+const FLOW_STEPS_ = [['plan','Work plan'], ['lab','Lab work'], ['char','Characterization'], ['analysis','Analysis'], ['paper','Paper']];
+function flowStepsHtml_(here, fromLabel, fromTitle){
+  const idx = FLOW_STEPS_.findIndex(s => s[0] === here);
+  return `<div class="fl-steps" aria-label="Where this sits in the work chain">${FLOW_STEPS_.map((s, i) =>
+      `${i ? '<span class="fl-sep" aria-hidden="true">›</span>' : ''}<span class="fl-step${i === idx ? ' here' : i < idx ? ' before' : ''}"${i === idx ? ' aria-current="step"' : ''}>${s[1]}</span>`).join('')}</div>`
+    + (fromTitle ? `<div class="fl-from">From ${escapeHtml(fromLabel)}: <b>${escapeHtml(fromTitle)}</b></div>` : '<div class="fl-from"></div>');
+}
+// title and hint are fixed text from this file, never user input.
+function formSecHtml_(kind, title, hint, inner){
+  return `<div class="fs ${kind}"><div class="fs-head"><span class="fs-dot" aria-hidden="true"></span><b>${title}</b>${hint ? `<span class="wf-hint">${hint}</span>` : ''}</div>${inner}</div>`;
+}
+
+// A Yes / No question. The answer lives in a hidden checkbox with the given
+// id, so saving, drafts and rebuilding the form read it like any other field.
+// yes === null asks without a starting answer: neither button is pressed
+// until the person picks one.
+function yesNoHtml_(id, question, yes, opts){
+  opts = opts || {};
+  const open = yes === null;
+  return `<div class="yn">
+    <div class="yn-q" id="${id}_q">${question}</div>
+    <div class="yn-btns" role="group" aria-labelledby="${id}_q">
+      <button type="button" class="yn-btn" data-for="${id}" data-val="1" aria-pressed="${yes ? 'true' : 'false'}" onclick="pickYesNo_(this)">${opts.yes || 'Yes'}</button>
+      <button type="button" class="yn-btn" data-for="${id}" data-val="0" aria-pressed="${yes || open ? 'false' : 'true'}" onclick="pickYesNo_(this)">${opts.no || 'No'}</button>
+    </div>
+    <input type="checkbox" id="${id}" ${yes ? 'checked' : ''} ${open ? 'data-open="1"' : ''} hidden>
+    ${opts.hint ? `<div class="wf-hint yn-hint">${opts.hint}</div>` : ''}
+  </div>`;
+}
+function pickYesNo_(btn){
+  const box = document.getElementById(btn.dataset.for);
+  if(!box) return;
+  box.checked = btn.dataset.val === '1';
+  box.dataset.answered = '1';
+  box.dispatchEvent(new Event('change', { bubbles:true }));
+  syncYesNo_();
+}
+function syncYesNo_(){
+  document.querySelectorAll('.yn-btn').forEach(b => {
+    const box = document.getElementById(b.dataset.for);
+    if(!box) return;
+    const unanswered = box.dataset.open === '1' && box.dataset.answered !== '1' && !box.checked;
+    b.setAttribute('aria-pressed', String(!unanswered && box.checked === (b.dataset.val === '1')));
+  });
+}
+function yesNoOn_(id){ const el = document.getElementById(id); return !!(el && el.checked); }
+
+// Rows the person builds (batches to make, new paper titles). The rows are
+// kept as JSON in one hidden box, so a draft restores them whole.
+function rowsEditorHtml_(storeId, rows, opts){
+  opts = opts || {};
+  return `<textarea id="${storeId}" hidden>${escapeHtml(JSON.stringify(rows || []))}</textarea>
+    <div class="rows-box" data-store="${storeId}" data-two="${opts.two ? 1 : 0}" data-cph="${escapeHtml(opts.codePh || '')}" data-tph="${escapeHtml(opts.titlePh || '')}"></div>
+    <button type="button" class="small-btn row-add" data-store="${storeId}" onclick="addRow_(this)">${opts.addLabel || '+ Add a row'}</button>`;
+}
+function rowsOf_(storeId){
+  const el = document.getElementById(storeId);
+  if(!el) return [];
+  try{ const v = JSON.parse(el.value || '[]'); return Array.isArray(v) ? v : []; }catch(e){ return []; }
+}
+function rowsWrite_(storeId, rows){
+  const el = document.getElementById(storeId);
+  if(!el) return;
+  el.value = JSON.stringify(rows);
+  el.dispatchEvent(new Event('input', { bubbles:true }));
+}
+function rowsRender_(box){
+  const rows = rowsOf_(box.dataset.store), two = box.dataset.two === '1';
+  box.innerHTML = rows.map((r, i) => r.createdId
+    ? `<div class="row-done"><span aria-hidden="true">✓</span><b>${escapeHtml([two ? r.code : '', r.title].filter(Boolean).join(' · '))}</b><span>created</span></div>`
+    : `<div class="row-line${two ? '' : ' one'}" data-i="${i}">${two ? `<input class="text-input rl-code" data-k="code" aria-label="Sample code" placeholder="${escapeHtml(box.dataset.cph)}" value="${escapeHtml(r.code || '')}" oninput="rowInput_(this)" onkeydown="rowKey_(event, this)">` : ''}<input class="text-input rl-title" data-k="title" aria-label="${two ? 'What it is' : 'Title'}" placeholder="${escapeHtml(box.dataset.tph)}" value="${escapeHtml(r.title || '')}" oninput="rowInput_(this)" onkeydown="rowKey_(event, this)"><button type="button" class="row-x" aria-label="Remove this row" onclick="rowRemove_(this)">×</button></div>`).join('');
+}
+function rowsRenderAll_(){ document.querySelectorAll('#modalRoot .rows-box[data-store]').forEach(rowsRender_); }
+function rowInput_(input){
+  const box = input.closest('.rows-box'), line = input.closest('.row-line');
+  const rows = rowsOf_(box.dataset.store), i = +line.dataset.i;
+  if(!rows[i]) return;
+  rows[i][input.dataset.k] = input.value;
+  rowsWrite_(box.dataset.store, rows);
+}
+function addRow_(btn){
+  const storeId = btn.dataset.store, rows = rowsOf_(storeId);
+  rows.push({ code:'', title:'' });
+  rowsWrite_(storeId, rows);
+  const box = document.querySelector(`.rows-box[data-store="${storeId}"]`);
+  rowsRender_(box);
+  const last = box.querySelector('.row-line:last-child input');
+  if(last) last.focus();
+}
+function rowRemove_(btn){
+  const box = btn.closest('.rows-box'), i = +btn.closest('.row-line').dataset.i;
+  const rows = rowsOf_(box.dataset.store);
+  rows.splice(i, 1);
+  rowsWrite_(box.dataset.store, rows);
+  rowsRender_(box);
+}
+// Enter on the last row starts the next one; on any other row it moves down.
+function rowKey_(ev, input){
+  if(ev.key !== 'Enter') return;
+  ev.preventDefault();
+  const line = input.closest('.row-line'), next = line.nextElementSibling;
+  if(next && next.querySelector('input')){ next.querySelector('input').focus(); return; }
+  const btn = document.querySelector(`.row-add[data-store="${line.closest('.rows-box').dataset.store}"]`);
+  if(btn) addRow_(btn);
+}
+// Rows that still need creating: anything typed, not yet made.
+function rowsToMake_(rows){
+  return (rows || []).filter(r => !r.createdId && ((r.code || '').trim() || (r.title || '').trim()));
+}
+
+// The line above Save that says what saving will do, and the button's words.
+let formEffect_ = null;
+function setFormEffect_(text, submitLabel){
+  const el = document.getElementById('formEffect');
+  if(el) el.textContent = text || '';
+  const btn = document.getElementById('modalSubmitBtn');
+  if(btn && submitLabel && !btn.disabled){ btn.textContent = submitLabel; btn.dataset.label = submitLabel; }
+}
+document.addEventListener('input', e => { if(formEffect_ && e.target.closest && e.target.closest('#modalRoot')) formEffect_(); });
+document.addEventListener('change', e => { if(formEffect_ && e.target.closest && e.target.closest('#modalRoot')) formEffect_(); });
+function plural_(n, one, many){ return n + ' ' + (n === 1 ? one : (many || one + 's')); }
+
+// After a save, a small bar offers the next step. It asks; it never acts on
+// its own, and it goes away by itself.
+let nextBarTimer_ = null;
+const NEXT_ACTS_ = {
+  submitChar: id => openSubmitCharModal_(id),
+  addBatch: id => addBatchToPlan_(id),
+  receive: id => openReceiveModal(id),
+  analyse: id => startAnalysisForRun_(id),
+  planTech: id => openPlanTechniquesModal(id),
+  editAnalysis: id => openEditAnalysisModal(id),
+  addRun: id => addRunToBatch_(id),
+  goto: id => { const [kind, rid] = String(id).split(':'); goChain_(kind, rid); }
+};
+// Opens one record of the chain by its kind (plan, batch, run, analysis, paper).
+function goChain_(kind, id){
+  const lists = { plan:state.proposals, batch:state.fabricationItems, run:state.samples, analysis:state.resultsAnalysis, paper:state.papers };
+  const rec = (lists[kind] || []).find(x => x.id === id);
+  if(!rec) return;
+  chainGo_({ dataset:{ kind, ids:id, sid:rec.studentId || '' } });
+}
+function showNextBar_(msg, actions){
+  hideNextBar_();
+  const el = document.createElement('div');
+  el.className = 'next-bar'; el.id = 'nextBar'; el.setAttribute('role', 'status');
+  el.innerHTML = `<span class="nb-msg">${escapeHtml(msg)}</span>${(actions || []).map(a =>
+      `<button type="button" data-act="${escapeHtml(a.act)}" data-id="${escapeHtml(a.id || '')}" onclick="nextBarGo_(this)">${escapeHtml(a.label)}</button>`).join('')}<button type="button" class="nb-x" onclick="hideNextBar_()">${(actions || []).length ? 'Not now' : 'Close'}</button>`;
+  el.addEventListener('mouseenter', () => clearTimeout(nextBarTimer_));
+  el.addEventListener('focusin', () => clearTimeout(nextBarTimer_));
+  document.body.appendChild(el);
+  nextBarTimer_ = setTimeout(hideNextBar_, 15000);
+}
+function hideNextBar_(){
+  clearTimeout(nextBarTimer_);
+  const el = document.getElementById('nextBar');
+  if(el) el.remove();
+}
+function nextBarGo_(btn){
+  const fn = NEXT_ACTS_[btn.dataset.act];
+  hideNextBar_();
+  if(fn) fn(btn.dataset.id);
+}
+// "Created from …" under a record that the app made from another one.
+function madeFromHtml_(rec){
+  const from = String((rec && rec.createdFrom) || '');
+  if(!from) return '';
+  const [kind, id] = from.split(':');
+  const src = kind === 'proposal' ? (state.proposals || []).find(x => x.id === id)
+    : kind === 'fabrication' ? (state.fabricationItems || []).find(x => x.id === id)
+    : kind === 'sample' ? (state.samples || []).find(x => x.id === id) : null;
+  const what = { proposal:'work plan', fabrication:'lab work', sample:'characterization run' }[kind] || 'another record';
+  if(!src) return `<div class="made-from">Created from a ${what} that has since been removed.</div>`;
+  const name = kind === 'proposal' ? src.title : kind === 'fabrication' ? fabricationLabel(src) : `${src.sampleName} · ${src.technique}`;
+  const chainKind = { proposal:'plan', fabrication:'batch', sample:'run' }[kind];
+  return `<div class="made-from">Created from ${what}: <a href="#" data-kind="${chainKind}" data-id="${escapeHtml(id)}" onclick="madeFromGo_(event, this)">${escapeHtml(name || 'untitled')}</a></div>`;
+}
+function madeFromGo_(ev, a){ if(ev) ev.preventDefault(); goChain_(a.dataset.kind, a.dataset.id); }
 
 function viewSamples(){
   const tab = samplesTab_();
@@ -13476,6 +14310,7 @@ function sampleCard(s, i, total){
         <div>
           <div class="entry-idx">S${String(total-i).padStart(2,'0')} · ${escapeHtml(studentName(s.studentId))}</div>
           <div class="entry-title">${escapeHtml(s.sampleName)} — ${escapeHtml(s.technique)}</div>
+          ${madeFromHtml_(s)}
           <div class="entry-meta">${escapeHtml(s.facility || 'Facility not specified')}</div>
         </div>
         <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
@@ -13515,6 +14350,7 @@ function sampleCard(s, i, total){
         </div>
       ` : ''}
       ${locked ? `<div class="entry-meta" style="margin-top:10px;">Reviewed submissions are locked — you can still log results, but contact your supervisor to change the submission details.</div>` : ''}
+      ${nextStepHtml_('run', s)}
       <div class="entry-actions">
         ${canEditSubmission ? `<button class="small-btn" onclick="openEditSampleModal('${s.id}')">Edit submission</button>` : ''}
         ${canMarkResults && !s.resultsReceivedDate ? `<button class="small-btn" onclick="openReceiveModal('${s.id}')">Mark results received</button>` : ''}
@@ -13539,6 +14375,7 @@ function openSampleModal(prefill){
   const studentIdForLinks = (openOwner && openOwner.value) || (prefill && prefill.studentId) || resolveCreateStudentId_();
   const myFabItems = state.fabricationItems.filter(it=>it.studentId===studentIdForLinks);
   showModal('Characterization', `
+    ${flowStepsHtml_('char')}
     ${ownerPickerFieldHtml_()}
     <div class="wf-lead">
       <div class="wf-lead-q">Which batch is this from?</div>
@@ -13546,26 +14383,28 @@ function openSampleModal(prefill){
         ? chipSelectHtml_('f_sampleFab', '', myFabItems.map(it => ({ value: it.id, label: it.itemName || it.title || '', sub: it.itemName && it.title ? it.title : '' })), [])
         : `<div class="entry-meta">${studentIdForLinks ? 'No Lab Work batch yet. Add the batch first so this run counts towards it.' : 'Choose the scholar first to see their batches.'}</div>`}
     </div>
-    <label class="field-label">Sample name / ID</label>
-    <input class="text-input" id="f_sampleName" placeholder="e.g. Batch-3-Annealed">
+    ${formSecHtml_('char', 'The run', 'One technique on one sample. For several techniques at once, use Submit for characterization on the batch.', `
     <div class="two-col">
-      <div><label class="field-label">Technique</label>
+      <div><label class="field-label" for="f_sampleName">Sample name / ID</label>
+        <input class="text-input" id="f_sampleName" placeholder="e.g. NMO-01 annealed"></div>
+      <div><label class="field-label" for="f_technique">Technique</label>
         <select class="text-input" id="f_technique">${techniqueSelectOptions_((prefill && prefill.technique) || '')}</select>
       </div>
-      <div><label class="field-label">Facility (optional)</label>
-        <input class="text-input" id="f_facility" placeholder="e.g. Central Instruments Lab">
-      </div>
     </div>
-    <div class="two-col">
-      <div><label class="field-label">Submitted on</label>
+    <div class="three-col">
+      <div><label class="field-label" for="f_facility">Facility (optional)</label>
+        <input class="text-input" id="f_facility" list="facilityList" placeholder="e.g. Central Instruments Lab">
+        ${facilityDatalist_()}
+      </div>
+      <div><label class="field-label" for="f_submittedDate">Submitted on</label>
         <input type="date" class="text-input" id="f_submittedDate" value="${todayStr()}">
       </div>
-      <div><label class="field-label">Expected by (optional)</label>
+      <div><label class="field-label" for="f_expectedDate">Results expected by (optional)</label>
         <input type="date" class="text-input" id="f_expectedDate">
       </div>
-    </div>
-    <label class="field-label">Notes (optional)</label>
-    <textarea class="text-input" id="f_sampleNotes" rows="3" placeholder="Any special conditions or instructions"></textarea>
+    </div>`)}
+    ${formSecHtml_('link', 'Notes (optional)', '', `
+    <textarea class="text-input" id="f_sampleNotes" rows="3" aria-label="Notes" placeholder="Any special conditions or instructions"></textarea>`)}
   `, submitSample);
   if(prefill) applyFormPrefill_({
     f_record_owner: prefill.studentId, f_technique: prefill.technique,
@@ -13613,20 +14452,27 @@ async function submitSample(){
     logStaffCreate_(newSample, sampleName, 'sample');
   }
   closeModal(); renderView();
+  const fabs = newSample.linkedFabricationIds || [];
+  showNextBar_('Characterization run saved.', fabs.length === 1 ? [{ label:'Add another run to this batch', act:'addRun', id:fabs[0] }] : []);
 }
 function openReceiveModal(id){
   const s = state.samples.find(x=>x.id===id);
   if(!s){ alert('That item no longer exists — it may have been deleted. Refreshing.'); renderView(); return; }
+  const where = batchesOfRun_(s).map(b => b.itemName || b.title).filter(Boolean).join(', ');
   showModal(s.resultsReceivedDate ? 'Edit data entry' : 'Mark results received', `
-    <label class="field-label">Date results received</label>
-    <input type="date" class="text-input" id="f_resultsDate" value="${s.resultsReceivedDate || todayStr()}">
-    <label class="field-label">Raw results link \u2014 file or folder (optional)</label>
-    <input class="text-input" id="f_dataLink" placeholder="Google Drive / OneDrive file or folder with the raw data" value="${escapeHtml(s.dataLink || '')}">
-    <label class="field-label">Notes (optional)</label>
-    <textarea class="text-input" id="f_resultsNotes" rows="4" placeholder="Summary of results, key values (capacity, efficiency, etc.), follow-up needed...">${escapeHtml(s.notes || '')}</textarea>
-    ${(!s.resultsReceivedDate && canActOnBatch_(s) && !analysesForRun_(s.id).length) ? `
-      <label class="cv-opt" style="margin-top:12px;"><input type="checkbox" id="f_startAnalysis" checked> Start its analysis after saving</label>
-      <div class="view-sub" style="margin-top:2px;">Opens a Results Analysis already filled in with this run, its batch and its papers.</div>` : ''}
+    ${flowStepsHtml_('char', 'run', `${s.technique || 'Run'} · ${where || s.sampleName || ''}`)}
+    ${formSecHtml_('result', 'Results', 'When they came back and where the raw data is', `
+    <div class="two-col">
+      <div><label class="field-label" for="f_resultsDate">Date results received</label>
+        <input type="date" class="text-input" id="f_resultsDate" value="${s.resultsReceivedDate || todayStr()}"></div>
+      <div><label class="field-label" for="f_dataLink">Raw results link, file or folder (optional)</label>
+        <input class="text-input" id="f_dataLink" placeholder="Drive or OneDrive file or folder" value="${escapeHtml(s.dataLink || '')}"></div>
+    </div>
+    <label class="field-label" for="f_resultsNotes">Notes (optional)</label>
+    <textarea class="text-input" id="f_resultsNotes" rows="4" placeholder="Summary of results, key values (capacity, efficiency, etc.), follow-up needed...">${escapeHtml(s.notes || '')}</textarea>`)}
+    ${(!s.resultsReceivedDate && canActOnBatch_(s) && !analysesForRun_(s.id).length)
+      ? yesNoHtml_('f_startAnalysis', 'Start a Results Analysis for this run?', true,
+          { hint:'Yes adds it as Not started, already linked to this run, its batch and its papers. Nothing else changes.' }) : ''}
   `, ()=>submitReceive(id));
 }
 async function submitReceive(id){
@@ -13643,8 +14489,27 @@ async function submitReceive(id){
   s.notes = notes;
   const thenAnalyse = !!(document.getElementById('f_startAnalysis') || {}).checked;
   await saveCollection('samples', state.samples);
+  const an = (thenAnalyse && !analysesForRun_(s.id).length) ? await analysisFromRun_(s) : null;
   closeModal(); renderView();
-  if(thenAnalyse && !analysesForRun_(s.id).length) openAnalysisModal(analysisPrefillForRun_(s));
+  if(an) showNextBar_(`Results saved. Results Analysis added: ${an.title}.`, [{ label:'Open the analysis', act:'goto', id:'analysis:' + an.id }]);
+  else showNextBar_('Results saved.', analysesForRun_(s.id).length ? [] : (canActOnBatch_(s) ? [{ label:'Start its analysis', act:'analyse', id:s.id }] : []));
+}
+// The analysis a run's results lead to, added on a Yes: Not started, linked
+// to the run, its batch and the batch's papers.
+async function analysisFromRun_(s){
+  const pre = analysisPrefillForRun_(s);
+  const an = { id: uid('an'), studentId: s.studentId, title: pre.title, targetDate:'',
+    linkedSampleIds: pre.linkedSampleIds, linkedFabricationIds: pre.linkedFabricationIds, linkedPaperIds: pre.linkedPaperIds,
+    linkedThesisId: null, notes:'', status:'not_started',
+    approvalStatus: newItemStatus_('analysis'), supervisorNote:'', lastUpdate: todayStr(), createdFrom: 'sample:' + s.id };
+  state.resultsAnalysis.push(an);
+  await saveCollection('results-analysis', state.resultsAnalysis);
+  if(state.identity.id === s.studentId){
+    if(approvalRequired_('analysis')) apiNotify('analysisSubmitted', { studentId: s.studentId, title: an.title });
+  } else {
+    logStaffCreate_(an, an.title, 'analysis');
+  }
+  return an;
 }
 function openSampleReviewBox(id){
   const s = state.samples.find(x=>x.id===id);
@@ -13795,6 +14660,7 @@ function analysisCard(a, i, total){
         <div>
           <div class="entry-idx">RA${String(total-i).padStart(2,'0')} · ${escapeHtml(studentName(a.studentId))}</div>
           <div class="entry-title">${escapeHtml(a.title)}</div>
+          ${madeFromHtml_(a)}
         </div>
         <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
           <span class="stamp ${st.cls}">${st.label}</span>
@@ -13843,6 +14709,7 @@ function analysisCard(a, i, total){
       ${editHistoryHtml(a)}
       ${createdByHtml(a)}
       ${locked ? `<div class="entry-meta" style="margin-top:10px;">Reviewed entries are locked — contact your supervisor if this needs to change.</div>` : ''}
+      ${nextStepHtml_('analysis', a)}
       <div class="entry-actions">
         ${(canManage || isOwner) ? `
           <select class="small-btn" style="padding-right:6px;" onchange="setAnalysisStatus('${a.id}', this.value)">
@@ -13891,39 +14758,36 @@ function analysisFormFields(a){
   const linkedFab = a.linkedFabricationIds || [];
   const linkedPapers = a.linkedPaperIds || [];
   return `
+    ${flowStepsHtml_('analysis')}
+    ${madeFromHtml_(a)}
     ${analysisRunPickerHtml_(studentId, linkedSamples)}
-    <label class="field-label">Title</label>
-    <input class="text-input" id="f_anTitle" value="${escapeHtml(a.title||'')}" placeholder="e.g. XRD Rietveld refinement for batch 3">
-    <label class="field-label">Target date (optional)</label>
-    <input type="date" class="text-input" id="f_anTargetDate" value="${a.targetDate||''}">
-    ${myFab.length>0 ? `
-      <label class="field-label">Sample code(s) involved (optional)</label>
-      <select class="text-input" id="f_anFab" multiple size="${Math.min(4, Math.max(2, myFab.length))}">
-        ${myFab.map(it=>`<option value="${it.id}" ${linkedFab.includes(it.id)?'selected':''}>${escapeHtml(fabricationLabel(it))}</option>`).join('')}
-      </select>
-    ` : ''}
-    ${myPapers.length>0 ? `
-      <label class="field-label">Paper(s) this feeds into (optional)</label>
-      <select class="text-input" id="f_anPapers" multiple size="${Math.min(4, Math.max(2, myPapers.length))}">
-        ${myPapers.map(p=>`<option value="${p.id}" ${linkedPapers.includes(p.id)?'selected':''}>${escapeHtml(p.title)}</option>`).join('')}
-      </select>
-    ` : ''}
-    ${myThesis ? `
-      <label class="field-label">Link to thesis plan (optional)</label>
+    ${formSecHtml_('plan', 'The analysis', '', `
+    <div class="two-col" style="grid-template-columns:2fr 1fr;">
+      <div><label class="field-label" for="f_anTitle">Title</label>
+        <input class="text-input" id="f_anTitle" value="${escapeHtml(a.title||'')}" placeholder="e.g. XRD Rietveld refinement for NMO-01"></div>
+      <div><label class="field-label" for="f_anTargetDate">Target date (optional)</label>
+        <input type="date" class="text-input" id="f_anTargetDate" value="${a.targetDate||''}"></div>
+    </div>`)}
+    ${(myFab.length || myPapers.length || myThesis) ? formSecHtml_('link', 'Linked to (optional)', 'The batches it covers and the papers it feeds', `
+      ${chipSelectHtml_('f_anFab', 'Batches', myFab.map(it => ({ value:it.id, label:it.itemName || it.title || '', sub: it.itemName && it.title ? it.title : '' })), linkedFab)}
+      ${chipSelectHtml_('f_anPapers', 'Papers', myPapers.map(p => ({ value:p.id, label:p.title, sub:p.stage || '' })), linkedPapers)}
+      ${myThesis ? `
+      <label class="field-label" for="f_anThesis">Thesis plan</label>
       <select class="text-input" id="f_anThesis">
         <option value="">Not linked</option>
         <option value="${myThesis.id}" ${a.linkedThesisId===myThesis.id?'selected':''}>${escapeHtml(myThesis.title)}</option>
-      </select>
-    ` : ''}
-    <div class="view-sub" style="margin-top:4px;">Hold Ctrl (or ⌘ on Mac) to select more than one in a list.</div>
-    <label class="field-label">Analysis notes (optional)</label>
-    <textarea class="text-input" id="f_anNotes" rows="4" placeholder="Interpretation, key observations, conclusions so far">${escapeHtml(a.notes||'')}</textarea>
-    <label class="field-label">Key result, in one line (optional)</label>
+      </select>` : ''}`) : ''}
+    ${formSecHtml_('result', 'What it shows (optional)', 'Fill this in as the analysis goes', `
+    <label class="field-label" for="f_anKey">Key result, in one line</label>
     <input class="text-input" id="f_anKey" value="${escapeHtml(a.keyResult||'')}" placeholder="e.g. 112 mAh g\u207b\u00b9 at 0.1C, 94% retained after 100 cycles">
-    <label class="field-label">Working folder link (optional)</label>
-    <input class="text-input" id="f_anFolder" value="${escapeHtml(a.folderLink||'')}" placeholder="Drive / OneDrive folder with the processing files">
-    <label class="field-label">Figure / processed result link (optional)</label>
-    <input class="text-input" id="f_anFigure" value="${escapeHtml(a.figureLink||'')}" placeholder="Plot, Origin file or slide">
+    <label class="field-label" for="f_anNotes">Analysis notes</label>
+    <textarea class="text-input" id="f_anNotes" rows="4" placeholder="Interpretation, key observations, conclusions so far">${escapeHtml(a.notes||'')}</textarea>
+    <div class="two-col">
+      <div><label class="field-label" for="f_anFolder">Working folder link</label>
+        <input class="text-input" id="f_anFolder" value="${escapeHtml(a.folderLink||'')}" placeholder="Drive / OneDrive folder with the processing files"></div>
+      <div><label class="field-label" for="f_anFigure">Figure / processed result link</label>
+        <input class="text-input" id="f_anFigure" value="${escapeHtml(a.figureLink||'')}" placeholder="Plot, Origin file or slide"></div>
+    </div>`)}
   `;
 }
 function openAnalysisModal(prefill){
@@ -14111,6 +14975,7 @@ function paperCard(p, i, total){
         <div>
           <div class="entry-idx">P${String(total-i).padStart(2,'0')} · ${escapeHtml(studentName(p.studentId))}</div>
           <div class="entry-title">${escapeHtml(p.title)}</div>
+          ${madeFromHtml_(p)}
           <div class="entry-meta">${escapeHtml(p.targetJournal || 'Target journal not set')}${p.targetDate ? ` · Target: ${fmtDate(p.targetDate)}` : ''}</div>
         </div>
         <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
@@ -14170,6 +15035,7 @@ function paperCard(p, i, total){
       ${editHistoryHtml(p)}
       ${createdByHtml(p)}
       <div class="entry-meta" style="margin-top:8px;">Last updated ${fmtDate(p.lastUpdate)}</div>
+      ${paperWritingAidsHtml_(p)}
       ${locked ? `<div class="entry-meta" style="margin-top:6px;">Published papers are locked — contact your supervisor for any changes.</div>` : ''}
       ${hasPending ? `
         <div class="entry-actions">
@@ -14179,6 +15045,7 @@ function paperCard(p, i, total){
           ` : isOwner ? `<div class="entry-meta">Waiting on the supervisor&rsquo;s review to move to <b>${escapeHtml(p.pendingStage)}</b>.</div>` : `<div class="entry-meta">Assigned to ${escapeHtml(p.assignedReviewerName)} for review.</div>`}
         </div>
       ` : ''}
+      ${nextStepHtml_('paper', p)}
       <div class="entry-actions">
         ${canEdit && !hasPending ? `
           <select class="small-btn" style="padding-right:6px;" onchange="requestStageChange('${p.id}', this.value)">
@@ -14313,30 +15180,29 @@ function openPaperModal(){
   const plans = (state.proposals || []).filter(x => x.studentId === owner);
   const batches = (state.fabricationItems || []).filter(x => x.studentId === owner);
   showModal('Paper Pipeline', `
+    ${flowStepsHtml_('paper')}
     ${ownerPickerFieldHtml_()}
-    <label class="field-label">Working title</label>
+    ${formSecHtml_('paper', 'The paper', '', `
+    <label class="field-label" for="f_title">Working title</label>
     <input class="text-input" id="f_title" placeholder="e.g. Effect of annealing temperature on...">
-    <label class="field-label">Target journal (optional)</label>
-    <input class="text-input" id="f_journal" placeholder="e.g. Journal of Materials Chemistry">
-    <label class="field-label">Target date for next milestone (optional)</label>
-    <input type="date" class="text-input" id="f_paperTargetDate">
-    <label class="field-label">Drive / Manuscript / Draft link (optional)</label>
-    <input class="text-input" id="f_manuscriptLink" placeholder="One Drive / Google Docs / Overleaf link for the paper being written">
-    <label class="field-label">Working folder link (optional)</label>
-    <input class="text-input" id="f_paperFolder" placeholder="The folder with this paper\u2019s figures, data and drafts">
-    <label class="field-label">Notes (optional)</label>
-    <textarea class="text-input" id="f_paperNotes" rows="3" placeholder="Co-authors, key figures needed, etc."></textarea>
-    ${plans.length ? `
-      <label class="field-label">Which work plan does it come from? (optional)</label>
-      <select class="text-input" id="f_paperPlans" multiple size="${Math.min(4, Math.max(2, plans.length))}">
-        ${plans.map(x => `<option value="${x.id}">${escapeHtml(x.title)}</option>`).join('')}
-      </select>` : ''}
-    ${batches.length ? `
-      <label class="field-label">Which batches does it use? (optional)</label>
-      <select class="text-input" id="f_paperBatches" multiple size="${Math.min(5, Math.max(2, batches.length))}">
-        ${batches.map(x => `<option value="${x.id}">${escapeHtml(fabricationLabel(x))}</option>`).join('')}
-      </select>
-      <div class="view-sub" style="margin-top:4px;">Hold Ctrl (or \u2318 on Mac) to choose more than one. Both can be added later from the paper.</div>` : ''}
+    <div class="two-col">
+      <div><label class="field-label" for="f_journal">Target journal (optional)</label>
+        <input class="text-input" id="f_journal" placeholder="e.g. Journal of Materials Chemistry"></div>
+      <div><label class="field-label" for="f_paperTargetDate">Target date for next milestone (optional)</label>
+        <input type="date" class="text-input" id="f_paperTargetDate"></div>
+    </div>`)}
+    ${(plans.length || batches.length) ? formSecHtml_('link', 'Where it comes from (optional)', 'Both can be added later from the paper', `
+      ${chipSelectHtml_('f_paperPlans', 'Work plans', plans.map(x => ({ value:x.id, label:x.title })), [])}
+      ${chipSelectHtml_('f_paperBatches', 'Batches', batches.map(x => ({ value:x.id, label:x.itemName || x.title || '', sub: x.itemName && x.title ? x.title : '' })), [])}`) : ''}
+    ${formSecHtml_('result', 'Files and notes (optional)', '', `
+    <div class="two-col">
+      <div><label class="field-label" for="f_manuscriptLink">Draft link — Drive, OneDrive or Overleaf</label>
+        <input class="text-input" id="f_manuscriptLink" placeholder="The draft being written"></div>
+      <div><label class="field-label" for="f_paperFolder">Working folder link</label>
+        <input class="text-input" id="f_paperFolder" placeholder="The folder with this paper\u2019s figures, data and drafts"></div>
+    </div>
+    <label class="field-label" for="f_paperNotes">Notes</label>
+    <textarea class="text-input" id="f_paperNotes" rows="3" placeholder="Co-authors, key figures needed, etc."></textarea>`)}
   `, submitPaper);
 }
 async function submitPaper(){
@@ -15404,7 +16270,7 @@ function viewReports(){
     ${state.reportType==='student' ? `
       <div class="entry-card" style="margin-bottom:20px;">
         <div class="two-col">
-          <div><label class="field-label">Research Scholar</label>
+          <div><label class="field-label">Research scholar</label>
             <select class="text-input" id="r_student" ${(isSupervisor||isCoSup)?'':'disabled'} onchange="state.reportStudentId=this.value">
               ${studentOptions}
             </select>
@@ -16168,6 +17034,7 @@ function showModal(title, bodyHtml, onSubmit, viewOnly, maxWidth, draftKey, subm
         <div class="modal-body">
           ${bodyHtml}
           <div class="modal-foot">
+            ${viewOnly ? '' : '<div class="fs-effect" id="formEffect" aria-live="polite"></div>'}
             <span id="draftStatus" class="entry-meta" style="margin-right:auto; align-self:center;"></span>
             <button class="small-btn" onclick="closeModal()">${viewOnly ? 'Close' : 'Cancel'}</button>
             ${viewOnly ? '' : '<button class="small-btn" onclick="saveDraftNow()">Save as draft</button>'}
@@ -16177,6 +17044,15 @@ function showModal(title, bodyHtml, onSubmit, viewOnly, maxWidth, draftKey, subm
       </div>
     </div>
   `;
+  formEffect_ = null;
+  rowsRenderAll_();
+  // Forms with several fields get the wider window; short confirmations and
+  // anything that asked for its own width keep it.
+  const box = document.querySelector('#modalRoot .modal-box');
+  if(box && !maxWidth){
+    const fields = box.querySelectorAll('.modal-body input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([hidden]), .modal-body textarea:not([hidden]), .modal-body select:not([multiple]):not([hidden])').length;
+    if(fields >= 3 || box.querySelector('.wf-chip, .cv-picker, .cv-runpick, .mw-box, .fs, .wf-week, .rows-box')) box.classList.add('wide');
+  }
   if(viewOnly) return;
   // Auto-save: anything typed into this form is kept locally as you go, so
   // an accidental close, a refresh, or a dead battery doesn't lose the work.
@@ -16190,6 +17066,15 @@ function showModal(title, bodyHtml, onSubmit, viewOnly, maxWidth, draftKey, subm
   activeDraftKey = 'rgms-draft::' + (draftKey || title) + '::' + formFingerprint_();
   restoreDraftInto_(activeDraftKey);
   attachDraftAutoSave_(activeDraftKey);
+  // The cursor starts in the first empty box (not on phones, where that
+  // would throw the keyboard up before the person has read the form).
+  try{
+    if(window.matchMedia && window.matchMedia('(pointer:fine)').matches){
+      const first = [...document.querySelectorAll('#modalRoot .modal-body input:not([type=hidden]):not([type=checkbox]):not([type=radio]):not([type=date]):not([readonly]):not([disabled]), #modalRoot .modal-body textarea:not([hidden])')]
+        .find(el => el.offsetParent && !el.value);
+      if(first) first.focus({ preventScroll:true });
+    }
+  }catch(e){}
   const btn = document.getElementById('modalSubmitBtn');
   const originalLabel = btn.textContent;
   // Disabling immediately on click — and only re-enabling if the modal is
@@ -16208,7 +17093,7 @@ function showModal(title, bodyHtml, onSubmit, viewOnly, maxWidth, draftKey, subm
       await onSubmit();
     } finally {
       const stillThere = document.getElementById('modalSubmitBtn');
-      if(stillThere){ stillThere.disabled = false; stillThere.textContent = originalLabel; }
+      if(stillThere){ stillThere.disabled = false; stillThere.textContent = stillThere.dataset.label || originalLabel; }
       else { clearDraft_(activeDraftKey); } // modal closed = saved successfully
     }
   };
@@ -16305,7 +17190,7 @@ function saveDraftNow(){
   closeModal();
 }
 function closeModal(){
-  ownerRebuild_ = null; document.getElementById('modalRoot').innerHTML = ''; }
+  ownerRebuild_ = null; formEffect_ = null; document.getElementById('modalRoot').innerHTML = ''; }
 // Used on Approve/Reject-style buttons that aren't inside a modal (showModal
 // already has its own guard). Disables the exact button clicked so a
 // double-click can't fire the same save/approve/email twice. If the
