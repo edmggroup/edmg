@@ -9,7 +9,7 @@
      decide whether to offer "Update now". Bump it on every deployment; if it's
      ever left unchanged, no banner appears and the app simply updates silently
      on the next open, exactly as it did before this existed. -->
-<meta name="app-build" content="2026-12-21-1">
+<meta name="app-build" content="2026-12-21-3">
 <!-- The version people see. This and app-build above are the only two
      places either value is written; everything on screen reads them. -->
 <meta name="app-version" content="1.12">
@@ -1408,6 +1408,12 @@
   .bs-tile.danger b{ color:var(--danger); }
   .bs-tile:hover{ border-color:var(--border-strong); }
   .bs-tile:focus-visible{ outline:2px solid var(--navy); outline-offset:2px; }
+  .wk-sup{ border:1px solid var(--border); border-left:4px solid var(--navy); border-radius:0 10px 10px 0; padding:16px 18px; margin:0 0 20px; background:var(--navy-wash); }
+  .wk-sup.compact{ padding:12px 14px; margin:10px 0 0; }
+  .wk-sup-text{ font-size:14px; line-height:1.55; color:var(--ink); }
+  .wk-sup-next{ margin-top:10px; font-size:14px; line-height:1.55; color:var(--ink); }
+  .wk-sup-next b{ display:block; font-size:12.5px; font-weight:650; color:var(--navy); margin-bottom:2px; }
+  .wk-sup-next .small-btn{ margin-top:8px; }
   .made-from{ font-size:12px; color:var(--ink-soft); margin-top:4px; }
   .made-from a{ color:var(--navy); cursor:pointer; text-decoration:underline; text-underline-offset:2px; }
   .next-bar{ position:fixed; left:50%; bottom:20px; transform:translateX(-50%); z-index:140; display:flex; align-items:center; gap:10px; flex-wrap:wrap;
@@ -4879,6 +4885,7 @@ const GENERIC_SECTION_CONFIG = {
       { key:'status', label:'Status', type:'select', options:['Filed','Published','Under Examination','Granted','Rejected','Abandoned'] },
       { key:'inventors', label:'Inventors (optional)', type:'text' },
       { key:'link', label:'Link (optional)', type:'text' },
+      { key:'folderLink', label:'Working folder link (optional)', type:'text' },
       { key:'notes', label:'Notes (optional)', type:'textarea' },
     ]
   },
@@ -4908,6 +4915,7 @@ const GENERIC_SECTION_CONFIG = {
         'Competition Prize','Other'] },
       { key:'date', label:'Date (optional)', type:'date' },
       { key:'certificateLink', label:'Certificate link (optional)', type:'text' },
+      { key:'folderLink', label:'Working folder link (optional)', type:'text' },
       { key:'notes', label:'Notes (optional)', type:'textarea' },
     ]
   },
@@ -4919,6 +4927,7 @@ const GENERIC_SECTION_CONFIG = {
       { key:'country', label:'Country (optional)', type:'text' },
       { key:'areaOfCollaboration', label:'Area of collaboration (optional)', type:'text' },
       { key:'contactEmail', label:'Contact email (optional)', type:'text' },
+      { key:'folderLink', label:'Working folder link (optional)', type:'text' },
       { key:'notes', label:'Notes (optional)', type:'textarea' },
     ]
   },
@@ -4978,7 +4987,9 @@ function genericCard(type, entry, i, total, approvalMap){
           const val = entry[f.key];
           if(!val) return '';
           const displayVal = f.type==='date' ? fmtDate(val) : escapeHtml(String(val));
-          return `<div class="entry-block"><span class="lbl">${escapeHtml(f.label.replace(' (optional)',''))}</span>${f.key==='link'||f.key==='reportLink'||f.key==='certificateLink' ? `<a href="${escapeHtml(val)}" target="_blank" rel="noopener">Open ↗</a>` : displayVal}</div>`;
+          const isLink = f.key==='link'||f.key==='reportLink'||f.key==='certificateLink'||f.key==='folderLink';
+          // Links open only when they are web links; anything else shows as text.
+          return `<div class="entry-block"><span class="lbl">${escapeHtml(f.label.replace(' (optional)','').replace(' link',''))}</span>${isLink ? linkChipsHtml_([{ label: f.key === 'folderLink' ? 'Working folder' : 'Open', url: val }]) : displayVal}</div>`;
         }).join('')}
         ${entry.notes ? `<div class="entry-block" style="grid-column:1/-1;"><span class="lbl">Notes</span>${nl2br(entry.notes)}</div>` : ''}
       </div>
@@ -5162,11 +5173,15 @@ async function submitGenericForm(type, id){
     values[f.key] = el.value.trim ? el.value.trim() : el.value;
     if(f.required && !values[f.key]){ alert(`Please fill in "${f.label.replace(' (optional)','')}".`); return; }
   }
+  // A working folder is kept only when one was typed.
+  const noFolder = ('folderLink' in values) && !values.folderLink;
+  if(noFolder) delete values.folderLink;
   if(type==='leave' && values.toDate < values.fromDate){ alert('The "To date" must be on or after the "From date".'); return; }
   const coll = REVIEWABLE_COLLECTIONS[type];
   if(id){
     const entry = coll.list().find(x=>x.id===id);
     Object.assign(entry, values);
+    if(noFolder) delete entry.folderLink;
     if(LINKABLE_GENERIC.includes(type)) entry.linkedTo = readLinkField_();
     entry.lastUpdate = todayStr();
     if(state.identity.id === entry.studentId){
@@ -9831,6 +9846,7 @@ function proposalCard(pr, i, total){
         <div>
           <div class="entry-idx">PR${String(total-i).padStart(2,'0')} · ${escapeHtml(studentName(pr.studentId))}</div>
           <div class="entry-title">${escapeHtml(pr.title)}</div>
+          ${folderChipHtml_(pr)}
           ${goals.length>0 ? `<div class="entry-meta">${doneCount} of ${goals.length} goals complete</div>` : ''}
         </div>
         <span class="stamp ${st.cls}">${st.label}</span>
@@ -9892,7 +9908,8 @@ function proposalFormHtml_(pr, edit){
           <textarea class="text-input" id="${p}Methodology" rows="3" placeholder="Approach, techniques, experimental plan…">${escapeHtml(pr.methodology || '')}</textarea></div>
         <div><label class="field-label" for="${p}Outcomes">Expected outcomes (optional)</label>
           <textarea class="text-input" id="${p}Outcomes" rows="3" placeholder="What results or deliverables are expected?">${escapeHtml(pr.expectedOutcomes || '')}</textarea></div>
-      </div>`)}
+      </div>
+      ${folderFieldHtml_(p + 'Folder', pr.folderLink, null, 'Folder for the plan, protocols and data of this work')}`)}
     ${formSecHtml_('make', 'Batches to make (optional)', 'Each line can become a Lab Work batch', rowsEditorHtml_(p + 'Batches', seed(pr.plannedBatches), {
       two:true, codePh:'Sample code, e.g. NMO-01', titlePh:'What it is, e.g. Na0.44MnO2, solid-state, 900 °C', addLabel:'+ Add a batch' }))}
     ${formSecHtml_('char', 'Characterization for these batches (optional)', 'Copied to each new batch; each batch can change its own later', `
@@ -9972,7 +9989,7 @@ async function submitProposal(){
       const sel = document.getElementById('f_prPapers');
       return sel ? Array.from(sel.selectedOptions).map(el => el.value) : [];
     })(),
-    status: newItemStatus_('proposal'), supervisorNote:'', lastUpdate: todayStr()
+    status: newItemStatus_('proposal'), supervisorNote:'', lastUpdate: todayStr(), ...folderOf_('f_prFolder')
   };
   applyProposalLists_(newProposal, lists);
   state.proposals.push(newProposal);
@@ -10009,6 +10026,7 @@ async function submitEditProposal(id){
   // left off, since the paper still came from this plan.
   (pr.plannedPapers || []).forEach(r => { if(r.createdId && state.papers.some(x => x.id === r.createdId) && !pr.linkedPaperIds.includes(r.createdId)) pr.linkedPaperIds.push(r.createdId); });
   applyProposalLists_(pr, readProposalLists_('f_editPr'));
+  setFolder_(pr, 'f_editPrFolder');
   pr.lastUpdate = todayStr();
   if(state.identity.id === pr.studentId){
     pr.status = newItemStatus_('proposal');
@@ -10281,6 +10299,7 @@ function thesisCard(tp, i, total){
         <div>
           <div class="entry-idx">TH${String(total-i).padStart(2,'0')} · ${escapeHtml(studentName(tp.studentId))}</div>
           <div class="entry-title">${escapeHtml(tp.title)}</div>
+          ${folderChipHtml_(tp)}
           <div class="entry-meta">Planned papers for thesis: <b>${tp.totalPlannedPapers||0}</b></div>
         </div>
         <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
@@ -10349,6 +10368,7 @@ function openThesisModal(){
     <input class="text-input" id="f_thTitle" placeholder="e.g. Development of High-Capacity Cathode Materials for Li-ion Batteries">
     <label class="field-label">Planned number of papers for this thesis</label>
     <input type="number" min="0" class="text-input" id="f_thPapers" placeholder="e.g. 3">
+    ${folderFieldHtml_('f_thFolder', '', null, 'Folder for the thesis drafts and chapters')}
     <div class="view-sub" style="margin-top:8px;">You can add chapters and link them to papers in the Paper Pipeline after creating this.</div>
   `, submitThesis);
 }
@@ -10363,7 +10383,7 @@ async function submitThesis(){
     return;
   }
   const newThesis = {
-    id: uid('th'), studentId, title, totalPlannedPapers, chapters: [],
+    id: uid('th'), studentId, title, totalPlannedPapers, chapters: [], ...folderOf_('f_thFolder'),
     status: newItemStatus_('thesis'), supervisorNote:'', lastUpdate: todayStr()
   };
   state.thesisPlans.push(newThesis);
@@ -10383,6 +10403,7 @@ function openEditThesisModal(id){
     <input class="text-input" id="f_editThTitle" value="${escapeHtml(tp.title)}">
     <label class="field-label">Planned number of papers for this thesis</label>
     <input type="number" min="0" class="text-input" id="f_editThPapers" value="${tp.totalPlannedPapers||0}">
+    ${folderFieldHtml_('f_editThFolder', tp.folderLink, null, 'Folder for the thesis drafts and chapters')}
     ${!isSupervisorLike() ? `<div class="view-sub" style="margin-top:8px;">Saving will send this back for review.</div>` : ''}
   `, ()=>submitEditThesis(id));
 }
@@ -10393,6 +10414,7 @@ async function submitEditThesis(id){
   if(!title){ alert('Please add a thesis title.'); return; }
   tp.title = title;
   tp.totalPlannedPapers = parseInt(document.getElementById('f_editThPapers').value, 10) || 0;
+  setFolder_(tp, 'f_editThFolder');
   tp.lastUpdate = todayStr();
   if(state.identity.id === tp.studentId){
     tp.status = newItemStatus_('thesis');
@@ -10581,6 +10603,7 @@ function racCard(r, i, total){
         <div>
           <div class="entry-idx">RAC${String(total-i).padStart(2,'0')} · ${escapeHtml(studentName(r.studentId))}</div>
           <div class="entry-title">${escapeHtml(r.title)}</div>
+          ${folderChipHtml_(r)}
           <div class="entry-meta">${fmtDate(r.reviewDate)}${r.committeeMembers ? ' · ' + escapeHtml(r.committeeMembers) : ''}</div>
         </div>
         <span class="stamp ${st.cls}">${st.label}</span>
@@ -10642,6 +10665,7 @@ function racFormFields(r){
     </div>
     <label class="field-label">Committee comments</label>
     <textarea class="text-input" id="f_racComments" rows="5" placeholder="What did the committee say?">${escapeHtml(r.comments||'')}</textarea>
+    ${folderFieldHtml_('f_racFolder', r.folderLink, null, 'Folder for the presentation, report and minutes')}
   `;
 }
 function openRacModal(){
@@ -10657,6 +10681,7 @@ async function submitRac(){
     id: uid('rac'), studentId, title, reviewDate,
     committeeMembers: document.getElementById('f_racMembers').value.trim(),
     comments: document.getElementById('f_racComments').value.trim(),
+    ...folderOf_('f_racFolder'),
     actionItems: [], status: newItemStatus_('rac'), supervisorNote:'', lastUpdate: todayStr()
   };
   state.racReviews.push(newRac);
@@ -10682,6 +10707,7 @@ async function submitEditRac(id){
   r.reviewDate = reviewDate;
   r.committeeMembers = document.getElementById('f_racMembers').value.trim();
   r.comments = document.getElementById('f_racComments').value.trim();
+  setFolder_(r, 'f_racFolder');
   r.lastUpdate = todayStr();
   if(state.identity.id === r.studentId){
     r.status = newItemStatus_('rac');
@@ -10812,6 +10838,7 @@ function financialCard(f, i, total){
         <div>
           <div class="entry-idx">F${String(total-i).padStart(2,'0')} · ${escapeHtml(studentName(f.studentId))}</div>
           <div class="entry-title">${escapeHtml(f.title)}</div>
+          ${folderChipHtml_(f)}
           <div class="entry-meta">${escapeHtml(f.type)}${f.hostInstitution ? ' · '+escapeHtml(f.hostInstitution) : ''}</div>
         </div>
         <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
@@ -10874,6 +10901,7 @@ function financialFormFields(f){
     </div>
     <label class="field-label">Link (optional)</label>
     <input class="text-input" id="f_finLink" value="${escapeHtml(f.link||'')}" placeholder="Application portal or program page">
+    ${folderFieldHtml_('f_finFolder', f.folderLink, null, 'Folder for the application, budget and letters')}
     <label class="field-label">Notes (optional)</label>
     <textarea class="text-input" id="f_finNotes" rows="3">${escapeHtml(f.notes||'')}</textarea>
   `;
@@ -10894,6 +10922,7 @@ async function submitFinancial(){
     applicationDate, amount: document.getElementById('f_finAmount').value.trim(),
     link: document.getElementById('f_finLink').value.trim(),
     notes: document.getElementById('f_finNotes').value.trim(),
+    ...folderOf_('f_finFolder'),
     resultDate: '', outcomeStatus: 'awaiting_result',
     approvalStatus: newItemStatus_('financial'), supervisorNote:''
   };
@@ -10923,6 +10952,7 @@ async function submitEditFinancial(id){
   f.amount = document.getElementById('f_finAmount').value.trim();
   f.link = document.getElementById('f_finLink').value.trim();
   f.notes = document.getElementById('f_finNotes').value.trim();
+  setFolder_(f, 'f_finFolder');
   if(state.identity.id === f.studentId){
     f.approvalStatus = newItemStatus_('financial');
     await saveCollection('financial-applications', state.financialApps);
@@ -11040,6 +11070,7 @@ function courseCard(c, i, total){
         <div>
           <div class="entry-idx">L${String(total-i).padStart(2,'0')} · ${escapeHtml(studentName(c.studentId))}</div>
           <div class="entry-title">${escapeHtml(c.title)}</div>
+          ${folderChipHtml_(c)}
           <div class="entry-meta">${escapeHtml(c.type)}${c.provider ? ' · '+escapeHtml(c.provider) : ''}</div>
         </div>
         <div style="display:flex; flex-direction:column; align-items:flex-end; gap:6px;">
@@ -11098,6 +11129,7 @@ function courseFormFields(c){
     </select>
     <label class="field-label">Certificate link (optional)</label>
     <input class="text-input" id="f_courseLink" value="${escapeHtml(c.certificateLink||'')}" placeholder="Certificate or course page link">
+    ${folderFieldHtml_('f_courseFolder', c.folderLink, null, 'Folder for the course material and assignments')}
     <label class="field-label">Notes (optional)</label>
     <textarea class="text-input" id="f_courseNotes" rows="3">${escapeHtml(c.notes||'')}</textarea>
   `;
@@ -11119,6 +11151,7 @@ async function submitCourse(){
     status: document.getElementById('f_courseStatus').value,
     certificateLink: document.getElementById('f_courseLink').value.trim(),
     notes: document.getElementById('f_courseNotes').value.trim(),
+    ...folderOf_('f_courseFolder'),
     approvalStatus: newItemStatus_('course'), supervisorNote:''
   }));
   made.forEach(c => state.courses.push(c));
@@ -11151,6 +11184,7 @@ async function submitEditCourse(id){
   c.status = document.getElementById('f_courseStatus').value;
   c.certificateLink = document.getElementById('f_courseLink').value.trim();
   c.notes = document.getElementById('f_courseNotes').value.trim();
+  setFolder_(c, 'f_courseFolder');
   if(state.identity.id === c.studentId){
     c.approvalStatus = newItemStatus_('course');
     await saveCollection('courses', state.courses);
@@ -11384,7 +11418,7 @@ function fabricationFormFields(it){
     ${myPapers.length>0 ? formSecHtml_('paper', 'Paper(s) this batch feeds (optional)', '',
       chipSelectHtml_('f_fabPaper', '', myPapers.map(p => ({ value:p.id, label:p.title, sub:p.stage || '' })), linkedPaperIds)) : ''}
     ${formSecHtml_('link', 'Data and notes (optional)', '', `
-    <label class="field-label" for="f_fabLink">Data / photos link</label>
+    <label class="field-label" for="f_fabLink">Working folder link (data and photos)</label>
     <input class="text-input" id="f_fabLink" value="${escapeHtml(it.link||'')}" placeholder="Drive link to raw data, images, or notes">
     <label class="field-label" for="f_fabNotes">Notes</label>
     ${lineStartsHtml_('f_fabNotes')}
@@ -12164,7 +12198,10 @@ function weeklyCard(w, i, total){
   // regardless of approval status or how old the week is.
   // A planned week stays open until its week-end review is written, even
   // after the week is over: that review is exactly what is still owed.
-  const locked = isOwner && w.status !== 'changes_requested' && w.status !== 'planned' && (w.status === 'approved' || weekEnded);
+  // A week-end review is recorded once saved: the scholar does not change it
+  // afterwards. A planned week stays open for its review; a week an earlier
+  // build sent back for changes can still be corrected.
+  const locked = isOwner && w.status !== 'changes_requested' && w.status !== 'planned';
   const canEdit = canManage || (isOwner && !locked);
   const canDelete = isTrueSupervisor();
   const statusMap = {
@@ -12174,6 +12211,9 @@ function weeklyCard(w, i, total){
     not_required: { label:'Recorded', cls:'neutral' },
     planned: { label:'Planned', cls:'neutral' }
   };
+  // To the scholar a saved week-end review is simply recorded; the review
+  // still waits in the supervisor's list, where it says Pending Review.
+  if(isOwner) statusMap.pending = { label:'Recorded', cls:'neutral' };
   const st = statusMap[w.status] || statusMap.pending;
   const ws = w.weekStart ? new Date(w.weekStart+'T00:00:00') : null;
   const planned = w.status === 'planned';
@@ -12240,10 +12280,18 @@ function weeklyCard(w, i, total){
       ${w.supervisorComment ? `
         <div class="comment-box"><span class="lbl">${w.reviewedByName ? `Week-end review by ${escapeHtml(w.reviewedByName)} (${escapeHtml(w.reviewedByRole)}) on ${escapeHtml(w.reviewedAt||'')}` : 'Supervisor feedback'}</span><div class="comment-existing">${nl2br(w.supervisorComment)}</div></div>
       ` : ''}
+      ${w.nextWeekNote ? `<div class="comment-box"><span class="lbl">For next week</span><div class="comment-existing">${nl2br(w.nextWeekNote)}</div></div>` : ''}
+      ${(() => {
+        // The week after a reviewed week carries that review, for planning.
+        const prev = lastReviewBefore_(w.studentId, weekMondayOf_(w.weekStart), 1);
+        return prev ? `<div class="wk-sup compact"><div class="wk-last-h"><b>Supervisor\u2019s review of last week</b><span>${escapeHtml(weekRangeLabel_(prev.weekStart))}</span></div>
+          ${prev.supervisorComment ? `<div class="wk-sup-text">${nl2br(prev.supervisorComment)}</div>` : ''}
+          ${prev.nextWeekNote ? `<div class="wk-sup-next"><b>For next week</b>${nl2br(prev.nextWeekNote)}</div>` : ''}</div>` : '';
+      })()}
       ${reviewHistoryHtml(w)}
       ${editHistoryHtml(w)}
       ${createdByHtml(w)}
-      ${locked ? `<div class="entry-meta" style="margin-top:10px;">${w.status==='approved' ? 'Reviewed entries are locked' : 'This week has ended, so this entry is locked'} — ask your supervisor to request changes if this needs to be corrected.</div>` : ''}
+      ${locked ? `<div class="entry-meta" style="margin-top:10px;">Recorded. A week-end review is not changed once saved.</div>` : ''}
       <div class="entry-actions">
         ${canReview_(w) ? `<button class="small-btn" onclick="openReviewBox('${w.id}')">Review</button>` : (isSupervisorLike() && w.assignedReviewerId ? `<span class="entry-meta">Assigned to ${escapeHtml(w.assignedReviewerName)} for review</span>` : '')}
         ${(isSupervisorLike() && settledForComment_(w.status)) ? `<button class="small-btn" onclick="addAdditionalComment('weekly','${w.id}')">+ Add comment</button>` : ''}
@@ -12481,6 +12529,32 @@ function roomy_(){ const b = document.querySelector('#modalRoot .modal-box'); if
 function planWeekDefault_(){
   return new Date(todayStr() + 'T00:00:00').getDay() === 0 ? weekMondayOf_(todayStr()) : getMondayStr();
 }
+// The latest week before `monday` that the supervisor reviewed with words
+// for the scholar. `within` limits how many weeks back to look (none = any),
+// so a plan made a week or two late still sees the review it has not used.
+function lastReviewBefore_(owner, monday, within){
+  return (state.weekly || []).filter(w => w.studentId === owner && w.weekStart && weekMondayOf_(w.weekStart) < monday
+      && (!within || weekMondayOf_(w.weekStart) >= shiftDate(monday, -7 * within))
+      && ((w.supervisorComment || '').trim() || (w.nextWeekNote || '').trim()))
+    .sort((a, b) => weekMondayOf_(b.weekStart).localeCompare(weekMondayOf_(a.weekStart)))[0] || null;
+}
+function supervisorReviewPanelHtml_(owner, monday){
+  const r = lastReviewBefore_(owner, monday, 4);
+  if(!r) return '';
+  return `<div class="wk-sup">
+    <div class="wk-last-h"><b>Supervisor\u2019s review of ${weekMondayOf_(r.weekStart) === shiftDate(monday, -7) ? 'last week' : 'an earlier week'}</b><span>${escapeHtml(weekRangeLabel_(r.weekStart))}${r.reviewedByName ? ' \u00b7 ' + escapeHtml(r.reviewedByName) : ''}</span></div>
+    ${r.supervisorComment ? `<div class="wk-sup-text">${nl2br(r.supervisorComment)}</div>` : ''}
+    ${r.nextWeekNote ? `<div class="wk-sup-next"><b>For next week</b>${nl2br(r.nextWeekNote)}
+      <button type="button" class="small-btn" data-id="${r.id}" onclick="addReviewToPlan_(this)">Add to my plan</button></div>` : ''}
+  </div>`;
+}
+function addReviewToPlan_(btn){
+  const r = (state.weekly || []).find(w => w.id === btn.dataset.id), ta = document.getElementById('f_planThis');
+  if(!r || !ta) return;
+  const add = weekLines_(r.nextWeekNote).map(l => '\u2022 ' + l).filter(l => !ta.value.includes(l)).join('\n');
+  if(add){ ta.value = ta.value.trim() ? ta.value.replace(/\s+$/, '') + '\n' + add : add; ta.dispatchEvent(new Event('input', { bubbles:true })); }
+  btn.textContent = 'Added to the plan'; btn.disabled = true;
+}
 function lastWeekPanelHtml_(owner, monday){
   const lastMon = shiftDate(monday, -7), last = weekEntryFor_(owner, lastMon);
   const reviewed = last && last.status !== 'planned' && (last.workDone || '').trim();
@@ -12511,6 +12585,7 @@ function openWeekPlanModal(entryId){
     ${entry ? `<div class="wk-fixed">${escapeHtml(weekRangeLabel_(monday))}<span>Week-end review due ${escapeHtml(fmtDate(shiftDate(monday, 5)))}</span></div>
       <input type="hidden" id="f_weekStart" value="${escapeHtml(monday)}">`
       : `${ownerPickerFieldHtml_()}${weekPickerHtml_('f_weekStart', monday, true)}`}
+    ${owner ? supervisorReviewPanelHtml_(owner, monday) : ''}
     ${owner ? lastWeekPanelHtml_(owner, monday) : ''}
     ${(!entry && last && (last.planNext || '').trim()) ? yesNoHtml_('f_weekCarry', 'Start from last week\u2019s \u201cPlan for next week\u201d?', true,
         { yes:'Yes, start from it', no:'No, start blank', hint:'Last week\u2019s plan for next week is in the box below. Edit it as you like, or answer No to start blank.' }) : ''}
@@ -12625,7 +12700,7 @@ function openWeekReviewModal(id){
     ${yesNoHtml_('f_nextAsPlan', 'Open next week with this \u201cPlan for next week\u201d as its plan?', true, { yes:'Yes', no:'No', hint:'Next week starts already planned with these lines, and they can be edited any time before its review.' })}
     ${yesNoHtml_('f_weekToPlanner', 'Add the plan for next week to the planner?', false, { hint:'Each line becomes a task on the Monday of next week.' })}
     ${weeklyLinksHtml_('f_weekly', plans, fabs, myPapers, { proposals: w.linkedProposalIds, fab: w.linkedFabricationIds, papers: w.linkedPaperIds })}
-    <div class="view-sub" style="margin-top:10px;">${state.identity.id === owner && approvalRequired_('weekly') ? 'Saving sends the week for review.' : 'Saving completes the week.'}</div>
+    <div class="view-sub" style="margin-top:10px;">${state.identity.id === owner && approvalRequired_('weekly') ? 'Saving records the week.' : 'Saving records the week.'}</div>
   `, () => submitWeekReview_(id), false, '1040px', 'week-review::' + id, 'Save review');
   roomy_();
   const fill = weeklyFillEffect_(owner);
@@ -12671,7 +12746,7 @@ async function submitWeekReview_(id){
   const nextWk = asNext ? await nextWeekPlanFrom_(w) : null;
   weekFill_ = null; weekTickCarry_ = null;
   closeModal(); renderView();
-  showNextBar_(`Week-end review saved${w.status === 'pending' ? ' and sent for review' : ''}.${nextWk ? ' Next week is planned from it.' : ''}${tasks ? ' ' + plural_(tasks, 'task') + ' added to the planner.' : ''}`,
+  showNextBar_(`Week-end review recorded.${nextWk ? ' Next week is planned from it.' : ''}${tasks ? ' ' + plural_(tasks, 'task') + ' added to the planner.' : ''}`,
     nextWk ? [{ label:'Edit next week\u2019s plan', act:'editWeekPlan', id: nextWk.id }] : []);
 }
 function getMondayStr(){
@@ -12729,11 +12804,13 @@ function openReviewBox(id){
   document.getElementById('commentSlot-'+id).innerHTML = `
     <div class="comment-box">
       <span class="lbl">Your week-end review</span>
-      <div class="entry-meta" style="margin:2px 0 6px;">What went well, what to change, and advice for next week. Needed to request changes.</div>
+      <div class="entry-meta" style="margin:2px 0 6px;">What went well and what to change. The scholar sees it on this week and when planning the next.</div>
       <textarea id="reviewInput-${id}" rows="5">${escapeHtml(w.supervisorComment || '')}</textarea>
+      <span class="lbl" style="margin-top:12px;">For next week (optional)</span>
+      <div class="entry-meta" style="margin:2px 0 6px;">Points to plan for. They open in the scholar\u2019s next plan, with a button to add them to it.</div>
+      <textarea id="reviewNext-${id}" rows="3" placeholder="e.g. Repeat XRD on NMO-02 with a slower scan">${escapeHtml(w.nextWeekNote || '')}</textarea>
       <div class="entry-actions">
-        <button class="small-btn" onclick="guardedClick(this, ()=>reviewWeekly('${id}','approved'))">Mark reviewed</button>
-        <button class="small-btn danger" onclick="guardedClick(this, ()=>reviewWeekly('${id}','changes_requested'))">Request changes</button>
+        <button class="small-btn" onclick="guardedClick(this, ()=>reviewWeekly('${id}','approved'))">Record review</button>
       </div>
     </div>`;
 }
@@ -12745,6 +12822,9 @@ async function reviewWeekly(id, decision){
   const reviewer = reviewerIdentity(w.studentId);
   pushReviewHistory_(w, decision, val);
   w.supervisorComment = val;
+  // Points for next week, shown to the scholar when they plan it.
+  const nextEl = document.getElementById('reviewNext-' + id);
+  if(nextEl){ const nv = nextEl.value.trim(); if(nv) w.nextWeekNote = nv; else delete w.nextWeekNote; }
   w.status = decision;
   w.reviewedByName = reviewer.name;
   w.reviewedByRole = reviewer.roleLabel;
@@ -12781,7 +12861,7 @@ async function submitEditWeekly(id){
   if(!w){ alert('That item no longer exists — it may have been deleted. Refreshing.'); closeModal(); renderView(); return; }
   const isOwner = state.identity.role==='student' && w.studentId===state.identity.id;
   const weekEnded = w.weekStart && shiftDate(w.weekStart, 6) < todayStr();
-  if(isOwner && w.status !== 'changes_requested' && w.status !== 'planned' && (w.status === 'approved' || weekEnded)){
+  if(isOwner && w.status !== 'changes_requested' && w.status !== 'planned'){
     alert('This entry is locked — it was either already reviewed or the week has ended. Ask your supervisor to request changes if it needs correcting.');
     closeModal();
     return;
@@ -13626,6 +13706,28 @@ function linkChipsHtml_(links){
       : `<span class="cv-linkchip plain" title="${escapeHtml(l.url)}">${escapeHtml(l.label)}: ${escapeHtml(String(l.url).slice(0, 40))}</span>`;
   }).join('')}</span>`;
 }
+/* ---------- Working folders ----------
+   One optional box per record for the Drive or OneDrive folder that holds
+   its files. It is written only when something is typed, so records saved
+   without one look exactly as before; clearing it removes it. */
+function folderFieldHtml_(id, value, label, placeholder){
+  return `<label class="field-label" for="${id}">${label || 'Working folder link (optional)'}</label>
+    <input class="text-input" id="${id}" value="${escapeHtml(value || '')}" placeholder="${escapeHtml(placeholder || 'Drive or OneDrive folder that holds this item\u2019s files')}">`;
+}
+function folderOf_(id){
+  const v = ((document.getElementById(id) || {}).value || '').trim();
+  return v ? { folderLink: v } : {};
+}
+function setFolder_(rec, id){
+  const el = document.getElementById(id);
+  if(!el || !rec) return;
+  const v = el.value.trim();
+  if(v) rec.folderLink = v; else delete rec.folderLink;
+}
+function folderChipHtml_(rec){
+  return rec && String(rec.folderLink || '').trim()
+    ? `<div class="entry-meta" style="margin-top:6px;">${linkChipsHtml_([{ label:'Working folder', url: rec.folderLink }])}</div>` : '';
+}
 function batchesOfRun_(s){
   return (s.linkedFabricationIds || []).map(id => (state.fabricationItems || []).find(f => f.id === id)).filter(Boolean);
 }
@@ -14405,7 +14507,8 @@ function openSubmitCharModal_(fabId){
         <input type="date" class="text-input" id="f_scExpected" value="${escapeHtml(b.characterizationDueDate || '')}">
         <div class="view-sub">For every technique without a date of its own. Dates start from the batch's needed-by dates.</div>
       </div></div>
-      ${techDueFieldsHtml_(todo, dues)}`)}
+      ${techDueFieldsHtml_(todo, dues)}
+      ${folderFieldHtml_('f_scData', '', 'Raw data folder (optional)', 'One folder for this batch\u2019s raw results, shared by every run')}`)}
     ${formSecHtml_('link', 'Notes (optional)', '', `
       <textarea class="text-input" id="f_scNotes" rows="2" aria-label="Notes" placeholder="Any special conditions or instructions, for every run"></textarea>`)}
   `, () => submitCharForBatch_(fabId), null, null, 'submit-char::' + fabId);
@@ -14433,7 +14536,7 @@ async function submitCharForBatch_(fabId){
   const notes = document.getElementById('f_scNotes').value.trim();
   const runs = techs.map(technique => ({
     id: uid('smp'), studentId: b.studentId, sampleName, technique, facility, submittedDate,
-    expectedDate: own[technique] || common || '', resultsReceivedDate:'', notes, dataLink:'',
+    expectedDate: own[technique] || common || '', resultsReceivedDate:'', notes, dataLink: (document.getElementById('f_scData') || {}).value ? document.getElementById('f_scData').value.trim() : '',
     linkedFabricationIds: [b.id], approvalStatus: newItemStatus_('sample'), supervisorNote:'', createdFrom: 'fabrication:' + b.id
   }));
   state.samples.push(...runs);
@@ -14807,7 +14910,8 @@ function openSampleModal(prefill){
       <div><label class="field-label" for="f_expectedDate">Results expected by (optional)</label>
         <input type="date" class="text-input" id="f_expectedDate">
       </div>
-    </div>`)}
+    </div>
+    ${folderFieldHtml_('f_sampleData', '', 'Raw data folder (optional)', 'Drive or OneDrive folder where the raw results will go')}`)}
     ${formSecHtml_('link', 'Notes (optional)', '', `
     <textarea class="text-input" id="f_sampleNotes" rows="3" aria-label="Notes" placeholder="Any special conditions or instructions"></textarea>`)}
   `, submitSample);
@@ -14845,7 +14949,7 @@ async function submitSample(){
   if(!studentId){ alert('Add a research scholar first.'); return; }
   const fabSelect = document.getElementById('f_sampleFab');
   const newSample = {
-    id: uid('smp'), studentId, sampleName, technique, facility, submittedDate, expectedDate, resultsReceivedDate:'', notes, dataLink:'',
+    id: uid('smp'), studentId, sampleName, technique, facility, submittedDate, expectedDate, resultsReceivedDate:'', notes, dataLink: ((document.getElementById('f_sampleData') || {}).value || '').trim(),
     linkedFabricationIds: fabSelect ? Array.from(fabSelect.selectedOptions).map(el=>el.value) : [],
     approvalStatus: newItemStatus_('sample'), supervisorNote:''
   };
@@ -15903,6 +16007,7 @@ function conferenceCard(c, i, total){
         <div>
           <div class="entry-idx">C${String(total-i).padStart(2,'0')} · ${escapeHtml(studentName(c.studentId))}</div>
           <div class="entry-title">${escapeHtml(c.eventName)}</div>
+          ${folderChipHtml_(c)}
           <div class="entry-meta">${escapeHtml(c.eventType)} · ${escapeHtml(c.role)}${c.location ? ' · '+escapeHtml(c.location) : ''}</div>
         </div>
         <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
@@ -15983,6 +16088,7 @@ function conferenceFormFields(c){
     </div>
     <label class="field-label">Link (optional)</label>
     <input class="text-input" id="f_confLink" value="${escapeHtml(c.link||'')}" placeholder="Conference site, proceedings, or certificate link">
+    ${folderFieldHtml_('f_confFolder', c.folderLink, null, 'Folder for the abstract, poster, slides and certificate')}
     <label class="field-label">Notes (optional)</label>
     <textarea class="text-input" id="f_confNotes" rows="3">${escapeHtml(c.notes||'')}</textarea>
   `;
@@ -16012,6 +16118,7 @@ async function submitConference(){
     accommodationCharges: document.getElementById('f_confAccommodation').value.trim(),
     link: document.getElementById('f_confLink').value.trim(),
     notes: document.getElementById('f_confNotes').value.trim(),
+    ...folderOf_('f_confFolder'),
     approvalStatus: newItemStatus_('conference'), supervisorNote:''
   }));
   made.forEach(c => state.conferences.push(c));
@@ -16049,6 +16156,7 @@ async function submitEditConference(id){
   c.accommodationCharges = document.getElementById('f_confAccommodation').value.trim();
   c.link = document.getElementById('f_confLink').value.trim();
   c.notes = document.getElementById('f_confNotes').value.trim();
+  setFolder_(c, 'f_confFolder');
   if(state.identity.id === c.studentId){
     c.approvalStatus = newItemStatus_('conference');
     await saveCollection('conferences', state.conferences);
