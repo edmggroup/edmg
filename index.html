@@ -9,7 +9,7 @@
      decide whether to offer "Update now". Bump it on every deployment; if it's
      ever left unchanged, no banner appears and the app simply updates silently
      on the next open, exactly as it did before this existed. -->
-<meta name="app-build" content="2026-12-21-3">
+<meta name="app-build" content="2026-12-26-1">
 <!-- The version people see. This and app-build above are the only two
      places either value is written; everything on screen reads them. -->
 <meta name="app-version" content="1.12">
@@ -1414,6 +1414,45 @@
   .wk-sup-next{ margin-top:10px; font-size:14px; line-height:1.55; color:var(--ink); }
   .wk-sup-next b{ display:block; font-size:12.5px; font-weight:650; color:var(--navy); margin-bottom:2px; }
   .wk-sup-next .small-btn{ margin-top:8px; }
+  .ac-bar{ display:flex; align-items:center; justify-content:space-between; gap:10px 16px; flex-wrap:wrap; margin:0 0 14px; }
+  .ac-tabs{ display:flex; gap:6px; flex-wrap:wrap; }
+  .ac-tab{ appearance:none; border:1px solid var(--border); background:var(--surface); color:var(--ink-soft); border-radius:999px; padding:7px 16px; font:inherit; font-size:13.5px; font-weight:600; cursor:pointer; font-variant-numeric:tabular-nums; }
+  .ac-tab.on{ background:var(--navy); border-color:var(--navy); color:#fff; }
+  .ac-tab:focus-visible{ outline:2px solid var(--navy); outline-offset:2px; }
+  .ac-start{ font-size:13px; color:var(--ink-soft); display:flex; align-items:center; gap:8px; }
+  .ac-sum{ display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:10px; margin:0 0 16px; }
+  .ac-sum > div{ border:1px solid var(--border); border-radius:10px; padding:12px 14px; background:var(--surface); display:flex; flex-direction:column; gap:2px; }
+  .ac-sum .wide{ grid-column:span 2; }
+  .ac-sum b{ font-size:22px; font-weight:700; color:var(--navy); line-height:1.15; }
+  .ac-sum b.sm{ font-size:16px; color:var(--ink); }
+  .ac-sum span{ font-size:12.5px; color:var(--ink-soft); }
+  .ac-list{ border:1px solid var(--border); border-radius:10px; background:var(--surface); overflow:hidden; }
+  .ac-row{ display:grid; grid-template-columns:minmax(190px, 260px) 1fr auto auto; align-items:center; gap:6px 14px; padding:11px 16px; border-top:1px solid var(--border); font-size:14px; }
+  .ac-row:first-child{ border-top:0; }
+  .ac-row.past{ color:var(--ink-faint); }
+  .ac-row.past .ac-name{ color:var(--ink-soft); }
+  .ac-when{ font-size:13px; color:var(--ink-soft); font-variant-numeric:tabular-nums; }
+  .ac-name{ font-weight:600; color:var(--ink); min-width:0; }
+  .ac-kind{ font-size:11.5px; font-weight:650; padding:3px 9px; border-radius:999px; white-space:nowrap; }
+  .ac-kind.hol{ background:var(--success-wash); color:var(--success); }
+  .ac-kind.acad{ background:var(--navy-wash); color:var(--navy); }
+  .ac-acts{ display:flex; gap:6px; }
+  .ac-ehead, .ac-erow{ display:grid; grid-template-columns:160px 160px 1fr 150px 32px; gap:8px; align-items:center; }
+  .ac-ehead{ font-size:12.5px; font-weight:600; color:var(--ink-soft); margin-bottom:6px; }
+  .ac-erow{ margin-bottom:8px; }
+  .ac-erow .text-input{ margin:0; }
+  .ac-prev{ display:flex; flex-direction:column; border:1px solid var(--border); border-radius:10px; overflow:hidden; margin-top:6px; }
+  .ac-prow{ display:grid; grid-template-columns:22px minmax(150px, 230px) 1fr auto; gap:4px 12px; align-items:center; padding:9px 12px; border-top:1px solid var(--border); font-size:13.5px; }
+  .ac-prow:first-child{ border-top:0; }
+  .ac-prow .ac-pnote{ grid-column:2 / -1; font-size:12px; color:var(--ink-faint); }
+  .ac-prow.bad{ background:var(--danger-wash); }
+  .ac-prow.bad .ac-pnote{ color:var(--danger); font-weight:600; }
+  .ac-prow.dup .ac-pnote{ color:var(--warning); font-weight:600; }
+  .ac-prow .ac-dot{ width:9px; height:9px; border-radius:50%; background:var(--success); justify-self:center; }
+  .ac-prow.bad .ac-dot{ background:var(--danger); } .ac-prow.dup .ac-dot{ background:var(--warning); }
+  .ac-pn{ font-weight:600; min-width:0; }
+  .wf-dtile.off{ opacity:.75; }
+  .wf-dtile.off i{ background:var(--ink-faint); }
   .made-from{ font-size:12px; color:var(--ink-soft); margin-top:4px; }
   .made-from a{ color:var(--navy); cursor:pointer; text-decoration:underline; text-underline-offset:2px; }
   .next-bar{ position:fixed; left:50%; bottom:20px; transform:translateX(-50%); z-index:140; display:flex; align-items:center; gap:10px; flex-wrap:wrap;
@@ -1520,6 +1559,14 @@
     .modal-foot{ bottom:-16px; }
     .modal-box.wide .modal-body{ padding:16px 18px 0; }
     .row-line{ grid-template-columns:1fr 32px; }
+    .ac-row{ grid-template-columns:1fr auto; }
+    .ac-row .ac-when{ grid-column:1 / -1; }
+    .ac-sum .wide{ grid-column:auto; }
+    .ac-ehead{ display:none; }
+    .ac-erow{ grid-template-columns:1fr 1fr; padding:10px; border:1px solid var(--border); border-radius:8px; }
+    .ac-erow .acE-name{ grid-column:1 / -1; }
+    .ac-prow{ grid-template-columns:22px 1fr auto; }
+    .ac-prow .ac-pn{ grid-column:2 / -1; }
     .modal-box.roomy .modal-body{ padding:16px 18px 0; }
     .row-line .rl-code{ grid-column:1 / -1; }
     .next-bar{ bottom:12px; }
@@ -1590,6 +1637,8 @@
 /* ============================ STATE ============================ */
 const state = {
   identity: null,        // {role:'supervisor'|'cosupervisor'|'student', id, name}
+  academicSettings: null, // { startMonth } — the month the academic year starts (June when unset)
+  acYear: null,          // the academic year shown on the Academic Calendar page
   students: [],
   weekly: [],
   samples: [],
@@ -1728,7 +1777,7 @@ const COURSE_TYPES = ['Course','Certification','Workshop','Training Program','MO
 const COURSE_STATUSES = { not_started:{label:'Not Started', cls:'neutral'}, in_progress:{label:'In Progress', cls:'warn'}, completed:{label:'Completed', cls:'good'} };
 const FABRICATION_STAGES = { prep:{label:'Sample Preparation', cls:'neutral'}, fabrication:{label:'Device Fabrication', cls:'warn'}, testing:{label:'Testing', cls:'warn'}, completed:{label:'Completed', cls:'good'}, on_hold:{label:'On Hold', cls:'bad'} };
 const HOLIDAY_TYPE = 'Holiday / vacation';
-const EVENT_TYPES = ['Event', 'Proposal Submission', 'Task Assignment', HOLIDAY_TYPE, 'Other'];
+const EVENT_TYPES = ['Event', 'Proposal Submission', 'Task Assignment', HOLIDAY_TYPE, 'Academic date', 'Other'];
 /* ---------- Days off ----------
    A day is off for a scholar when a holiday or vacation covers it (an event
    of the holiday type for the whole group or for them, one day or a range)
@@ -1753,6 +1802,324 @@ function weekAllOff_(sid, monday){
   for(let i = 0; i < 6; i++) if(!offDayFor_(sid, shiftDate(monday, i))) return false;
   return true;
 }
+/* ======================= ACADEMIC CALENDAR =======================
+   The group's year: holidays (one day or a vacation of several) and other
+   academic dates (semester start, exams, results). They are kept as group
+   events of two types, so everything that already reads events — the
+   Calendar, the Dashboard, and the days-off rule behind the diary and
+   weekly reminders — sees them at once. Only holidays are days off;
+   academic dates are shown, not silencing. Personal leave stays with each
+   person in Leave / OD. Staff fill the year by typing dates in or by
+   uploading an Excel or CSV sheet, always through a preview first. */
+const ACADEMIC_TYPE = 'Academic date';
+function academicStartMonth_(){
+  const m = state.academicSettings && Number(state.academicSettings.startMonth);
+  return m >= 1 && m <= 12 ? m : 6;
+}
+function academicYearOf_(d){
+  const y = Number(String(d).slice(0, 4)), m = Number(String(d).slice(5, 7));
+  return m >= academicStartMonth_() ? y : y - 1;
+}
+function academicYearLabel_(y){ return `${y}\u2013${String(y + 1).slice(2)}`; }
+function academicYearRange_(y){
+  const sm = String(academicStartMonth_()).padStart(2, '0');
+  return { from: `${y}-${sm}-01`, to: shiftDate(`${y + 1}-${sm}-01`, -1) };
+}
+function calendarEntries_(){
+  return (state.events || []).filter(e => (e.type === HOLIDAY_TYPE || e.type === ACADEMIC_TYPE) && !e.assignedStudentId && e.date);
+}
+function calendarDays_(e){ const r = holidayRange_(e); return (daysBetween_(r.from, r.to) || 0) + 1; }
+const MONTHS_ = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function viewHolidays(){
+  const staff = isSupervisorLike();
+  const all = calendarEntries_();
+  const cur = academicYearOf_(todayStr());
+  const years = [...new Set([cur, cur + 1, ...all.map(e => academicYearOf_(e.date))])].sort((a, b) => a - b);
+  const y = years.includes(state.acYear) ? state.acYear : cur;
+  const r = academicYearRange_(y);
+  const rows = all.filter(e => e.date >= r.from && e.date <= r.to).sort((a, b) => a.date.localeCompare(b.date) || (a.title || '').localeCompare(b.title || ''));
+  const hol = rows.filter(e => e.type === HOLIDAY_TYPE), acad = rows.filter(e => e.type === ACADEMIC_TYPE);
+  const days = hol.reduce((n, e) => n + calendarDays_(e), 0);
+  const today = todayStr();
+  const next = hol.find(e => holidayRange_(e).to >= today);
+  return `
+    <div class="view-header">
+      <div>
+        <div class="view-title">Academic Calendar</div>
+        <div class="view-sub">The group\u2019s holidays and key dates for each academic year. On a holiday nobody is asked for a work diary entry, and a week of holidays asks for no weekly plan. Personal leave goes in Leave / OD.</div>
+      </div>
+      ${staff ? `<div class="wk-btns">
+        <button class="small-btn" onclick="downloadAcademicTemplate_()">Download template</button>
+        <button class="small-btn" onclick="openAcademicUploadModal_()">Upload Excel / CSV</button>
+        <button class="action-btn" onclick="openAcademicEntryModal_()">+ Add dates</button></div>` : ''}
+    </div>
+    <div class="ac-bar">
+      <div class="ac-tabs" role="tablist" aria-label="Academic year">${years.map(v => `<button type="button" role="tab" class="ac-tab${v === y ? ' on' : ''}" aria-selected="${v === y}" data-y="${v}" onclick="setAcYear_(this)">${academicYearLabel_(v)}</button>`).join('')}</div>
+      ${staff ? `<label class="ac-start">Year starts in
+        <select class="small-btn" onchange="setAcademicStart_(this.value)">${MONTHS_.map((m, i) => `<option value="${i + 1}" ${i + 1 === academicStartMonth_() ? 'selected' : ''}>${m}</option>`).join('')}</select></label>`
+        : `<span class="ac-start">${MONTHS_[academicStartMonth_() - 1]} to ${MONTHS_[(academicStartMonth_() + 10) % 12]}</span>`}
+    </div>
+    <div class="ac-sum">
+      <div><b>${hol.length}</b><span>${hol.length === 1 ? 'holiday' : 'holidays'}${days !== hol.length ? ` \u00b7 ${days} days off` : ''}</span></div>
+      <div><b>${acad.length}</b><span>academic ${acad.length === 1 ? 'date' : 'dates'}</span></div>
+      <div class="wide"><b class="sm">${next ? escapeHtml(next.title || 'Holiday') : '\u2014'}</b><span>${next ? 'Next holiday \u00b7 ' + escapeHtml(acDateText_(next)) : 'No holiday ahead this year'}</span></div>
+    </div>
+    ${rows.length ? `<div class="ac-list">${rows.map(e => acRowHtml_(e, staff, today)).join('')}</div>`
+      : emptyState(`Nothing for ${academicYearLabel_(y)} yet`, staff ? 'Add the year\u2019s holidays and key dates by typing them in, or upload them from Excel.' : 'Your supervisor adds the year\u2019s holidays and key dates here.')}
+  `;
+}
+function acDateText_(e){
+  const r = holidayRange_(e), d = new Date(r.from + 'T00:00:00');
+  const wd = d.toLocaleDateString('en-GB', { weekday:'short' });
+  return r.to > r.from ? `${fmtDate(r.from)} to ${fmtDate(r.to)} \u00b7 ${calendarDays_(e)} days` : `${fmtDate(r.from)} \u00b7 ${wd}`;
+}
+function acRowHtml_(e, staff, today){
+  const holiday = e.type === HOLIDAY_TYPE, past = holidayRange_(e).to < today;
+  return `<div class="ac-row${past ? ' past' : ''}" id="item-event-${e.id}">
+    <div class="ac-when">${escapeHtml(acDateText_(e))}</div>
+    <div class="ac-name">${escapeHtml(e.title || '')}</div>
+    <span class="ac-kind ${holiday ? 'hol' : 'acad'}">${holiday ? 'Holiday' : 'Academic date'}</span>
+    ${staff ? `<span class="ac-acts"><button class="small-btn" onclick="openEditEventModal('${e.id}')">Edit</button><button class="small-btn danger" onclick="deleteEvent('${e.id}')">Delete</button></span>` : ''}
+  </div>`;
+}
+function setAcYear_(btn){ state.acYear = Number(btn.dataset.y); renderView(); }
+async function setAcademicStart_(v){
+  if(!isSupervisorLike()) return;
+  state.academicSettings = Object.assign({}, state.academicSettings || {}, { startMonth: Number(v) });
+  await saveCollection('academic-calendar-settings', state.academicSettings);
+  state.acYear = academicYearOf_(todayStr());
+  renderView();
+}
+
+// ---- reading dates as people write them (day before month, as in India) ----
+const MON3_ = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+function ymd_(y, m, d){
+  if(y < 100) y += 2000;
+  const t = new Date(Date.UTC(y, m - 1, d));
+  if(t.getUTCFullYear() !== y || t.getUTCMonth() !== m - 1 || t.getUTCDate() !== d) return '';
+  return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+function parseAnyDate_(v){
+  if(v === null || v === undefined || v === '') return '';
+  if(v instanceof Date && !isNaN(v)){
+    // A sheet's date may arrive at local or at UTC midnight; noon settles it.
+    const t = new Date(v.getTime() + 12 * 3600e3);
+    return ymd_(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate());
+  }
+  if(typeof v === 'number' && v > 20000 && v < 80000){
+    const t = new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 86400e3);     // an Excel day number
+    return ymd_(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate());
+  }
+  const s = String(v).trim().replace(/\s+/g, ' ');
+  let m;
+  if((m = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/.exec(s))) return ymd_(+m[1], +m[2], +m[3]);
+  if((m = /^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2}|\d{4})$/.exec(s))) return ymd_(+m[3], +m[2], +m[1]);
+  if((m = /^(\d{1,2})(?:st|nd|rd|th)?[\s\-/]+([A-Za-z]{3,})\.?[\s\-/,]+(\d{2}|\d{4})$/.exec(s))){
+    const mi = MON3_.indexOf(m[2].slice(0, 3).toLowerCase());
+    return mi < 0 ? '' : ymd_(+m[3], mi + 1, +m[1]);
+  }
+  if((m = /^([A-Za-z]{3,})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})$/.exec(s))){
+    const mi = MON3_.indexOf(m[1].slice(0, 3).toLowerCase());
+    return mi < 0 ? '' : ymd_(+m[3], mi + 1, +m[2]);
+  }
+  return '';
+}
+function acKindOf_(v){
+  const s = String(v || '').trim().toLowerCase();
+  if(!s) return { kind: HOLIDAY_TYPE, known: true };
+  if(/holiday|vacation|break|leave|\boff\b|closed/.test(s)) return { kind: HOLIDAY_TYPE, known: true };
+  if(/academic|exam|semester|term|result|event|working|class|reopen|registration|orientation|date/.test(s)) return { kind: ACADEMIC_TYPE, known: true };
+  return { kind: HOLIDAY_TYPE, known: false };
+}
+// Raw rows [{date, to, name, type}] → checked rows, each with what is wrong
+// or worth knowing. Bad rows can never be added; ones already in the
+// calendar (or twice in the sheet) start unticked.
+function acCheckRows_(raw){
+  const have = calendarEntries_();
+  const seen = new Set();
+  return raw.map((r, i) => {
+    const date = parseAnyDate_(r.date), to = r.to === '' || r.to == null ? '' : parseAnyDate_(r.to);
+    const name = String(r.name == null ? '' : r.name).trim();
+    const k = acKindOf_(r.type);
+    const row = { i, date, toDate: to && date && to > date ? to : '', name, kind: k.kind, notes: [], status: 'ok', rawDate: String(r.date == null ? '' : (r.date instanceof Date ? r.date.toDateString() : r.date)) };
+    if(!date){ row.status = 'bad'; row.notes.push(r.date === '' || r.date == null ? 'No date' : 'Can\u2019t read the date'); }
+    if(!name){ row.status = 'bad'; row.notes.push('No name'); }
+    if(r.to !== '' && r.to != null && !to){ row.status = 'bad'; row.notes.push('Can\u2019t read the last day'); }
+    if(to && date && to < date){ row.status = 'bad'; row.notes.push('Last day is before the first'); }
+    if(row.status === 'ok'){
+      const key = row.kind + '|' + row.date + '|' + (row.kind === HOLIDAY_TYPE ? '' : row.name.toLowerCase());
+      const dup = have.some(e => e.type === row.kind && e.date === row.date && (row.kind === HOLIDAY_TYPE || (e.title || '').trim().toLowerCase() === row.name.toLowerCase()));
+      if(dup){ row.status = 'dup'; row.notes.push('Already in the calendar'); }
+      else if(seen.has(key)){ row.status = 'dup'; row.notes.push('Twice in this list'); }
+      seen.add(key);
+      if(new Date(row.date + 'T00:00:00').getDay() === 0 && !row.toDate) row.notes.push('A Sunday');
+      if(!k.known) row.notes.push('Type not recognised; taken as a holiday');
+      row.notes.push(academicYearLabel_(academicYearOf_(row.date)));
+    }
+    row.include = row.status === 'ok';
+    return row;
+  });
+}
+let acPending_ = [];
+function acPreviewHtml_(rows, tickable){
+  if(!rows.length) return '';
+  return `<div class="ac-prev">${rows.map(r => `<label class="ac-prow ${r.status}">
+      ${tickable ? `<input type="checkbox" class="acInc" data-i="${r.i}" ${r.include ? 'checked' : ''} ${r.status === 'bad' ? 'disabled' : ''} onchange="acToggle_(this)">` : `<span class="ac-dot" aria-hidden="true"></span>`}
+      <span class="ac-pd">${r.date ? escapeHtml(fmtDate(r.date) + (r.toDate ? ' to ' + fmtDate(r.toDate) : '')) : escapeHtml(r.rawDate || '\u2014')}</span>
+      <span class="ac-pn">${escapeHtml(r.name || '\u2014')}</span>
+      <span class="ac-kind ${r.kind === HOLIDAY_TYPE ? 'hol' : 'acad'}">${r.kind === HOLIDAY_TYPE ? 'Holiday' : 'Academic date'}</span>
+      <span class="ac-pnote">${escapeHtml(r.notes.join(' \u00b7 '))}</span></label>`).join('')}</div>`;
+}
+function acToggle_(box){ const r = acPending_.find(x => x.i === Number(box.dataset.i)); if(r) r.include = box.checked; acEffect_(); }
+function acEffect_(){
+  const add = acPending_.filter(r => r.include && r.status !== 'bad');
+  const nh = add.filter(r => r.kind === HOLIDAY_TYPE).length, na = add.length - nh;
+  const bad = acPending_.filter(r => r.status === 'bad').length, dup = acPending_.filter(r => r.status === 'dup' && !r.include).length;
+  const what = [nh ? plural_(nh, 'holiday') : '', na ? plural_(na, 'academic date') : ''].filter(Boolean).join(' and ');
+  setFormEffect_(acPending_.length ? `${what ? 'Adds ' + what + '.' : 'Nothing to add yet.'}${dup ? ' ' + plural_(dup, 'row') + ' already in the calendar left out.' : ''}${bad ? ' ' + plural_(bad, 'row') + ' can\u2019t be added; fix them in the sheet.' : ''}` : '',
+    add.length ? 'Add ' + plural_(add.length, 'date') : 'Add dates');
+}
+async function commitAcademic_(){
+  const add = acPending_.filter(r => r.include && r.status !== 'bad');
+  if(!add.length){ alert('There is nothing to add. Tick at least one row, or fix the rows marked in red.'); return; }
+  add.forEach(r => state.events.push({ id: uid('ev'), type: r.kind, title: r.name, date: r.date, ...(r.toDate ? { toDate: r.toDate } : {}),
+    assignedStudentId: null, link:'', description:'', status:'planned', addedVia:'academic-calendar' }));
+  await saveCollection('events', state.events);
+  const nh = add.filter(r => r.kind === HOLIDAY_TYPE).length;
+  acPending_ = [];
+  closeModal();
+  state.acYear = academicYearOf_(add[0].date);
+  goView('holidays');
+  showNextBar_(`Added ${[nh ? plural_(nh, 'holiday') : '', add.length - nh ? plural_(add.length - nh, 'academic date') : ''].filter(Boolean).join(' and ')} to the academic calendar.`, []);
+}
+
+// ---- typing dates in ----
+function acEntryRowHtml_(){
+  return `<div class="ac-erow">
+    <input type="date" class="text-input acE-date" aria-label="Date">
+    <input type="date" class="text-input acE-to" aria-label="Last day (optional)">
+    <input class="text-input acE-name" aria-label="Name" placeholder="e.g. Republic Day">
+    <select class="text-input acE-kind" aria-label="Type"><option>Holiday</option><option>Academic date</option></select>
+    <button type="button" class="row-x" aria-label="Remove this row" onclick="this.closest('.ac-erow').remove(); acEntryEffect_();">\u00d7</button>
+  </div>`;
+}
+function openAcademicEntryModal_(){
+  if(!isSupervisorLike()) return;
+  acPending_ = [];
+  showModal('Add to the academic calendar', `
+    <div class="view-sub" style="margin-bottom:10px;">One row per date. Give a last day only when it runs for several days, such as a vacation or an exam week. Holidays are days off. Academic dates (semester start, exams, results) show on everyone\u2019s calendar but are not days off.</div>
+    <div class="ac-ehead"><span>Date</span><span>Last day (optional)</span><span>Name</span><span>Type</span><span></span></div>
+    <div id="acRows">${acEntryRowHtml_()}${acEntryRowHtml_()}${acEntryRowHtml_()}</div>
+    <button type="button" class="small-btn row-add" onclick="acAddRow_()">+ Add a row</button>
+    <div class="wk-last-h" style="margin-top:18px;"><b>Check before adding</b></div>
+    <div id="acPreview"><div class="wf-hint">The rows appear here as you fill them in.</div></div>
+  `, commitAcademic_, false, '1040px', null, 'Add dates');
+  roomy_();
+  formEffect_ = acEntryEffect_;
+}
+function acAddRow_(){ document.getElementById('acRows').insertAdjacentHTML('beforeend', acEntryRowHtml_()); const r = [...document.querySelectorAll('.ac-erow')].pop(); r.querySelector('input').focus(); }
+function acEntryEffect_(){
+  const raw = [...document.querySelectorAll('.ac-erow')].map(r => ({ date: r.querySelector('.acE-date').value, to: r.querySelector('.acE-to').value, name: r.querySelector('.acE-name').value, type: r.querySelector('.acE-kind').value }))
+    .filter(r => r.date || r.name || r.to);
+  acPending_ = acCheckRows_(raw);
+  const box = document.getElementById('acPreview');
+  if(box) box.innerHTML = acPending_.length ? acPreviewHtml_(acPending_, false) : '<div class="wf-hint">The rows appear here as you fill them in.</div>';
+  acEffect_();
+}
+
+// ---- uploading a sheet ----
+function openAcademicUploadModal_(){
+  if(!isSupervisorLike()) return;
+  acPending_ = [];
+  showModal('Upload the academic calendar', `
+    <div class="view-sub" style="margin-bottom:12px;">An Excel (.xlsx, .xls) or CSV file with the columns <b>Date</b>, <b>Last day</b> (optional), <b>Name</b> and <b>Type</b> (Holiday or Academic date; empty means Holiday). Dates like 26/01/2027, 26-Jan-2027 or 2027-01-26 all work. <a href="#" onclick="event.preventDefault(); downloadAcademicTemplate_();">Download the template</a>.</div>
+    <input type="file" class="text-input" id="f_acFile" accept=".xlsx,.xls,.csv" onchange="acReadFile_(this)">
+    <div id="acFileNote" class="wf-hint" style="margin-top:8px;"></div>
+    <div id="acPreview"></div>
+  `, commitAcademic_, false, '1040px', null, 'Add dates');
+  roomy_();
+}
+async function acReadFile_(input){
+  const f = input.files && input.files[0];
+  const note = document.getElementById('acFileNote');
+  if(!f) return;
+  let aoa = [];
+  try{
+    if(typeof XLSX !== 'undefined'){
+      const wb = XLSX.read(await f.arrayBuffer(), { type:'array', cellDates:true });
+      aoa = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header:1, raw:true, defval:'' });
+    } else if(/\.csv$/i.test(f.name)){
+      aoa = parseCsv_(await f.text());
+    } else {
+      note.textContent = 'Reading Excel needs an internet connection right now. Save the sheet as CSV and upload that, or try again when online.';
+      return;
+    }
+  }catch(e){ note.textContent = 'That file could not be read. Check it is an Excel or CSV file.'; return; }
+  const raw = acRowsFromSheet_(aoa);
+  acPending_ = acCheckRows_(raw);
+  note.textContent = acPending_.length ? `${f.name}: ${plural_(acPending_.length, 'row')} read. Untick any you don\u2019t want.` : `${f.name}: no rows with a date or a name were found.`;
+  document.getElementById('acPreview').innerHTML = acPreviewHtml_(acPending_, true);
+  acEffect_();
+}
+// Finds the columns by their headings; without headings, takes the order
+// Date, Name, Last day, Type.
+function acRowsFromSheet_(aoa){
+  const rows = (aoa || []).filter(r => Array.isArray(r) && r.some(c => String(c).trim() !== ''));
+  if(!rows.length) return [];
+  // A heading row holds words only: a row with a date in it is data, even
+  // when it says "Holiday".
+  const isHead = r => r.every(c => typeof c === 'string' && !parseAnyDate_(c))
+    && r.some(c => /date|day|from/i.test(c)) && r.some(c => /name|holiday|occasion|title|event|description|festival/i.test(c));
+  const hi = rows.findIndex(isHead);
+  let col = { date:0, name:1, to:2, type:3 }, body = rows;
+  if(hi >= 0 && hi < 5){
+    const h = rows[hi].map(c => String(c).trim().toLowerCase());
+    const find = re => h.findIndex(c => re.test(c));
+    col = { type: find(/type|kind|category/), to: find(/last|^to\b|end|till|until/) };
+    col.date = h.findIndex((c, i) => i !== col.to && i !== col.type && /date|from|start|first|^day/.test(c));
+    col.name = h.findIndex((c, i) => i !== col.to && i !== col.type && i !== col.date && /name|holiday|occasion|title|event|description|festival/.test(c));
+    body = rows.slice(hi + 1);
+  }
+  const cell = (r, i) => i >= 0 && i < r.length ? r[i] : '';
+  return body.map(r => ({ date: cell(r, col.date), to: cell(r, col.to), name: cell(r, col.name), type: cell(r, col.type) }))
+    .filter(r => String(r.date).trim() !== '' || String(r.name).trim() !== '');
+}
+function parseCsv_(text){
+  const out = []; let row = [], cell = '', q = false;
+  const s = String(text || '').replace(/^\ufeff/, '');
+  for(let i = 0; i < s.length; i++){
+    const ch = s[i];
+    if(q){ if(ch === '"'){ if(s[i + 1] === '"'){ cell += '"'; i++; } else q = false; } else cell += ch; continue; }
+    if(ch === '"') q = true;
+    else if(ch === ','){ row.push(cell); cell = ''; }
+    else if(ch === '\n' || ch === '\r'){ if(ch === '\r' && s[i + 1] === '\n') i++; row.push(cell); out.push(row); row = []; cell = ''; }
+    else cell += ch;
+  }
+  if(cell !== '' || row.length){ row.push(cell); out.push(row); }
+  return out;
+}
+function downloadAcademicTemplate_(){
+  const y = academicYearOf_(todayStr());
+  const rows = [['Date', 'Last day', 'Name', 'Type'],
+    [`26/01/${y + 1}`, '', 'Republic Day', 'Holiday'],
+    [`23/12/${y}`, `01/01/${y + 1}`, 'Winter vacation', 'Holiday'],
+    [`01/${String(academicStartMonth_()).padStart(2, '0')}/${y}`, '', 'Semester begins', 'Academic date']];
+  if(typeof XLSX !== 'undefined'){
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols'] = [{ wch:14 }, { wch:14 }, { wch:30 }, { wch:16 }];
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Academic calendar');
+    XLSX.writeFile(wb, 'academic-calendar-template.xlsx');
+    return;
+  }
+  const csv = rows.map(r => r.map(c => /[",\n]/.test(c) ? '"' + String(c).replace(/"/g, '""') + '"' : c).join(',')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + csv], { type:'text/csv' }));
+  a.download = 'academic-calendar-template.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+}
+
 const EVENT_STATUSES = { planned:{label:'Planned', cls:'neutral'}, in_progress:{label:'In Progress', cls:'warn'}, completed:{label:'Completed', cls:'good'} };
 
 /* Every technique a battery, supercapacitor or ion-capacitor material is
@@ -2117,7 +2484,7 @@ const PREVIEW_DATA_FIELDS = ['students','weekly','samples','papers','instruction
   'financialApps','courses','fabricationItems','events','resultsAnalysis','deletionLog',
   'newsUpdates','patents','plagiarismReports','awards','collaborators','leaveRecords',
   'activityLogExclusions','consumables','workDiary','reminders','discussions','congratulations',
-  'emailTemplates','reminderSettings','approvalSettings','sectionFolders','emailTriggers','supervisorPinHash','supervisorEmail',
+  'emailTemplates','reminderSettings','approvalSettings','academicSettings','sectionFolders','emailTriggers','supervisorPinHash','supervisorEmail',
   'supervisorName','supervisorNotifyPrefs'];
 
 function inPreview_(){ return !!(state && state.previewAs); }
@@ -2214,7 +2581,7 @@ function previewBlockedNotice_(){
 
 /* ============================ INIT ============================ */
 // Every collection key the app needs at startup, fetched in one batched request.
-const ALL_DATA_KEYS = ['students','weekly-reports','samples','papers','instructions','meetings','co-supervisors','proposals','conferences','planner-tasks','thesis-plans','rac-reviews','financial-applications','courses','fabrication-items','events','results-analysis','deletion-log','news-updates','patents','plagiarism-reports','awards','collaborators','leave-records','activity-log-exclusions','consumables','work-diary','reminders','discussions','congratulations','email-templates','reminder-settings','approval-settings','section-folders','email-triggers','supervisor-pin'];
+const ALL_DATA_KEYS = ['students','weekly-reports','samples','papers','instructions','meetings','co-supervisors','proposals','conferences','planner-tasks','thesis-plans','rac-reviews','financial-applications','courses','fabrication-items','events','results-analysis','deletion-log','news-updates','patents','plagiarism-reports','awards','collaborators','leave-records','activity-log-exclusions','consumables','work-diary','reminders','discussions','congratulations','email-templates','reminder-settings','approval-settings','academic-calendar-settings','section-folders','email-triggers','supervisor-pin'];
 
 async function init(){
   paintVersion_();
@@ -2295,6 +2662,7 @@ function applyDataValues(values){
   catch(e){ state.reminderSettings = null; }
   // Which sections wait for the supervisor's review. null means nothing has
   // been saved yet, and approvalRequired_() supplies the default.
+  try { state.academicSettings = values['academic-calendar-settings'] ? JSON.parse(values['academic-calendar-settings']) : null; } catch(e){ state.academicSettings = null; }
   try { state.approvalSettings = values['approval-settings'] ? JSON.parse(values['approval-settings']) : null; }
   catch(e){ state.approvalSettings = null; }
   // Where each section's files live. A section with no address saved shows no
@@ -3417,6 +3785,7 @@ const NAV_GROUPS = [
     { key:'meetings', label:'Meetings' },
     { key:'discussions', label:'Discussions' },
     { key:'events', label:'Events' },
+    { key:'holidays', label:'Academic Calendar' },
     { key:'links', label:'News Update' },
     { key:'instructions', label:'Information' },
     { key:'leave', label:'Leave / OD' },
@@ -3608,6 +3977,7 @@ function renderView(){
   else if(state.view==='learning') main.innerHTML = viewLearning();
   else if(state.view==='meetings') main.innerHTML = viewMeetings();
   else if(state.view==='events') main.innerHTML = viewEvents();
+  else if(state.view==='holidays') main.innerHTML = viewHolidays();
   else if(state.view==='instructions') main.innerHTML = viewInstructions();
   else if(state.view==='reports') main.innerHTML = viewReports();
   else if(state.view==='account') main.innerHTML = viewAccount();
@@ -4954,7 +5324,7 @@ function viewGenericSection(type){
       <div>
         <div class="view-title">${escapeHtml(cfg.label)}</div>
         <div class="view-sub">${type==='collaborator' ? 'External collaborators and a record of visits to their lab.'
-          : type==='leave' ? (approvalRequired_('leave') ? "Leave and On-Duty requests, which wait for the supervisor's review." : 'Leave and On-Duty records. These are recorded, not sent for review.')
+          : type==='leave' ? (approvalRequired_('leave') ? "Leave and On-Duty requests, which wait for the supervisor's review. Common holidays are in the Academic Calendar." : 'Your own leave and On-Duty days. These are recorded, not sent for review. Common holidays are in the Academic Calendar.')
           : approvalRequired_(type) ? 'Logged here and sent to the supervisor for review.'
           : 'Logged here. These are recorded as you enter them — nothing waits for review.'}</div>
       </div>
@@ -9118,11 +9488,11 @@ function buildAgenda_(opts){
     push('proposalRes', f.resultDate, 'Result expected: ' + (f.title || ''), [f.hostInstitution, who(f.studentId)].filter(Boolean).join(' · '), 'financial', f.id, f.studentId, true);
   });
   visibleEvents().forEach(ev => {
-    if(ev.type === HOLIDAY_TYPE && ev.toDate && ev.toDate > ev.date){
-      pushSpan('event', ev.date, ev.toDate, 'Holiday: ' + (ev.title || ''), who(ev.assignedStudentId) || 'Whole group', 'event', ev.id, ev.assignedStudentId);
+    if((ev.type === HOLIDAY_TYPE || ev.type === ACADEMIC_TYPE) && ev.toDate && ev.toDate > ev.date){
+      pushSpan('event', ev.date, ev.toDate, (ev.type === HOLIDAY_TYPE ? 'Holiday: ' : 'Academic: ') + (ev.title || ''), who(ev.assignedStudentId) || 'Whole group', 'event', ev.id, ev.assignedStudentId);
       return;
     }
-    push('event', ev.date, (ev.type === HOLIDAY_TYPE ? 'Holiday: ' : 'Event: ') + (ev.title || ''), [ev.type, who(ev.assignedStudentId)].filter(Boolean).join(' · '), 'event', ev.id, ev.assignedStudentId, false);
+    push('event', ev.date, (ev.type === HOLIDAY_TYPE ? 'Holiday: ' : ev.type === ACADEMIC_TYPE ? 'Academic: ' : 'Event: ') + (ev.title || ''), [ev.type, who(ev.assignedStudentId)].filter(Boolean).join(' · '), 'event', ev.id, ev.assignedStudentId, false);
   });
   scopedList(state.leaveRecords).forEach(l => {
     pushSpan('leave', l.fromDate, l.toDate, (l.leaveType || 'Leave') + (who(l.studentId) ? ' — ' + who(l.studentId) : ''), l.reason || '', 'leave', l.id, l.studentId);
@@ -11942,22 +12312,23 @@ function diaryStreakHtml_(){
   for(let i = 13; i >= 0; i--){
     const date = shiftDate(todayStr(), -i);
     const dt = new Date(date+'T00:00:00');
-    days.push({ date, sunday: dt.getDay() === 0, today: i === 0,
-                has: written.has(date), dow: dt.toLocaleDateString('en-GB',{weekday:'narrow'}) });
+    const sunday = dt.getDay() === 0, has = written.has(date);
+    days.push({ date, sunday, today: i === 0, has, dow: dt.toLocaleDateString('en-GB',{weekday:'narrow'}),
+                off: !sunday && !has && offDayFor_(me, date) });   // a holiday or their leave
   }
   // Sunday is a day off, not a day missed — but somebody who did write on a
   // Sunday gets the credit for it: the day is filled, counted, and not drawn
   // as rest. Only an empty Sunday is rest.
-  const countable = days.filter(d => !d.sunday || d.has);
+  const countable = days.filter(d => (!d.sunday && !d.off) || d.has);
   const done = countable.filter(d => d.has).length;
-  const sundaysOff = days.some(d => d.sunday && !d.has);
+  const sundaysOff = days.some(d => d.sunday && !d.has), daysOff = days.some(d => d.off);
   return `
     <div class="streak">
       <div class="streak-row">
-        ${days.map(d => `<div class="streak-day${d.has?' on':''}${(d.sunday && !d.has)?' rest':''}${d.today?' now':''}"
-          title="${escapeHtml(fmtDate(d.date))}${d.has?' — written up':d.sunday?' — Sunday':' — nothing written'}"><span>${d.dow}</span></div>`).join('')}
+        ${days.map(d => `<div class="streak-day${d.has?' on':''}${((d.sunday || d.off) && !d.has)?' rest':''}${d.today?' now':''}"
+          title="${escapeHtml(fmtDate(d.date))}${d.has?' — written up':d.sunday?' — Sunday':d.off?' — holiday or leave':' — nothing written'}"><span>${d.dow}</span></div>`).join('')}
       </div>
-      <div class="streak-note">${done} of ${countable.length} days written in the last fortnight.${sundaysOff?' Sundays aside.':''}</div>
+      <div class="streak-note">${done} of ${countable.length} days written in the last fortnight.${sundaysOff && daysOff ? ' Sundays and days off aside.' : sundaysOff ? ' Sundays aside.' : daysOff ? ' Days off aside.' : ''}</div>
     </div>`;
 }
 function diaryEntryFields(entry, forDate, owner){
@@ -14292,8 +14663,9 @@ function diaryDayStripHtml_(studentId, chosen){
     const d = shiftDate(today, -back);
     const dt = new Date(d + 'T00:00:00');
     const sunday = dt.getDay() === 0;
-    const mark = written.has(d) ? 'done' : (sunday || !studentId ? '' : 'gap');
-    return `<button type="button" class="wf-dtile ${mark}${d === chosen ? ' on' : ''}" data-date="${d}" onclick="pickDiaryDay_(this)" aria-pressed="${d === chosen}" title="${written.has(d) ? 'Already written \u2014 you can add another note' : (sunday ? 'Sunday' : 'Nothing written yet')}">
+    const off = !!studentId && !written.has(d) && offDayFor_(studentId, d);   // a holiday or leave
+    const mark = written.has(d) ? 'done' : (sunday || !studentId ? '' : off ? 'off' : 'gap');
+    return `<button type="button" class="wf-dtile ${mark}${d === chosen ? ' on' : ''}" data-date="${d}" onclick="pickDiaryDay_(this)" aria-pressed="${d === chosen}" title="${written.has(d) ? 'Already written \u2014 you can add another note' : (sunday ? 'Sunday' : off ? 'A holiday or leave day \u2014 no entry needed' : 'Nothing written yet')}">
       <span>${d === today ? 'Today' : dt.toLocaleDateString('en-GB', { weekday:'short' })}</span><b>${dt.getDate()}</b><i></i></button>`;
   }).join('')}</div>`;
 }
@@ -16623,7 +16995,8 @@ function viewEvents(){
         <div class="view-title">Events</div>
         <div class="view-sub">Group events, proposal submissions, and research tasks organized or assigned by the supervisor.</div>
       </div>
-      ${isSupervisorLike() ? `<button class="action-btn" onclick="openEventModal()">+ Log event / task</button>` : ''}
+      <div class="wk-btns"><button class="small-btn" onclick="goView('holidays')">Academic calendar</button>
+      ${isSupervisorLike() ? `<button class="action-btn" onclick="openEventModal()">+ Log event / task</button>` : ''}</div>
     </div>
     ${list.length===0 ? emptyState('Nothing logged yet', isSupervisorLike() ? 'Log a group event, a proposal submission, or assign a research task to a scholar.' : 'Anything the supervisor organizes or assigns to you will appear here.') : list.map((ev,i)=>eventCard(ev,i,list.length)).join('')}
   `;
@@ -16633,7 +17006,7 @@ function eventCard(ev, i, total){
   const st = EVENT_STATUSES[ev.status] || EVENT_STATUSES.planned;
   const isAssignedToMe = state.identity.role==='student' && ev.assignedStudentId === state.identity.id;
   const holiday = ev.type === HOLIDAY_TYPE;
-  const overdue = !holiday && ev.date && ev.status!=='completed' && ev.date < todayStr();
+  const overdue = !holiday && ev.type !== ACADEMIC_TYPE && ev.date && ev.status!=='completed' && ev.date < todayStr();
   return `
     <div class="entry-card cat-purple" id="item-event-${ev.id}">
       <div class="entry-top">
@@ -16676,12 +17049,13 @@ function eventFormFields(ev){
     <label class="field-label">Title</label>
     <input class="text-input" id="f_evTitle" value="${escapeHtml(ev.title||'')}" placeholder="e.g. Departmental Symposium / DST Proposal / Literature review on X">
     <div class="two-col">
-      <div><label class="field-label" for="f_evDate">${ev.type === HOLIDAY_TYPE ? 'First day' : 'Date'}</label>
+      <div><label class="field-label" for="f_evDate">${ev.type === HOLIDAY_TYPE || ev.type === 'Academic date' ? 'First day' : 'Date'}</label>
         <input type="date" class="text-input" id="f_evDate" value="${ev.date||todayStr()}"></div>
-      <div id="evToWrap" ${ev.type === HOLIDAY_TYPE ? '' : 'hidden'}><label class="field-label" for="f_evTo">Last day (optional, for several days)</label>
+      <div id="evToWrap" ${ev.type === HOLIDAY_TYPE || ev.type === 'Academic date' ? '' : 'hidden'}><label class="field-label" for="f_evTo">Last day (optional, for several days)</label>
         <input type="date" class="text-input" id="f_evTo" value="${escapeHtml(ev.toDate || '')}"></div>
     </div>
     <div class="view-sub" id="evOffNote" ${ev.type === HOLIDAY_TYPE ? '' : 'hidden'}>On these days the work diary does not ask for an entry. A whole week off asks for no weekly plan.</div>
+    <div class="view-sub" id="evAcNote" ${ev.type === 'Academic date' ? '' : 'hidden'}>Shown in the Academic Calendar and on everyone’s calendar. It is not a day off, so reminders carry on as usual.</div>
     <label class="field-label">Assign to a specific research scholar (optional)</label>
     <select class="text-input" id="f_evStudent">
       <option value="">Visible to all research scholars</option>
@@ -16694,15 +17068,18 @@ function eventFormFields(ev){
   `;
 }
 function eventFormEffect_(){
-  const holiday = (document.getElementById('f_evType') || {}).value === HOLIDAY_TYPE;
-  ['evToWrap', 'evOffNote'].forEach(id => { const el = document.getElementById(id); if(el) el.hidden = !holiday; });
+  const t = (document.getElementById('f_evType') || {}).value;
+  const holiday = t === HOLIDAY_TYPE, span = holiday || t === ACADEMIC_TYPE;
+  const show = (id, on) => { const el = document.getElementById(id); if(el) el.hidden = !on; };
+  show('evToWrap', span); show('evOffNote', holiday); show('evAcNote', t === ACADEMIC_TYPE);
   const lbl = document.querySelector('label[for="f_evDate"]');
-  if(lbl) lbl.textContent = holiday ? 'First day' : 'Date';
+  if(lbl) lbl.textContent = span ? 'First day' : 'Date';
 }
-// The last day is kept only for a holiday that runs past its first day.
+// The last day is kept only for a holiday or an academic date (an exam
+// week, say) that runs past its first day.
 function readEventTo_(type, date){
   const to = (document.getElementById('f_evTo') || {}).value || '';
-  return type === HOLIDAY_TYPE && to && to > date ? to : '';
+  return (type === HOLIDAY_TYPE || type === ACADEMIC_TYPE) && to && to > date ? to : '';
 }
 function openEventModal(){
   showModal('Events', eventFormFields(), submitEvent);
@@ -16714,7 +17091,7 @@ async function submitEvent(){
   if(!title){ alert('Please add a title.'); return; }
   const assignedStudentId = document.getElementById('f_evStudent').value || null;
   const evType = document.getElementById('f_evType').value, toDate = readEventTo_(evType, date);
-  if(evType === HOLIDAY_TYPE && (document.getElementById('f_evTo') || {}).value && !toDate && document.getElementById('f_evTo').value < date){ alert('The last day is before the first day.'); return; }
+  if((evType === HOLIDAY_TYPE || evType === ACADEMIC_TYPE) && (document.getElementById('f_evTo') || {}).value && !toDate && document.getElementById('f_evTo').value < date){ alert('The last day is before the first day.'); return; }
   state.events.push({
     id: uid('ev'),
     type: evType,
@@ -16742,7 +17119,9 @@ async function submitEditEvent(id){
   const title = document.getElementById('f_evTitle').value.trim();
   const date = document.getElementById('f_evDate').value;
   if(!title){ alert('Please add a title.'); return; }
-  ev.type = document.getElementById('f_evType').value;
+  const evType = document.getElementById('f_evType').value, to0 = (document.getElementById('f_evTo') || {}).value || '';
+  if((evType === HOLIDAY_TYPE || evType === ACADEMIC_TYPE) && to0 && to0 < date){ alert('The last day is before the first day.'); return; }
+  ev.type = evType;
   ev.title = title;
   ev.date = date;
   const toDate = readEventTo_(ev.type, date);
