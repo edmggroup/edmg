@@ -9,7 +9,7 @@
      decide whether to offer "Update now". Bump it on every deployment; if it's
      ever left unchanged, no banner appears and the app simply updates silently
      on the next open, exactly as it did before this existed. -->
-<meta name="app-build" content="2026-12-26-1">
+<meta name="app-build" content="2026-12-26-2">
 <!-- The version people see. This and app-build above are the only two
      places either value is written; everything on screen reads them. -->
 <meta name="app-version" content="1.12">
@@ -42,6 +42,7 @@
     --warning:#8A5A0B;
     --warning-wash:#FBF0DD;
     --danger:#A32A24;
+    --md-wd:#B4541B;      /* the Workdesk's items on My Day */
     --danger-wash:#FBEAE9;
     --neutral-wash:#EEF0F3;
     --stat-blue:#2B5FA8;
@@ -1048,6 +1049,57 @@
     background:var(--danger); color:#fff; font-size:11px; font-weight:700; line-height:18px;
     text-align:center; padding:0 5px;
   }
+  /* The counters under the top bar: quiet pills, one per kind, lined up
+     under the bell. Only the number carries weight; it turns red when
+     something of that kind is overdue or sent back. */
+  .tb-counters{ display:flex; justify-content:flex-end; align-items:center; gap:6px; padding:7px 28px;
+    background:var(--surface); border-bottom:1px solid var(--border); overflow-x:auto; scrollbar-width:none; }
+  .tb-counters::-webkit-scrollbar{ display:none; }
+  .tb-counters[hidden]{ display:none; }
+  .wc{ appearance:none; display:inline-flex; align-items:center; gap:7px; flex-shrink:0; padding:5px 11px; min-height:30px;
+    border:1px solid var(--border); border-radius:999px; background:var(--surface); color:var(--ink-soft);
+    font:inherit; font-size:12.5px; font-weight:500; white-space:nowrap; cursor:pointer; }
+  .wc i{ width:8px; height:8px; border-radius:50%; flex-shrink:0; }
+  .wc b{ color:var(--ink); font-weight:700; font-variant-numeric:tabular-nums; }
+  .wc.danger b{ color:var(--danger); }
+  .wc:hover{ border-color:var(--navy); }
+  .wc:focus-visible{ outline:2px solid var(--navy); outline-offset:2px; }
+  .bell-only{ font-size:13px; color:var(--ink-soft); margin:0 0 12px; }
+  /* My Day — the supervisor's day, with the Workdesk beside the group's. */
+  .md-nav{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .md-date{ width:auto; margin:0; padding:6px 8px; }
+  .md-bar{ margin:0 0 12px; }
+  .md-chips{ display:flex; gap:6px; flex-wrap:wrap; }
+  .md-chip{ appearance:none; border:1px solid var(--border); background:var(--surface); color:var(--ink-soft); border-radius:999px;
+    padding:6px 14px; font:inherit; font-size:13px; font-weight:600; cursor:pointer; }
+  .md-chip.on{ background:var(--navy); border-color:var(--navy); color:#fff; }
+  .md-chip:focus-visible{ outline:2px solid var(--navy); outline-offset:2px; }
+  .md-grid{ display:grid; grid-template-columns:minmax(0, 1.7fr) minmax(280px, 1fr); gap:18px; align-items:start; }
+  .md-main{ padding:6px 16px 12px; }
+  .md-h{ font-size:12.5px; font-weight:650; color:var(--ink-soft); margin:14px 0 2px; }
+  .md-h span{ opacity:.6; font-weight:500; }
+  .md-row .ag-when{ font-variant-numeric:tabular-nums; }
+  .md-wdrow{ cursor:default; }
+  .md-wdrow:hover .ag-title{ text-decoration:none; }
+  .md-wdtag{ color:var(--md-wd); }
+  .md-clash{ font-size:12px; font-weight:600; color:var(--warning); margin-top:3px; }
+  .md-side .entry-card{ margin-bottom:18px; }
+  .md-big{ font-size:13.5px; color:var(--ink); margin:2px 0 8px; }
+  .md-big b{ font-size:20px; color:var(--navy); }
+  .md-diary b{ color:var(--stat-rose); }
+  .md-kinds{ display:flex; gap:6px; flex-wrap:wrap; }
+  .md-kind{ font-size:12px; padding:3px 9px; border-radius:999px; background:var(--navy-wash); color:var(--navy); font-weight:600; }
+  .md-list{ font-size:13px; display:flex; flex-direction:column; gap:3px; margin-bottom:8px; }
+  .md-list span{ color:var(--ink-faint); }
+  .md-note{ font-size:12.5px; color:var(--ink-soft); margin:6px 0 10px; }
+  .md-note.bad{ color:var(--danger); font-weight:600; }
+  .md-p{ font-size:13px; color:var(--ink-soft); margin:0 0 10px; }
+  .md-fine{ font-size:12px; color:var(--ink-faint); margin-top:10px; }
+  .md-wdcard button.task-link{ appearance:none; background:none; border:0; font:inherit; font-size:12px; color:var(--ink-soft); text-decoration:underline; cursor:pointer; padding:0; margin:10px 0 0; }
+  .md-pinrow{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .md-pinrow .text-input{ margin:0; max-width:180px; }
+  .md-acts{ display:flex; gap:6px; flex-wrap:wrap; margin-top:6px; }
+  .bell-only .task-link{ appearance:none; background:none; border:0; padding:0; margin:0; font:inherit; color:var(--navy); font-weight:600; cursor:pointer; }
   .alert-drawer-backdrop{ position:fixed; inset:0; z-index:420; background:rgba(15,20,32,0.35); }
   .alert-drawer{
     position:fixed; top:0; right:0; z-index:421; height:100vh; width:480px; max-width:94vw;
@@ -1573,6 +1625,8 @@
     .report-table{ display:block; overflow-x:auto; -webkit-overflow-scrolling:touch; }
     .report-table th, .report-table td{ white-space:nowrap; }
     .topbar{ padding:10px 14px; flex-wrap:wrap; row-gap:9px; }
+    .md-grid{ grid-template-columns:minmax(0, 1fr); }
+    .tb-counters{ justify-content:flex-start; padding:7px 14px; }
     .brand{ flex:1; min-width:0; }
     .brand-name{ font-size:15px; }
     .brand-subtitle{ display:none; }
@@ -1621,6 +1675,7 @@
       <button class="switch-link" onclick="switchUser()">Sign out</button>
     </div>
   </div>
+  <div id="workCounters" class="tb-counters" role="toolbar" aria-label="What needs doing, by kind" hidden></div>
   <div id="previewBar"></div>
   <div id="appUpdateBar"></div>
   <div class="layout">
@@ -1638,6 +1693,8 @@
 const state = {
   identity: null,        // {role:'supervisor'|'cosupervisor'|'student', id, name}
   academicSettings: null, // { startMonth } — the month the academic year starts (June when unset)
+  mdDay: null,           // the day My Day shows (today when null)
+  mdFilter: 'all',       // My Day: everything, logbook only, or Workdesk only
   acYear: null,          // the academic year shown on the Academic Calendar page
   students: [],
   weekly: [],
@@ -3180,6 +3237,7 @@ function openHelpModal(){
   showModal('How this works', body, null, true);
 }
 function switchUser(){
+  wdForgetSession_();           // the Workdesk PIN goes with the person
   clearPreviewState_();
   clearSession();
   clearViewFromAddress_();
@@ -3752,6 +3810,7 @@ const NAV_GROUPS = [
      territory although every role has them. */
   { items: [
     { key:'overview', label:'Dashboard' },
+    { key:'myday', label:'My Day', trueSupervisorOnly:true },
     { key:'approvals', label:'Pending Review', supervisorOnly:true },
     { key:'changesRequested', label:'Changes Requested', studentOnly:true },
     { key:'calendar', label:'Calendar & Planner' },
@@ -3978,6 +4037,7 @@ function renderView(){
   else if(state.view==='meetings') main.innerHTML = viewMeetings();
   else if(state.view==='events') main.innerHTML = viewEvents();
   else if(state.view==='holidays') main.innerHTML = viewHolidays();
+  else if(state.view==='myday') main.innerHTML = viewMyDay();
   else if(state.view==='instructions') main.innerHTML = viewInstructions();
   else if(state.view==='reports') main.innerHTML = viewReports();
   else if(state.view==='account') main.innerHTML = viewAccount();
@@ -9895,11 +9955,15 @@ function paintAlertsBell_(){
   const btn = document.getElementById('alertsBellBtn');
   const badge = document.getElementById('alertsBellBadge');
   if(!btn || !badge) return;
-  let n = 0;
+  let n = 0, a = null;
   try{
-    const a = alertsBellData_();
-    n = a.pending.length + a.overdue.length + a.today.length + a.nudges.length;
-  }catch(e){ n = 0; } // a count is never worth taking the top bar down for
+    a = alertsBellData_();
+    // The work diary has its own counter under the top bar, so the bell
+    // leaves it out rather than counting it twice.
+    n = a.pending.filter(r => r.kind !== 'diary').length + a.overdue.length + a.today.length
+      + a.nudges.filter(x => workKindOfNudge_(x) !== 'diary').length;
+  }catch(e){ n = 0; a = null; } // a count is never worth taking the top bar down for
+  try{ paintWorkCounters_(a); }catch(e){ /* the counters are a convenience; the bell still works */ }
   badge.textContent = n > 99 ? '99+' : String(n);
   badge.style.display = n ? 'block' : 'none';
   btn.setAttribute('aria-label', n ? n + ' reminders and alerts' : 'Reminders and alerts');
@@ -9946,9 +10010,11 @@ function bellSumGo_(btn){
   const el = document.getElementById(btn.dataset.to);
   if(el) el.scrollIntoView({ behavior:'smooth', block:'start' });
 }
-function openAlertsDrawer(){
+function openAlertsDrawer(only){
   closeAlertsDrawer();
-  const a = alertsBellData_();
+  const all = alertsBellData_();
+  const k = typeof only === 'string' && WORK_KINDS_.some(w => w.key === only) ? only : '';
+  const a = k ? workKindFilter_(all, k) : all;
   const sec = (title, body, count, danger, id) => !count ? '' : `
     <h3 class="panel-title" id="${id}"><span class="dot" style="background:${danger ? 'var(--danger)' : 'var(--navy)'};"></span>${title} <span style="opacity:.6; font-weight:500;">${count}</span></h3>
     <div class="entry-card compact-card">${body}</div>`;
@@ -9959,14 +10025,16 @@ function openAlertsDrawer(){
   });
   const nudgeRows = nudgeRowsHtml_(a.nudges);
   const anything = a.pending.length + a.overdue.length + a.today.length + a.nudges.length + a.soon.length;
-  const body = anything === 0
-    ? `<div class="entry-card compact-card"><div class="entry-meta">Nothing waiting, nothing overdue, nothing due today, and nothing coming up inside the alert window.</div></div>`
-    : bellSummaryHtml_(a)
+  const kindLabel = k ? WORK_KINDS_.find(w => w.key === k).label : '';
+  const showing = k ? `<div class="bell-only">Showing <b>${escapeHtml(kindLabel)}</b> only \u00b7 <button type="button" class="task-link" onclick="openAlertsDrawer()">Show everything</button></div>` : '';
+  const body = showing + (anything === 0
+    ? `<div class="entry-card compact-card"><div class="entry-meta">${k ? 'Nothing of this kind needs you now.' : 'Nothing waiting, nothing overdue, nothing due today, and nothing coming up inside the alert window.'}</div></div>`
+    : (k ? '' : bellSummaryHtml_(a))
       + sec('Waiting on you', bellPendingRowsHtml_(a.pending), a.pending.length, true, 'bs-pending')
       + sec('Overdue', nudgeRows + a.overdue.map(i => agendaRowHtml_(i, true)).join(''),
           a.overdue.length + a.nudges.length, true, 'bs-overdue')
       + sec('Today', a.today.map(i => agendaRowHtml_(i, false)).join(''), a.today.length, false, 'bs-today')
-      + sec('Coming up', soonHtml + (a.soon.length > 30 ? `<div class="entry-meta" style="margin-top:8px;">… and ${a.soon.length - 30} more.</div>` : ''), a.soon.length, false, 'bs-soon');
+      + sec('Coming up', soonHtml + (a.soon.length > 30 ? `<div class="entry-meta" style="margin-top:8px;">… and ${a.soon.length - 30} more.</div>` : ''), a.soon.length, false, 'bs-soon'));
   const wrap = document.createElement('div');
   wrap.id = 'alertsDrawer';
   wrap.innerHTML = `
@@ -9987,6 +10055,288 @@ function openAlertsDrawer(){
   const close = wrap.querySelector('.alert-drawer-head .small-btn');
   if(close) close.focus();
 }
+/* ======================= MY DAY (the supervisor's) =======================
+   One timeline for a day: everything the logbook has on it for the group,
+   and — once this device is connected — the supervisor's own Faculty
+   Workdesk: classes, duties, committee meetings. The Workdesk is asked
+   directly from this browser with the Workdesk PIN; nothing about it passes
+   through the logbook's server or is stored in its sheet. The PIN's hash is
+   kept in memory only, until the page is closed or someone signs out, and
+   the link (the Workdesk's address and app key, which are no secret on
+   their own) is kept on this device only. Its address never appears in the
+   logbook's page, so scholars cannot find it. */
+const WD_LINK_KEY_ = 'rgms-workdesk-link';
+let wdAuth_ = null;
+let wdDayCache_ = {};
+let wdBusy_ = false, wdError_ = '';
+let wdFailAt_ = {};            // day → when asking last failed, so a failure is not retried on every redraw
+function wdLink_(){
+  try{ const v = JSON.parse(localStorage.getItem(WD_LINK_KEY_) || 'null'); return v && /^https:\/\/script\.google\.com\//.test(v.u || '') && typeof v.k === 'string' && v.k ? v : null; }
+  catch(e){ return null; }
+}
+// The code from the Workdesk's Settings. Only an Apps Script address is
+// accepted, so a pasted code can never send the PIN anywhere else.
+function wdParseCode_(code){
+  try{
+    const j = JSON.parse(decodeURIComponent(escape(atob(String(code || '').trim()))));
+    if(j && j.v === 1 && /^https:\/\/script\.google\.com\/[^\s"'<>]+$/.test(j.u || '') && typeof j.k === 'string' && j.k.length >= 4 && j.k.length <= 200)
+      return { u: j.u, k: j.k, p: /^https:\/\/[^\s"'<>]+$/.test(j.p || '') ? j.p : '' };
+  }catch(e){}
+  return null;
+}
+async function wdSha_(s){
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+}
+function wdForgetSession_(){ wdAuth_ = null; wdDayCache_ = {}; wdError_ = ''; wdFailAt_ = {}; }
+function wdConnect_(){
+  const el = document.getElementById('mdWdCode');
+  const c = wdParseCode_(el && el.value);
+  const note = document.getElementById('wdCodeNote');
+  if(!c){ if(note) note.textContent = 'That is not a Workdesk connection code. Copy it again from the Workdesk: Settings \u2192 Logbook & Google Calendar.'; return; }
+  try{ localStorage.setItem(WD_LINK_KEY_, JSON.stringify(c)); }catch(e){ if(note) note.textContent = 'This browser would not keep the link.'; return; }
+  wdForgetSession_();
+  renderView();
+  setTimeout(() => { const p = document.getElementById('mdWdPin'); if(p) p.focus(); }, 60);
+}
+function wdDisconnect_(){
+  if(!confirm('Remove the Workdesk link from this device? You can connect again with the code.')) return;
+  try{ localStorage.removeItem(WD_LINK_KEY_); }catch(e){}
+  wdForgetSession_();
+  renderView();
+}
+function wdLock_(){ wdForgetSession_(); renderView(); }
+async function wdUnlock_(){
+  const el = document.getElementById('mdWdPin'), l = wdLink_();
+  const pin = (el && el.value || '').trim();
+  if(!l) return;
+  if(pin.length < 4){ wdError_ = 'Type your Workdesk PIN.'; renderView(); return; }
+  wdAuth_ = await wdSha_('workdesk::' + l.k + '::' + pin);
+  if(el) el.value = '';
+  wdDayCache_ = {};
+  await wdFetchDay_(state.mdDay || todayStr(), true);
+}
+async function wdFetchDay_(day, force){
+  const l = wdLink_();
+  if(!l || !wdAuth_ || wdBusy_) return;
+  if(!force && wdDayCache_[day] && Date.now() - wdDayCache_[day].at < 5 * 60 * 1000) return;
+  if(!force && wdFailAt_[day] && Date.now() - wdFailAt_[day] < 60 * 1000) return;
+  wdBusy_ = true; wdError_ = '';
+  try{
+    const res = await fetch(l.u, { method:'POST', body: JSON.stringify({ appKey: l.k, auth: wdAuth_, action:'agenda', from: day, to: day, page: location.origin + location.pathname }) });
+    if(!res.ok) throw new Error('it answered with code ' + res.status);
+    const j = await res.json();
+    if(j && j.error){
+      if(j.code === 'AUTH'){ wdAuth_ = null; wdError_ = 'That Workdesk PIN was not accepted. Type it again.'; }
+      else if(j.code === 'LOCKED'){ wdAuth_ = null; wdError_ = j.error; }
+      else if(/Unknown action/.test(j.error)) wdError_ = 'Your Workdesk needs its new Code.gs before it can show here.';
+      else wdError_ = String(j.error);
+    } else {
+      wdDayCache_[day] = { at: Date.now(), items: Array.isArray(j.items) ? j.items : [], overdue: Array.isArray(j.overdue) ? j.overdue : null,
+        diaryPending: typeof j.diaryPending === 'number' ? j.diaryPending : null };
+    }
+  }catch(e){ wdError_ = 'The Workdesk could not be reached: ' + e.message + '.'; }
+  if(wdError_) wdFailAt_[day] = Date.now(); else delete wdFailAt_[day];
+  wdBusy_ = false;
+  if(state.view === 'myday') renderView();
+}
+const MD_DUE_CATS_ = ['sample', 'paper', 'labwork', 'analysis', 'thesis', 'goal', 'task', 'course', 'proposalRes', 'expiry', 'reminder', 'milestone'];
+function mdMin_(t){ const m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m ? (+m[1]) * 60 + (+m[2]) : null; }
+function mdClashes_(timed){
+  const span = i => { const a = mdMin_(i.time), e = mdMin_(i.end); return [a, e !== null && e > a ? e : a + 60]; };
+  const out = new Map();
+  timed.forEach((x, n) => timed.forEach((y, m) => {
+    if(m <= n || x.src === y.src) return;
+    const [a1, b1] = span(x), [a2, b2] = span(y);
+    if(a1 < b2 && a2 < b1){ (out.get(x) || out.set(x, []).get(x)).push(y); (out.get(y) || out.set(y, []).get(y)).push(x); }
+  }));
+  return out;
+}
+function mdClashHtml_(list){
+  return list && list.length ? `<div class="md-clash">Overlaps ${list.map(o => escapeHtml((o.src === 'wd' ? 'your ' + (o.label || 'Workdesk item').toLowerCase() + ' ' : '') + o.title + ' at ' + o.time)).join(', ')}</div>` : '';
+}
+function mdLbRowHtml_(i, clash){
+  const cat = AGENDA_CATS[i.cat] || { label: i.cat, dot:'blue' };
+  const due = MD_DUE_CATS_.includes(i.cat) || /^(Abstract|Registration) deadline/.test(i.title || '');
+  const goes = canSeeView_(itemTargetView_(i.type, i.id));
+  return `<div class="ag-row md-row${goes ? '' : ' no-go'}" ${goes ? `onclick="goToItem('${i.type}','${i.id}','${i.studentId || ''}')"` : ''}>
+    <div class="ag-when">${escapeHtml(i.time ? i.time : due ? 'Due' : 'All day')}</div>
+    <div class="ag-bd"><div class="ag-title">${escapeHtml(i.title)}</div>${i.detail ? `<div class="ag-detail">${escapeHtml(i.detail)}</div>` : ''}${mdClashHtml_(clash)}</div>
+    <div class="ag-cat" style="color:var(--stat-${cat.dot});">${escapeHtml(cat.label)}</div></div>`;
+}
+function mdWdRowHtml_(i, clash){
+  const when = i.time || 'All day';
+  return `<div class="ag-row md-row md-wdrow no-go">
+    <div class="ag-when">${escapeHtml(when)}</div>
+    <div class="ag-bd"><div class="ag-title">${escapeHtml(i.title)}</div>${[i.end ? 'until ' + i.end : '', i.detail].filter(Boolean).length ? `<div class="ag-detail">${escapeHtml([i.end ? 'until ' + i.end : '', i.detail].filter(Boolean).join(' \u00b7 '))}</div>` : ''}${mdClashHtml_(clash)}</div>
+    <div class="ag-cat md-wdtag">Workdesk \u00b7 ${escapeHtml(i.label || '')}</div></div>`;
+}
+function mdSetDay_(d){ state.mdDay = d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? d : null; renderView(); }
+function wdCardHtml_(day, isToday){
+  const l = wdLink_();
+  if(!l) return `<h3 class="panel-title"><span class="dot" style="background:var(--md-wd);"></span>Your Workdesk</h3>
+    <div class="entry-card compact-card md-wdcard">
+      <p class="md-p">Show your Faculty Workdesk here too: classes, duties and committee meetings beside the group\u2019s day. In the Workdesk, open <b>Settings \u2192 Logbook & Google Calendar</b> and copy the connection code, then paste it here once on this device.</p>
+      <label class="field-label" for="mdWdCode">Connection code</label>
+      <textarea class="text-input" id="mdWdCode" rows="3" spellcheck="false" placeholder="Paste the code from your Workdesk"></textarea>
+      <div class="md-note" id="wdCodeNote" aria-live="polite"></div>
+      <button class="action-btn" onclick="wdConnect_()">Connect</button>
+      <div class="md-fine">Your Workdesk PIN is asked for each time. Nothing about your Workdesk is stored in the logbook.</div></div>`;
+  if(!wdAuth_) return `<h3 class="panel-title"><span class="dot" style="background:var(--md-wd);"></span>Your Workdesk</h3>
+    <div class="entry-card compact-card md-wdcard">
+      <label class="field-label" for="mdWdPin">Your Workdesk PIN</label>
+      <div class="md-pinrow"><input class="text-input" id="mdWdPin" type="password" inputmode="numeric" autocomplete="off" maxlength="20" onkeydown="if(event.key==='Enter'){event.preventDefault();wdUnlock_();}"><button class="action-btn" onclick="wdUnlock_()">Show my Workdesk</button></div>
+      <div class="md-note${wdError_ ? ' bad' : ''}" aria-live="polite">${escapeHtml(wdError_ || 'Kept only until you close this page.')}</div>
+      <button class="task-link md-fine" onclick="wdDisconnect_()">Remove the Workdesk link from this device</button></div>`;
+  const got = wdDayCache_[day];
+  const open = l.p ? `<a class="small-btn" href="${escapeHtml(l.p.replace(/#.*$/, '') + '#myday')}" target="_blank" rel="noopener">Open Workdesk</a>` : '';
+  let body = '';
+  if(wdBusy_ && !got) body = '<div class="md-note">Asking your Workdesk\u2026</div>';
+  else if(wdError_ && !got) body = `<div class="md-note bad">${escapeHtml(wdError_)}</div><button class="small-btn" onclick="wdFetchDay_('${day}', true)">Try again</button>`;
+  else if(got){
+    const od = isToday && got.overdue ? got.overdue : [];
+    body = `${od.length ? `<div class="md-big"><b>${od.length}${od.length >= 10 ? '+' : ''}</b> overdue in your Workdesk</div><div class="md-list">${od.slice(0, 4).map(o => `<div>${escapeHtml(o.title)}<span> \u00b7 ${escapeHtml(o.label || '')}</span></div>`).join('')}</div>` : (isToday ? '<div class="md-note">Nothing overdue in your Workdesk.</div>' : '')}
+      ${isToday && got.diaryPending ? `<div class="md-big md-diary"><b>${got.diaryPending}</b> ${got.diaryPending === 1 ? 'class is' : 'classes are'} waiting for a work diary entry</div>` : ''}
+      <div class="md-note">Read at ${escapeHtml(new Date(got.at).toLocaleTimeString('en-IN', { hour:'numeric', minute:'2-digit' }))}${wdError_ ? ' \u00b7 last refresh failed' : ''}</div>`;
+  }
+  return `<h3 class="panel-title"><span class="dot" style="background:var(--md-wd);"></span>Your Workdesk</h3>
+    <div class="entry-card compact-card md-wdcard">${body}
+      <div class="md-acts">${open}<button class="small-btn" onclick="wdFetchDay_('${day}', true)">Refresh</button><button class="small-btn" onclick="wdLock_()">Lock</button></div></div>`;
+}
+function viewMyDay(){
+  if(!isTrueSupervisor()) return emptyState('Not available', 'My Day is the supervisor\u2019s own page.');
+  const today = todayStr(), day = state.mdDay && /^\d{4}-\d{2}-\d{2}$/.test(state.mdDay) ? state.mdDay : today;
+  if(wdLink_() && wdAuth_) wdFetchDay_(day, false);
+  // The group's whole day, whichever scholar the rest of the app is filtered to.
+  const keep = state.filterStudentId;
+  let lbAll = [], waiting = [];
+  state.filterStudentId = 'all';
+  try{
+    lbAll = buildAgenda_({ from: day, to: day, ignoreLead: true, spans: true, allCats: true });
+    waiting = bellPending_();
+  } finally { state.filterStudentId = keep; }
+  const lb = lbAll.map(i => {
+    const o = Object.assign({ src:'lb' }, i);
+    if(i.type === 'meeting'){ const m = (state.meetings || []).find(x => x.id === i.id); if(m){ o.time = m.startTime || ''; o.end = m.endTime || ''; } }
+    return o;
+  });
+  const got = wdDayCache_[day];
+  const wd = got ? got.items.map(i => Object.assign({}, i, { src:'wd', time: /^\d{1,2}:\d{2}$/.test(i.time || '') ? i.time : '', end: /^\d{1,2}:\d{2}$/.test(i.end || '') ? i.end : '' })) : [];
+  const f = ['all', 'lb', 'wd'].includes(state.mdFilter) ? state.mdFilter : 'all';
+  const show = [...(f !== 'wd' ? lb : []), ...(f !== 'lb' ? wd : [])];
+  const isTimed = i => !!i.time && mdMin_(i.time) !== null && !(i.spanDays > 1);
+  const timed = show.filter(isTimed).sort((a, b) => mdMin_(a.time) - mdMin_(b.time));
+  const rank = i => i.src === 'lb' ? (MD_DUE_CATS_.includes(i.cat) ? 2 : 0) : 1;
+  const rest = show.filter(i => !isTimed(i)).sort((a, b) => rank(a) - rank(b));
+  const clash = mdClashes_(timed);
+  const row = i => i.src === 'wd' ? mdWdRowHtml_(i, clash.get(i)) : mdLbRowHtml_(i, clash.get(i));
+  const sec = (title, list) => list.length ? `<div class="md-h">${title} <span>${list.length}</span></div>${list.map(row).join('')}` : '';
+  const byKind = {};
+  waiting.forEach(r => { const k = r.kind === 'confirm' ? 'Meetings to confirm' : (r.cat || 'Other'); byKind[k] = (byKind[k] || 0) + 1; });
+  const reviews = waiting.filter(r => r.kind === 'review').length, confirms = waiting.filter(r => r.kind === 'confirm').length;
+  const chips = [['all', 'Everything'], ['lb', 'Logbook only'], ['wd', 'Workdesk only']].map(([k, l]) =>
+    `<button type="button" class="md-chip${f === k ? ' on' : ''}" aria-pressed="${f === k}" onclick="state.mdFilter='${k}';renderView()">${l}</button>`).join('');
+  return `
+    <div class="view-header">
+      <div><div class="view-title">My Day</div>
+        <div class="view-sub">${escapeHtml(new Date(day + 'T00:00:00').toLocaleDateString('en-GB', { weekday:'long', day:'numeric', month:'long', year:'numeric' }))}${day === today ? ' \u00b7 today' : ''}</div></div>
+      <div class="md-nav"><button class="small-btn" aria-label="Previous day" onclick="mdSetDay_('${shiftDate(day, -1)}')">\u2039</button><button class="small-btn" onclick="mdSetDay_(null)">Today</button><button class="small-btn" aria-label="Next day" onclick="mdSetDay_('${shiftDate(day, 1)}')">\u203a</button>
+        <input type="date" class="text-input md-date" aria-label="Pick a day" value="${day}" onchange="mdSetDay_(this.value)"></div>
+    </div>
+    <div class="md-bar"><div class="md-chips" role="group" aria-label="Show">${chips}</div></div>
+    <div class="md-grid">
+      <div class="entry-card md-main">${(sec('Timed', timed) + sec('All day and due', rest)) || `<div class="entry-meta" style="padding:10px 4px;">Nothing on this day${f === 'all' ? '' : ' here'}.</div>`}</div>
+      <div class="md-side">
+        ${f !== 'wd' ? `<h3 class="panel-title"><span class="dot" style="background:var(--warning);"></span>Waiting for you <span style="opacity:.6; font-weight:500;">${waiting.length}</span></h3>
+        <div class="entry-card compact-card">${waiting.length ? `<div class="md-big"><b>${reviews}</b> ${reviews === 1 ? 'item' : 'items'} to review${confirms ? ` \u00b7 <b>${confirms}</b> ${confirms === 1 ? 'meeting' : 'meetings'} to confirm` : ''}</div>
+          <div class="md-kinds">${Object.keys(byKind).map(k => `<span class="md-kind">${escapeHtml(k)} ${byKind[k]}</span>`).join('')}</div>
+          <button class="small-btn" style="margin-top:10px;" onclick="goView('approvals')">Open Pending Review</button>` : '<div class="entry-meta">Nothing waiting for your review.</div>'}</div>` : ''}
+        ${wdCardHtml_(day, day === today)}
+      </div>
+    </div>`;
+}
+
+/* ======================= COUNTERS UNDER THE TOP BAR =======================
+   A row of eight counters for scholars' work, as the supervisor chose them:
+   Work diary, Sent back, Weekly plan, Characterization, Analysis, Papers,
+   Overdue and Due today. Each kind counts what needs someone now (overdue,
+   due today, or waiting on them); Overdue and Due today count every overdue
+   or due-today item of scholars' work, so an overdue characterization is in
+   both. Everything is read from the bell's own rows, so the two can never
+   disagree. A scholar sees their own work, with the work diary as the total
+   of days with nothing written; staff see what waits for their review,
+   exactly as their bell does. Holidays, events, leave, consumables, courses
+   and proposal results are not scholars' work, so they stay in the bell
+   only. A counter opens the bell on its items. */
+const WORK_KINDS_ = [
+  { key:'diary',    label:'Work diary',       dot:'var(--stat-rose)' },
+  { key:'sent',     label:'Sent back',        dot:'var(--danger)' },
+  { key:'weekly',   label:'Weekly plan',      dot:'var(--stat-blue)' },
+  { key:'sample',   label:'Characterization', dot:'var(--stat-cyan)' },
+  { key:'analysis', label:'Analysis',         dot:'var(--stat-teal)' },
+  { key:'paper',    label:'Papers',           dot:'var(--stat-purple)' },
+  { key:'overdue',  label:'Overdue',          dot:'var(--danger)' },
+  { key:'today',    label:'Due today',        dot:'var(--navy)' }
+];
+const REVIEW_TYPE_KIND_ = { weekly:'weekly', sample:'sample', analysis:'analysis', paper:'paper' };
+const AGENDA_CAT_KIND_ = { sample:'sample', analysis:'analysis', paper:'paper' };
+// The agenda kinds that are scholars' work, for Overdue and Due today.
+const WORK_AGENDA_CATS_ = ['meeting', 'conference', 'rac', 'paper', 'labwork', 'sample', 'analysis', 'thesis', 'goal', 'task', 'reminder'];
+function workKindOfPending_(r){
+  if(!r) return '';
+  if(r.kind === 'diary') return 'diary';
+  if(r.kind === 'changes') return 'sent';
+  if(r.kind === 'weekPlan' || r.kind === 'weekReview' || r.kind === 'weekly') return 'weekly';
+  if(r.kind === 'coverage') return 'sample';
+  if(r.kind === 'review') return REVIEW_TYPE_KIND_[r.type] || '';
+  return '';
+}
+function workKindOfItem_(i){ return (i && AGENDA_CAT_KIND_[i.cat]) || ''; }
+function isWorkItem_(i){ return !!i && WORK_AGENDA_CATS_.includes(i.cat); }
+function workKindOfNudge_(x){ return !x ? '' : x.key === 'weekly' ? 'weekly' : (x.key === 'diary' || x.key === 'combined') ? 'diary' : ''; }
+// Does a bell row belong to a counter?
+function workRowIn_(k, row, part){
+  if(part === 'pending') return k === 'overdue' ? (row.when === 'Overdue' && !!workKindOfPending_(row)) : workKindOfPending_(row) === k;
+  if(part === 'nudges') return workKindOfNudge_(row) === k;
+  if(k === 'overdue') return part === 'overdue' && isWorkItem_(row);
+  if(k === 'today') return part === 'today' && isWorkItem_(row);
+  return workKindOfItem_(row) === k;
+}
+// The bell's data narrowed to one counter, for the drawer opened from it.
+function workKindFilter_(a, k){
+  return {
+    pending: a.pending.filter(r => workRowIn_(k, r, 'pending')),
+    overdue: a.overdue.filter(i => workRowIn_(k, i, 'overdue')),
+    today:   a.today.filter(i => workRowIn_(k, i, 'today')),
+    soon:    (k === 'overdue' || k === 'today') ? [] : a.soon.filter(i => workRowIn_(k, i, 'soon')),
+    nudges:  a.nudges.filter(x => workRowIn_(k, x, 'nudges'))
+  };
+}
+// [{ key, label, dot, n, danger }] in the fixed order above, only those with something.
+function workCounters_(a){
+  if(!a) return [];
+  return WORK_KINDS_.map(w => {
+    const f = workKindFilter_(a, w.key);
+    const n = f.pending.reduce((t, r) => t + (r.kind === 'diary' ? (r.n || 1) : 1), 0) + f.overdue.length + f.today.length
+      // A logging nudge only stands in when there is no list of days for it.
+      + f.nudges.reduce((t, x) => t + (workKindOfNudge_(x) === 'diary' ? Math.max(1, x.days || 1) : 1), 0);
+    const danger = w.key === 'overdue' || w.key === 'sent' || f.overdue.length > 0 || f.nudges.length > 0
+      || f.pending.some(r => r.when === 'Overdue' || r.kind === 'coverage');
+    return Object.assign({}, w, { n, danger: n > 0 && danger });
+  }).filter(w => w.n > 0);
+}
+function workCountersHtml_(list){
+  return list.map(w => `<button type="button" class="wc${w.danger ? ' danger' : ''}" data-k="${w.key}" onclick="openAlertsDrawer(this.dataset.k)"
+      aria-label="${escapeHtml(w.label)}: ${w.n}" title="${escapeHtml(w.label)}: ${w.n} ${w.key === 'diary' ? (w.n === 1 ? 'day' : 'days') + ' with nothing written' : 'needing attention'}"><i style="background:${w.dot};" aria-hidden="true"></i><span>${escapeHtml(w.label)}</span><b>${w.n > 99 ? '99+' : w.n}</b></button>`).join('');
+}
+function paintWorkCounters_(a){
+  const box = document.getElementById('workCounters');
+  if(!box) return;
+  const list = state.identity ? workCounters_(a) : [];
+  box.innerHTML = list.length ? workCountersHtml_(list) : '';
+  box.hidden = !list.length;
+}
+
 function viewAlerts(){
   const today = todayStr();
   let pending = [];
