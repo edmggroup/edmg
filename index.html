@@ -9,7 +9,7 @@
      decide whether to offer "Update now". Bump it on every deployment; if it's
      ever left unchanged, no banner appears and the app simply updates silently
      on the next open, exactly as it did before this existed. -->
-<meta name="app-build" content="2026-12-26-2">
+<meta name="app-build" content="2026-12-27-1">
 <!-- The version people see. This and app-build above are the only two
      places either value is written; everything on screen reads them. -->
 <meta name="app-version" content="1.12">
@@ -1052,7 +1052,7 @@
   /* The counters under the top bar: quiet pills, one per kind, lined up
      under the bell. Only the number carries weight; it turns red when
      something of that kind is overdue or sent back. */
-  .tb-counters{ display:flex; justify-content:flex-end; align-items:center; gap:6px; padding:7px 28px;
+  .tb-counters{ display:flex; justify-content:flex-start; align-items:center; gap:6px; padding:7px 28px;
     background:var(--surface); border-bottom:1px solid var(--border); overflow-x:auto; scrollbar-width:none; }
   .tb-counters::-webkit-scrollbar{ display:none; }
   .tb-counters[hidden]{ display:none; }
@@ -1062,6 +1062,19 @@
   .wc i{ width:8px; height:8px; border-radius:50%; flex-shrink:0; }
   .wc b{ color:var(--ink); font-weight:700; font-variant-numeric:tabular-nums; }
   .wc.danger b{ color:var(--danger); }
+  /* The bell leads the row: the total, in the one filled pill. */
+  .wc-bell{ appearance:none; display:inline-flex; align-items:center; gap:7px; flex-shrink:0; min-height:30px; padding:5px 13px 5px 11px;
+    border:1px solid var(--navy); border-radius:999px; background:var(--navy); color:#fff; font:inherit; font-size:12.5px; font-weight:600;
+    white-space:nowrap; cursor:pointer; margin-right:6px; }
+  .wc-bell b{ font-size:13.5px; font-weight:750; font-variant-numeric:tabular-nums; }
+  .wc-bell.none{ background:var(--surface); color:var(--ink-soft); border-color:var(--border); }
+  .wc-bell:focus-visible{ outline:2px solid var(--navy); outline-offset:2px; }
+  .bell-sec{ margin-bottom:2px; }
+  .bell-n{ opacity:.75; font-weight:700; }
+  .bell-n.danger{ color:var(--danger); opacity:1; }
+  .bell-n.soon{ font-size:11.5px; font-weight:500; opacity:.6; }
+  .bell-hint{ font-size:12.5px; color:var(--ink-soft); margin:0 0 6px 16px; }
+  .bell-head-n{ display:inline-block; min-width:22px; padding:1px 8px; margin-left:6px; border-radius:999px; background:var(--navy); color:#fff; font-size:12px; text-align:center; }
   .wc:hover{ border-color:var(--navy); }
   .wc:focus-visible{ outline:2px solid var(--navy); outline-offset:2px; }
   .bell-only{ font-size:13px; color:var(--ink-soft); margin:0 0 12px; }
@@ -1626,7 +1639,7 @@
     .report-table th, .report-table td{ white-space:nowrap; }
     .topbar{ padding:10px 14px; flex-wrap:wrap; row-gap:9px; }
     .md-grid{ grid-template-columns:minmax(0, 1fr); }
-    .tb-counters{ justify-content:flex-start; padding:7px 14px; }
+    .tb-counters{ padding:7px 14px; }
     .brand{ flex:1; min-width:0; }
     .brand-name{ font-size:15px; }
     .brand-subtitle{ display:none; }
@@ -1663,19 +1676,12 @@
     </div>
     <div class="identity-pill">
       <button class="switch-link" id="installAppBtn" onclick="installApp()" style="display:none;">⬇ Install App</button>
-      <button class="tb-bell" id="alertsBellBtn" onclick="toggleAlertsDrawer()"
-        aria-label="Reminders and alerts" title="Reminders &amp; alerts">
-        <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"
-          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"
-          ><path d="M5 13V9a5 5 0 0110 0v4l1.5 1.5h-13L5 13z"/><path d="M8 17a2 2 0 004 0"/></svg>
-        <span class="tb-badge" id="alertsBellBadge" style="display:none;"></span>
-      </button>
       <button class="switch-link" onclick="openHelpModal()">? Help</button>
       <span class="identity-badge" id="identityBadge"></span>
       <button class="switch-link" onclick="switchUser()">Sign out</button>
     </div>
   </div>
-  <div id="workCounters" class="tb-counters" role="toolbar" aria-label="What needs doing, by kind" hidden></div>
+  <div id="workCounters" class="tb-counters" role="toolbar" aria-label="Pending, by kind" hidden></div>
   <div id="previewBar"></div>
   <div id="appUpdateBar"></div>
   <div class="layout">
@@ -3814,7 +3820,6 @@ const NAV_GROUPS = [
     { key:'approvals', label:'Pending Review', supervisorOnly:true },
     { key:'changesRequested', label:'Changes Requested', studentOnly:true },
     { key:'calendar', label:'Calendar & Planner' },
-    { key:'alerts', label:'Alerts' },
     { key:'workDiary', label:'Work Diary' },
     { key:'weekly', label:'Weekly Plan' },
   ]},
@@ -4020,7 +4025,7 @@ function renderView(){
   else if(state.view==='approvals') main.innerHTML = viewApprovals();
   else if(state.view==='changesRequested') main.innerHTML = viewChangesRequested();
   else if(state.view==='calendar') main.innerHTML = viewCalendar();
-  else if(state.view==='alerts') main.innerHTML = viewAlerts();
+  else if(state.view==='alerts'){ state.view = 'overview'; main.innerHTML = viewOverview(); startLiveClock(); setTimeout(() => openAlertsDrawer(), 0); }
   else if(state.view==='proposal') main.innerHTML = viewProposal();
   else if(state.view==='thesis') main.innerHTML = viewThesis();
   else if(state.view==='rac') main.innerHTML = viewRac();
@@ -4077,6 +4082,8 @@ function readViewFromAddress_(){
   try{
     const q = new URLSearchParams((location.hash || '').replace(/^#/, ''));
     const v = q.get('view');
+    // The Alerts page became the bell's list: an old link opens that.
+    if(v === 'alerts'){ setTimeout(() => { if(state.identity) openAlertsDrawer(); }, 400); return; }
     if(!v || !canSeeView_(v)) return;
     state.view = v;
     const g = navGroupOfView_(v);
@@ -6075,7 +6082,11 @@ function dashStateLine_(){
   } catch(e){ return ''; }   // never take the dashboard down for a summary
   const n = (count, one, many) => `<b>${count}</b> ${count === 1 ? one : many}`;
   let first;
-  if(overdue && due)      first = `${n(overdue,'item is','items are')} overdue and ${due} due today.`;
+  // A scholar reads the same one number as their bell, so the two never disagree.
+  let mine = null;
+  if(state.identity && state.identity.role === 'student'){ try{ mine = workTotal_(workCounters_(alertsBellData_())); }catch(e){ mine = null; } }
+  if(mine !== null)       first = mine ? `${n(mine, 'thing is', 'things are')} pending \u2014 the bell above lists them by kind.` : 'Nothing is pending.';
+  else if(overdue && due) first = `${n(overdue,'item is','items are')} overdue and ${due} due today.`;
   else if(overdue)        first = `${n(overdue,'item is','items are')} overdue.`;
   else if(due)            first = `${n(due,'item is','items are')} due today.`;
   else                    first = 'Nothing overdue, nothing due today.';
@@ -6087,7 +6098,7 @@ function dashStateLine_(){
       : 'on ' + d.toLocaleDateString('en-GB', { weekday:'long' }) + ', ' + fmtDate(next.plannedDate);
     second = ` ${isSupervisorLike() ? 'The next meeting is' : 'Your next meeting is'} ${soon}.`;
   }
-  return `<div class="dash-state ${overdue ? 'has-overdue' : ''}">${first}${second}</div>`;
+  return `<div class="dash-state ${(mine !== null ? mine : overdue) ? 'has-overdue' : ''}">${first}${second}</div>`;
 }
 // The things people add week by week. Anything rarer is one click away in the
 // menu and does not earn a button here.
@@ -6125,7 +6136,7 @@ function needsAttentionHtml_(){
     <div class="entry-card compact-card needs-attention" style="margin-bottom:18px;">
       ${nudgeRows}
       ${items.slice(0,6).map(i => agendaRowHtml_(i, true)).join('')}
-      ${items.length > 6 ? `<div class="entry-actions" style="margin-top:8px;"><span class="task-link" style="font-size:12px;" onclick="goView('alerts')">See all ${items.length} →</span></div>` : ''}
+      ${items.length > 6 ? `<div class="entry-actions" style="margin-top:8px;"><span class="task-link" style="font-size:12px;" onclick="openAlertsDrawer()">See all pending →</span></div>` : ''}
     </div>`;
 }
 function todayPanelHtml_(){
@@ -7474,7 +7485,7 @@ function alertCategorySection_(){
   return `
     <h3 class="panel-title" style="margin:24px 0 10px;"><span class="dot" style="background:var(--navy);"></span>Alerts — what counts, and how far ahead</h3>
     <div class="entry-card">
-      <div class="entry-block" style="margin-bottom:12px;">The <b>Alerts</b> page gathers every date in the app. A category appears there once its date is within the number of days set here — a conference deadline is worth knowing weeks out, a planner task is not. Anything already past its date is shown as overdue whatever the setting. These change what the <i>Alerts page</i> shows; the calendar always shows the whole month.</div>
+      <div class="entry-block" style="margin-bottom:12px;">These decide what the <b>Pending</b> bell counts and lists. A category is counted once its date is due, and shown under <i>Coming up</i> once its date is within the number of days set here — a conference deadline is worth knowing weeks out, a planner task is not. Anything already past its date counts as overdue whatever the setting. The calendar always shows everything.</div>
       <div class="table-scroll">
         <table class="report-table" style="margin:0;">
           <thead><tr><th style="width:46%;">Category</th><th style="width:14%;">Alert</th><th>Start showing</th></tr></thead>
@@ -9952,21 +9963,9 @@ function paintZeroStats_(){
   });
 }
 function paintAlertsBell_(){
-  const btn = document.getElementById('alertsBellBtn');
-  const badge = document.getElementById('alertsBellBadge');
-  if(!btn || !badge) return;
-  let n = 0, a = null;
-  try{
-    a = alertsBellData_();
-    // The work diary has its own counter under the top bar, so the bell
-    // leaves it out rather than counting it twice.
-    n = a.pending.filter(r => r.kind !== 'diary').length + a.overdue.length + a.today.length
-      + a.nudges.filter(x => workKindOfNudge_(x) !== 'diary').length;
-  }catch(e){ n = 0; a = null; } // a count is never worth taking the top bar down for
-  try{ paintWorkCounters_(a); }catch(e){ /* the counters are a convenience; the bell still works */ }
-  badge.textContent = n > 99 ? '99+' : String(n);
-  badge.style.display = n ? 'block' : 'none';
-  btn.setAttribute('aria-label', n ? n + ' reminders and alerts' : 'Reminders and alerts');
+  let a = null;
+  try{ a = alertsBellData_(); }catch(e){ a = null; } // a count is never worth taking the page down for
+  try{ paintWorkCounters_(a); }catch(e){ /* the row is a convenience; the page still works */ }
 }
 function toggleAlertsDrawer(){
   if(document.getElementById('alertsDrawer')) closeAlertsDrawer();
@@ -10014,42 +10013,41 @@ function openAlertsDrawer(only){
   closeAlertsDrawer();
   const all = alertsBellData_();
   const k = typeof only === 'string' && WORK_KINDS_.some(w => w.key === only) ? only : '';
-  const a = k ? workKindFilter_(all, k) : all;
-  const sec = (title, body, count, danger, id) => !count ? '' : `
-    <h3 class="panel-title" id="${id}"><span class="dot" style="background:${danger ? 'var(--danger)' : 'var(--navy)'};"></span>${title} <span style="opacity:.6; font-weight:500;">${count}</span></h3>
-    <div class="entry-card compact-card">${body}</div>`;
+  const kinds = k ? WORK_KINDS_.filter(w => w.key === k) : WORK_KINDS_;
+  let total = 0, sections = '';
+  kinds.forEach(w => {
+    const f = workKindFilter_(all, w.key), n = workCountOf_(f);
+    if(!n) return;
+    total += n;
+    const red = w.key === 'overdue' || w.key === 'sent' || f.overdue.length > 0 || f.nudges.length > 0 || f.pending.some(r => r.when === 'Overdue' || r.kind === 'coverage');
+    sections += `<h3 class="panel-title bell-sec" id="bs-${w.key}"><span class="dot" style="background:${w.dot};"></span>${escapeHtml(w.label)} <span class="bell-n${red ? ' danger' : ''}">${n}</span></h3>
+      <div class="bell-hint">${escapeHtml(workKindHint_(w.key, n))}</div>
+      <div class="entry-card compact-card">${bellPendingRowsHtml_(f.pending) + nudgeRowsHtml_(f.nudges)
+        + f.overdue.map(i => agendaRowHtml_(i, true)).join('') + f.today.map(i => agendaRowHtml_(i, false)).join('')}</div>`;
+  });
+  // Coming up: the next items of the same kinds, shown but not counted.
+  const soon = (k ? workKindFilter_(all, k).soon : all.soon.filter(isWorkItem_));
   let lastDay = '', soonHtml = '';
-  a.soon.slice(0, 30).forEach(i => {
+  soon.slice(0, 30).forEach(i => {
     if(i.date !== lastDay){ soonHtml += `<div class="ag-day">${escapeHtml(fmtDate(i.date))}</div>`; lastDay = i.date; }
     soonHtml += agendaRowHtml_(i, false);
   });
-  const nudgeRows = nudgeRowsHtml_(a.nudges);
-  const anything = a.pending.length + a.overdue.length + a.today.length + a.nudges.length + a.soon.length;
   const kindLabel = k ? WORK_KINDS_.find(w => w.key === k).label : '';
   const showing = k ? `<div class="bell-only">Showing <b>${escapeHtml(kindLabel)}</b> only \u00b7 <button type="button" class="task-link" onclick="openAlertsDrawer()">Show everything</button></div>` : '';
-  const body = showing + (anything === 0
-    ? `<div class="entry-card compact-card"><div class="entry-meta">${k ? 'Nothing of this kind needs you now.' : 'Nothing waiting, nothing overdue, nothing due today, and nothing coming up inside the alert window.'}</div></div>`
-    : (k ? '' : bellSummaryHtml_(a))
-      + sec('Waiting on you', bellPendingRowsHtml_(a.pending), a.pending.length, true, 'bs-pending')
-      + sec('Overdue', nudgeRows + a.overdue.map(i => agendaRowHtml_(i, true)).join(''),
-          a.overdue.length + a.nudges.length, true, 'bs-overdue')
-      + sec('Today', a.today.map(i => agendaRowHtml_(i, false)).join(''), a.today.length, false, 'bs-today')
-      + sec('Coming up', soonHtml + (a.soon.length > 30 ? `<div class="entry-meta" style="margin-top:8px;">… and ${a.soon.length - 30} more.</div>` : ''), a.soon.length, false, 'bs-soon'));
+  const body = showing
+    + (total ? sections : `<div class="entry-card compact-card"><div class="entry-meta">${k ? 'Nothing of this kind is pending.' : 'Nothing is pending. Well done.'}</div></div>`)
+    + (soon.length ? `<h3 class="panel-title bell-sec" id="bs-soon"><span class="dot" style="background:var(--ink-faint);"></span>Coming up <span class="bell-n soon">not counted yet</span></h3>
+      <div class="entry-card compact-card">${soonHtml}${soon.length > 30 ? `<div class="entry-meta" style="margin-top:8px;">\u2026 and ${soon.length - 30} more.</div>` : ''}</div>` : '');
   const wrap = document.createElement('div');
   wrap.id = 'alertsDrawer';
   wrap.innerHTML = `
     <div class="alert-drawer-backdrop" onclick="closeAlertsDrawer()"></div>
-    <aside class="alert-drawer" role="dialog" aria-modal="true" aria-label="Reminders and alerts">
+    <aside class="alert-drawer" role="dialog" aria-modal="true" aria-label="Pending">
       <div class="alert-drawer-head">
-        <b>Reminders &amp; alerts</b>
+        <b>${k ? escapeHtml(kindLabel) : 'Pending'} <span class="bell-head-n">${total}</span></b>
         <button class="small-btn" onclick="closeAlertsDrawer()" aria-label="Close">&times;</button>
       </div>
-      <div class="alert-drawer-body">
-        ${body}
-        <div class="alert-drawer-foot">
-          <span class="task-link" style="font-size:12.5px;" onclick="closeAlertsDrawer(); goView('alerts')">Open the Alerts page →</span>
-        </div>
-      </div>
+      <div class="alert-drawer-body">${body}</div>
     </aside>`;
   document.body.appendChild(wrap);
   const close = wrap.querySelector('.alert-drawer-head .small-btn');
@@ -10269,72 +10267,99 @@ function viewMyDay(){
    and proposal results are not scholars' work, so they stay in the bell
    only. A counter opens the bell on its items. */
 const WORK_KINDS_ = [
-  { key:'diary',    label:'Work diary',       dot:'var(--stat-rose)' },
-  { key:'sent',     label:'Sent back',        dot:'var(--danger)' },
-  { key:'weekly',   label:'Weekly plan',      dot:'var(--stat-blue)' },
-  { key:'sample',   label:'Characterization', dot:'var(--stat-cyan)' },
-  { key:'analysis', label:'Analysis',         dot:'var(--stat-teal)' },
-  { key:'paper',    label:'Papers',           dot:'var(--stat-purple)' },
-  { key:'overdue',  label:'Overdue',          dot:'var(--danger)' },
-  { key:'today',    label:'Due today',        dot:'var(--navy)' }
+  { key:'diary',    label:'Work diary',          dot:'var(--stat-rose)' },
+  { key:'sent',     label:'Sent back',           dot:'var(--danger)' },
+  { key:'weekly',   label:'Weekly plan',         dot:'var(--stat-blue)' },
+  { key:'sample',   label:'Characterization',    dot:'var(--stat-cyan)' },
+  { key:'analysis', label:'Analysis',            dot:'var(--stat-teal)' },
+  { key:'paper',    label:'Papers',              dot:'var(--stat-purple)' },
+  { key:'review',   label:'Other reviews',       dot:'var(--stat-indigo)' },
+  { key:'confirm',  label:'Meetings to confirm', dot:'var(--stat-indigo)' },
+  { key:'overdue',  label:'Overdue',             dot:'var(--danger)' },
+  { key:'today',    label:'Due today',           dot:'var(--navy)' }
 ];
+// What each heading in the list tells its reader to do, in plain words.
+function workKindHint_(k, n){
+  const staff = isSupervisorLike();
+  const H = {
+    diary:    (n === 1 ? 'day' : 'days') + ' with nothing written \u00b7 write them in the Work Diary',
+    sent:     'fix and send again',
+    weekly:   staff ? 'weekly plans to review' : 'plan this week, or record last week\u2019s review',
+    sample:   staff ? 'requests to review' : 'results expected, or characterization still needed',
+    analysis: staff ? 'analyses to review' : 'analysis due',
+    paper:    staff ? 'paper stages to review' : 'paper milestones due',
+    review:   'work plans, thesis plans, RAC, conferences, lab work, funding, courses and leave to review',
+    confirm:  'confirm, or suggest another time',
+    overdue:  'past their date: lab work, meetings, reminders, plans and the like',
+    today:    'due today: lab work, meetings, reminders, plans and the like'
+  };
+  return H[k] || '';
+}
 const REVIEW_TYPE_KIND_ = { weekly:'weekly', sample:'sample', analysis:'analysis', paper:'paper' };
 const AGENDA_CAT_KIND_ = { sample:'sample', analysis:'analysis', paper:'paper' };
-// The agenda kinds that are scholars' work, for Overdue and Due today.
+// The agenda kinds that are scholars' work. Holidays, events, leave,
+// consumables, courses and proposal results are not, so they are not pending.
 const WORK_AGENDA_CATS_ = ['meeting', 'conference', 'rac', 'paper', 'labwork', 'sample', 'analysis', 'thesis', 'goal', 'task', 'reminder'];
+function isWorkItem_(i){ return !!i && WORK_AGENDA_CATS_.includes(i.cat); }
 function workKindOfPending_(r){
   if(!r) return '';
   if(r.kind === 'diary') return 'diary';
   if(r.kind === 'changes') return 'sent';
   if(r.kind === 'weekPlan' || r.kind === 'weekReview' || r.kind === 'weekly') return 'weekly';
   if(r.kind === 'coverage') return 'sample';
-  if(r.kind === 'review') return REVIEW_TYPE_KIND_[r.type] || '';
+  if(r.kind === 'confirm') return 'confirm';
+  if(r.kind === 'review') return REVIEW_TYPE_KIND_[r.type] || 'review';
   return '';
 }
-function workKindOfItem_(i){ return (i && AGENDA_CAT_KIND_[i.cat]) || ''; }
-function isWorkItem_(i){ return !!i && WORK_AGENDA_CATS_.includes(i.cat); }
 function workKindOfNudge_(x){ return !x ? '' : x.key === 'weekly' ? 'weekly' : (x.key === 'diary' || x.key === 'combined') ? 'diary' : ''; }
-// Does a bell row belong to a counter?
-function workRowIn_(k, row, part){
-  if(part === 'pending') return k === 'overdue' ? (row.when === 'Overdue' && !!workKindOfPending_(row)) : workKindOfPending_(row) === k;
-  if(part === 'nudges') return workKindOfNudge_(row) === k;
-  if(k === 'overdue') return part === 'overdue' && isWorkItem_(row);
-  if(k === 'today') return part === 'today' && isWorkItem_(row);
-  return workKindOfItem_(row) === k;
+// An overdue or due-today item: its own kind if it has a counter, otherwise Overdue or Due today.
+function workKindOfItem_(i, part){
+  if(!isWorkItem_(i)) return '';
+  return AGENDA_CAT_KIND_[i.cat] || (part === 'overdue' ? 'overdue' : part === 'today' ? 'today' : 'other');
 }
-// The bell's data narrowed to one counter, for the drawer opened from it.
+// The bell's data narrowed to one counter. Coming-up items are shown with
+// their kind, but never counted.
 function workKindFilter_(a, k){
+  const soonKind = i => AGENDA_CAT_KIND_[i.cat] || 'other';
   return {
-    pending: a.pending.filter(r => workRowIn_(k, r, 'pending')),
-    overdue: a.overdue.filter(i => workRowIn_(k, i, 'overdue')),
-    today:   a.today.filter(i => workRowIn_(k, i, 'today')),
-    soon:    (k === 'overdue' || k === 'today') ? [] : a.soon.filter(i => workRowIn_(k, i, 'soon')),
-    nudges:  a.nudges.filter(x => workRowIn_(k, x, 'nudges'))
+    pending: a.pending.filter(r => workKindOfPending_(r) === k),
+    nudges:  a.nudges.filter(x => workKindOfNudge_(x) === k),
+    overdue: a.overdue.filter(i => workKindOfItem_(i, 'overdue') === k),
+    today:   a.today.filter(i => workKindOfItem_(i, 'today') === k),
+    soon:    (k === 'overdue' || k === 'today') ? [] : a.soon.filter(i => isWorkItem_(i) && soonKind(i) === k)
   };
+}
+function workCountOf_(f){
+  return f.pending.reduce((t, r) => t + (r.kind === 'diary' ? (r.n || 1) : 1), 0)
+    // A logging nudge only stands in when there is no list of days for it.
+    + f.nudges.reduce((t, x) => t + (workKindOfNudge_(x) === 'diary' ? Math.max(1, x.days || 1) : 1), 0)
+    + f.overdue.length + f.today.length;
 }
 // [{ key, label, dot, n, danger }] in the fixed order above, only those with something.
 function workCounters_(a){
   if(!a) return [];
   return WORK_KINDS_.map(w => {
-    const f = workKindFilter_(a, w.key);
-    const n = f.pending.reduce((t, r) => t + (r.kind === 'diary' ? (r.n || 1) : 1), 0) + f.overdue.length + f.today.length
-      // A logging nudge only stands in when there is no list of days for it.
-      + f.nudges.reduce((t, x) => t + (workKindOfNudge_(x) === 'diary' ? Math.max(1, x.days || 1) : 1), 0);
+    const f = workKindFilter_(a, w.key), n = workCountOf_(f);
     const danger = w.key === 'overdue' || w.key === 'sent' || f.overdue.length > 0 || f.nudges.length > 0
       || f.pending.some(r => r.when === 'Overdue' || r.kind === 'coverage');
     return Object.assign({}, w, { n, danger: n > 0 && danger });
   }).filter(w => w.n > 0);
 }
+function workTotal_(list){ return list.reduce((t, w) => t + w.n, 0); }
+const BELL_SVG_ = `<svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13V9a5 5 0 0110 0v4l1.5 1.5h-13L5 13z"/><path d="M8 17a2 2 0 004 0"/></svg>`;
 function workCountersHtml_(list){
-  return list.map(w => `<button type="button" class="wc${w.danger ? ' danger' : ''}" data-k="${w.key}" onclick="openAlertsDrawer(this.dataset.k)"
-      aria-label="${escapeHtml(w.label)}: ${w.n}" title="${escapeHtml(w.label)}: ${w.n} ${w.key === 'diary' ? (w.n === 1 ? 'day' : 'days') + ' with nothing written' : 'needing attention'}"><i style="background:${w.dot};" aria-hidden="true"></i><span>${escapeHtml(w.label)}</span><b>${w.n > 99 ? '99+' : w.n}</b></button>`).join('');
+  const total = workTotal_(list), shown = total > 999 ? '999+' : String(total);
+  const bell = `<button type="button" class="wc-bell${total ? '' : ' none'}" id="alertsBellBtn" onclick="toggleAlertsDrawer()"
+      aria-label="${total ? total + ' pending \u2014 open the list' : 'Nothing pending \u2014 open the list'}" title="${total ? 'Everything pending, by kind' : 'Nothing pending'}">${BELL_SVG_}<span>${total ? 'Pending' : 'Nothing pending'}</span><b id="alertsBellBadge"${total ? '' : ' hidden'}>${total ? shown : ''}</b></button>`;
+  return bell + list.map(w => `<button type="button" class="wc${w.danger ? ' danger' : ''}" data-k="${w.key}" onclick="openAlertsDrawer(this.dataset.k)"
+      aria-label="${escapeHtml(w.label)}: ${w.n}" title="${escapeHtml(w.label)}: ${w.n} \u2014 ${escapeHtml(workKindHint_(w.key, w.n))}"><i style="background:${w.dot};" aria-hidden="true"></i><span>${escapeHtml(w.label)}</span><b>${w.n > 99 ? '99+' : w.n}</b></button>`).join('');
 }
 function paintWorkCounters_(a){
   const box = document.getElementById('workCounters');
   if(!box) return;
-  const list = state.identity ? workCounters_(a) : [];
-  box.innerHTML = list.length ? workCountersHtml_(list) : '';
-  box.hidden = !list.length;
+  if(!state.identity){ box.innerHTML = ''; box.hidden = true; return; }
+  box.innerHTML = workCountersHtml_(workCounters_(a));
+  box.hidden = false;
 }
 
 function viewAlerts(){
