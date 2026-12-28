@@ -9,7 +9,7 @@
      decide whether to offer "Update now". Bump it on every deployment; if it's
      ever left unchanged, no banner appears and the app simply updates silently
      on the next open, exactly as it did before this existed. -->
-<meta name="app-build" content="2026-12-28-4">
+<meta name="app-build" content="2026-12-28-5">
 <!-- The version people see. This and app-build above are the only two
      places either value is written; everything on screen reads them. -->
 <meta name="app-version" content="1.12">
@@ -322,6 +322,7 @@
     .dl-what{ grid-column:2; grid-row:1; }
     .dl-st{ grid-column:2; justify-content:flex-start; }
   }
+
   /* The user guide block at the top of the Help window */
   .help-guide{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; padding:16px 18px; margin:0 0 20px; border-radius:10px; background:var(--navy-wash); border:1px solid #CBD6E6; }
   .help-guide .hg-icon{ width:40px; height:40px; border-radius:9px; background:var(--navy); color:#fff; display:inline-flex; align-items:center; justify-content:center; flex-shrink:0; }
@@ -1071,15 +1072,42 @@
   .lsw.late{ background:var(--danger-wash); border:1px solid var(--danger); }
   .lsw.done{ background:var(--success-wash); border:1px solid var(--success); }
   .lsw.done2{ background:color-mix(in srgb, var(--success) 22%, var(--surface)); border:1px solid var(--success); }
-  .clog-scroll{ overflow-x:auto; }
-  .clog-grid{ border-collapse:separate; border-spacing:4px; min-width:100%; font-size:12.5px; }
-  .clog-grid th{ font-weight:500; color:var(--ink-faint); text-align:left; padding:2px 6px; white-space:nowrap; }
-  .clog-grid th.cl-bh{ min-width:120px; }
-  .clog-grid tbody th{ color:var(--ink); }
+  /* One row per batch: its name, then its own techniques three across,
+     wrapping onto as many lines as it needs. Nothing scrolls, however many
+     techniques a batch has. Where three would be too narrow to read (a small
+     laptop, a tablet, a phone) it takes two a row, and one on the narrowest:
+     each cell is at least 132 px, and never more than three fit. */
+  .clog-list{ display:flex; flex-direction:column; font-size:12.5px; }
+  .clb-row{ display:grid; grid-template-columns:150px minmax(0, 1fr); gap:6px 14px; align-items:start; padding:10px 0; border-top:1px solid var(--border); }
+  .clb-row:first-child{ border-top:0; padding-top:4px; }
+  .clb-name{ padding-top:6px; min-width:0; }
+  .clb-name span{ display:block; font-weight:400; font-size:11.5px; color:var(--ink-faint); }
+  .clb-cells{ display:grid; grid-template-columns:repeat(auto-fill, minmax(max(132px, calc((100% - 12px) / 3)), 1fr)); gap:6px; }
+  .clb-none{ padding-top:6px; }
+  /* On a phone the batch name goes above its cells. */
+  @media (max-width: 760px){
+    .clb-row{ grid-template-columns:1fr; gap:6px; }
+    .clb-name{ padding-top:0; }
+  }
   .cl-batch{ appearance:none; border:0; background:none; padding:0; font:inherit; font-weight:600; color:var(--ink); cursor:pointer; text-align:left; }
   .cl-batch:hover{ text-decoration:underline; }
-  .clog-grid tbody th span{ display:block; font-weight:400; font-size:11.5px; color:var(--ink-faint); white-space:normal; max-width:200px; }
-  .cl-c{ position:relative; border-radius:7px; min-width:96px; vertical-align:top; }
+  .cl-c{ position:relative; border-radius:7px; min-width:0; }
+  .cl-c .cl-h{ display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:2px; }
+  .cl-c .cl-t{ font-weight:650; font-size:12.5px; color:var(--ink); min-width:0; overflow-wrap:anywhere; }
+  .cl-c .cl-w{ font-size:11.5px; font-weight:600; white-space:nowrap; }
+  .cl-c .cl-s{ display:block; }
+  /* Sent, Expected, Received: a label column and a date column. */
+  .cl-c .cl-d{ display:grid; grid-template-columns:auto minmax(0, 1fr); column-gap:10px; row-gap:1px; font-weight:400; }
+  .cl-c .cl-k{ color:var(--ink-faint); }
+  .cl-c .cl-v{ font-weight:550; overflow-wrap:anywhere; }
+  .cl-c .cl-v.good{ color:var(--success); }
+  .cl-c .cl-v.bad{ color:var(--danger); }
+  .cl-c .cl-x{ white-space:nowrap; }
+  .cl-c{ container-type:inline-size; }
+  @container (max-width: 240px){
+    .cl-c .cl-x{ display:block; }
+    .cl-c .cl-dot{ display:none; }
+  }
   .cl-c .cl-open{ appearance:none; border:0; background:none; width:100%; text-align:left; font:inherit; font-size:12px; line-height:1.35; padding:7px 9px; color:inherit; cursor:pointer; border-radius:7px; }
   .cl-c .cl-open:focus-visible{ outline:2px solid var(--navy); outline-offset:1px; }
   .cl-c.st-plan{ background:var(--neutral-wash); color:var(--ink-soft); }
@@ -1087,7 +1115,6 @@
   .cl-c.st-late{ background:var(--danger-wash); color:var(--danger); }
   .cl-c.st-done{ background:var(--success-wash); color:var(--success); }
   .cl-c.st-done2{ background:color-mix(in srgb, var(--success) 20%, var(--surface)); color:var(--success); font-weight:600; }
-  .cl-c.cl-none{ color:var(--border-strong); text-align:center; }
   .cl-c.picked{ box-shadow:0 0 0 2px var(--navy) inset; }
   .cl-tick{ position:absolute; top:4px; right:5px; line-height:0; }
   .cl-tick input{ width:15px; height:15px; margin:0; cursor:pointer; }
@@ -15590,28 +15617,47 @@ function logHeadHtml_(g, sub, chips){
 }
 
 // ---- characterization: batches by technique ----
+// A log date: '12 Dec', with the year only when it is far from today.
+const logDate_ = d => d ? shortDate_(d) + (Math.abs(daysBetween_(d, todayStr()) || 0) > 180 ? ' ' + d.slice(0, 4) : '') : '';
+const daysLate_ = n => n === 1 ? '1 day late' : n + ' days late';
+// A run's dates, one per line: when it was sent, when its results were
+// expected, and when they came, with whether they came on time. A date the
+// run never had shows as a dash; nothing is filled in or saved.
+function runDatesHtml_(s, extra){
+  const line = (k, v, cls) => `<span class="cl-k">${k}</span><span class="cl-v${cls ? ' ' + cls : ''}">${v}</span>`;
+  // The note after a date ('on time', '2 days late') keeps together, and in a
+  // narrow cell drops to its own line under the date.
+  const note = t => ` <span class="cl-x"><span class="cl-dot">\u00b7 </span>${t}</span>`;
+  const sent = s && s.submittedDate, exp = s && s.expectedDate, got = s && s.resultsReceivedDate;
+  let gotText = '\u2014', gotCls = '';
+  if(got){
+    const late = exp ? daysBetween_(exp, got) : null;
+    gotText = logDate_(got) + (late === null ? '' : note(late > 0 ? daysLate_(late) : 'on time'));
+    gotCls = late > 0 ? 'bad' : late !== null ? 'good' : '';
+  }
+  return `<span class="cl-d">${line('Sent', sent ? logDate_(sent) : '\u2014')}${line('Expected', exp ? logDate_(exp) + (extra && extra.expLate ? note(daysLate_(extra.expLate)) : '') : '\u2014')}${extra && extra.needed ? line('Needed by', logDate_(extra.needed.date) + note(daysLate_(extra.needed.late))) : ''}${line('Received', gotText, gotCls)}</span>`;
+}
 function charCellHtml_(c, r, key){
-  if(!r) return `<td class="cl-c cl-none"><span aria-label="Not planned for this batch">\u2014</span></td>`;
   const b = c.batch, can = canActOnBatch_(b);
   const waiting = r.runs.filter(s => !s.resultsReceivedDate).sort((x, y) => (y.submittedDate || '').localeCompare(x.submittedDate || ''))[0];
   const got = r.runs.filter(s => s.resultsReceivedDate).sort((x, y) => (y.resultsReceivedDate || '').localeCompare(x.resultsReceivedDate || ''))[0];
   const late = r.overdueDays > 0;
-  let st, text, act = '';
-  if(r.step === 3){ st = 'done2'; text = '\u2713 analysed'; }
-  else if(r.step === 2){ st = 'done'; text = '\u2713 received ' + shortDate_(got && got.resultsReceivedDate); }
+  let st, text, word = '', act = '';
+  if(r.step === 3){ st = 'done2'; word = '\u2713 analysed'; text = runDatesHtml_(got); }
+  else if(r.step === 2){ st = 'done'; word = '\u2713 received'; text = runDatesHtml_(got); }
   else if(r.step === 1){
     act = 'recv'; st = late ? 'late' : 'sent';
-    const due = waiting && waiting.expectedDate;
-    text = late ? `overdue${due ? ' \u00b7 due ' + shortDate_(due) : r.due ? ' \u00b7 needed ' + shortDate_(r.due) : ''}`
-                : `sent ${shortDate_(waiting && waiting.submittedDate)}${due ? `<br>due ${shortDate_(due)}` : ''}`;
+    // Late from its expected date, or from the batch's needed-by date when
+    // that came first or no expected date was given.
+    text = runDatesHtml_(waiting, late ? (r.lateReason === 'needed' ? { needed: { date: r.due, late: r.overdueDays } } : { expLate: r.overdueDays }) : null);
   } else {
     act = 'send'; st = late ? 'late' : 'plan';
-    text = late ? `late \u00b7 needed ${shortDate_(r.due)}` : `planned${r.due ? `<br>needed ${shortDate_(r.due)}` : ''}`;
+    text = late ? `Not sent \u00b7 needed ${logDate_(r.due)}, ${daysLate_(r.overdueDays)}` : `Planned${r.due ? ` \u00b7 needed ${logDate_(r.due)}` : ''}`;
   }
   const run = waiting || got || r.runs[0];
   const open = r.step === 0 ? (can ? `openSubmitCharModal_('${b.id}')` : `goToItem('fabrication','${b.id}','${b.studentId}')`) : `goToItem('sample','${run.id}','${b.studentId}')`;
   const label = `${b.itemName || b.title || 'Batch'} ${r.technique}`;
-  return `<td class="cl-c st-${st}">${can && act ? `<label class="cl-tick"><input type="checkbox" class="cl-pick" data-log="${key}" data-act="${act}" data-b="${b.id}" data-t="${escapeHtml(r.technique)}" data-run="${waiting ? waiting.id : ''}" onchange="clPick_(this)" aria-label="Tick ${escapeHtml(label)} to ${act === 'send' ? 'send it' : 'mark its results received'}"></label>` : ''}<button type="button" class="cl-open" onclick="${open}" title="${escapeHtml(label)}: ${act === 'send' ? 'open to send' : 'open the run'}">${text}</button></td>`;
+  return `<div class="cl-c st-${st}" data-b="${b.id}" data-t="${escapeHtml(r.technique)}">${can && act ? `<label class="cl-tick"><input type="checkbox" class="cl-pick" data-log="${key}" data-act="${act}" data-b="${b.id}" data-t="${escapeHtml(r.technique)}" data-run="${waiting ? waiting.id : ''}" onchange="clPick_(this)" aria-label="Tick ${escapeHtml(label)} to ${act === 'send' ? 'send it' : 'mark its results received'}"></label>` : ''}<button type="button" class="cl-open" onclick="${open}" title="${escapeHtml(label)}: ${act === 'send' ? 'open to send' : 'open the run'}"><span class="cl-h"><span class="cl-t">${escapeHtml(r.technique)}</span>${word ? `<span class="cl-w">${word}</span>` : ''}</span><span class="cl-s">${text}</span></button></div>`;
 }
 function charLogHtml_(g, key){
   const covs = g.batches.map(batchCoverage_);
@@ -15626,10 +15672,10 @@ function charLogHtml_(g, key){
     + logChip_('late', n.late, 'overdue') + logChip_('plan', n.plan, 'planned, not sent');
   return `<div class="entry-card clog" id="clog-${key}">
     ${logHeadHtml_(g, sub, chips)}
-    ${techs.length ? `<div class="clog-scroll"><table class="clog-grid">
-      <thead><tr><th scope="col" class="cl-bh">Batch</th>${techs.map(t => `<th scope="col">${escapeHtml(t)}</th>`).join('')}</tr></thead>
-      <tbody>${covs.map(c => `<tr><th scope="row" class="cl-bh"><button type="button" class="cl-batch" onclick="goToItem('fabrication','${c.batch.id}','${c.batch.studentId}')">${escapeHtml(c.batch.itemName || c.batch.title || 'Batch')}</button>${c.batch.itemName && c.batch.title ? `<span>${escapeHtml(c.batch.title)}</span>` : ''}</th>${techs.map(t => charCellHtml_(c, c.rows.find(r => r.technique === t), key)).join('')}</tr>`).join('')}</tbody>
-    </table></div>` : `<div class="entry-meta">No characterization planned yet for ${g.batches.length === 1 ? 'this batch' : 'these batches'}. Plan the techniques on each batch in Lab Work.</div>`}
+    ${techs.length ? `<div class="clog-list">${covs.map(c => `<div class="clb-row">
+      <div class="clb-name"><button type="button" class="cl-batch" onclick="goToItem('fabrication','${c.batch.id}','${c.batch.studentId}')">${escapeHtml(c.batch.itemName || c.batch.title || 'Batch')}</button>${c.batch.itemName && c.batch.title ? `<span>${escapeHtml(c.batch.title)}</span>` : ''}</div>
+      ${c.rows.length ? `<div class="clb-cells">${c.rows.slice().sort((x, y) => techOrder_(x.technique) - techOrder_(y.technique) || x.technique.localeCompare(y.technique)).map(r => charCellHtml_(c, r, key)).join('')}</div>`
+        : `<div class="entry-meta clb-none">No characterization planned for this batch.</div>`}</div>`).join('')}</div>` : `<div class="entry-meta">No characterization planned yet for ${g.batches.length === 1 ? 'this batch' : 'these batches'}. Plan the techniques on each batch in Lab Work.</div>`}
     <div class="cl-bulk" id="clb-${key}" hidden>
       <span class="cl-n" aria-live="polite"></span>
       <button type="button" class="small-btn cl-recv" data-log="${key}" onclick="clBulkRecv_(this.dataset.log)">Mark results received</button>
@@ -15659,7 +15705,7 @@ function clPick_(box){
   const r = bar.querySelector('.cl-recv'), s = bar.querySelector('.cl-send');
   r.hidden = !nr; r.textContent = `Mark ${plural_(nr, 'result')} received`;
   s.hidden = !ns; s.textContent = `Send ${plural_(ns, 'technique')} for characterization`;
-  box.closest('td').classList.toggle('picked', box.checked);
+  box.closest('.cl-c').classList.toggle('picked', box.checked);
 }
 function clClear_(key){ clPicks_(key).forEach(p => { p.checked = false; clPick_(p); }); }
 function clBulkRecv_(key){
